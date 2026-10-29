@@ -258,6 +258,7 @@ async function main() {
       email: presidentEmail,
       passwordHash: await bcrypt.hash(presidentPassword, 10),
       role: "president",
+      membership: "department",
       department: null,
       status: "active",
       studentId: "",
@@ -373,13 +374,17 @@ async function main() {
         "Fady Rizk", "Nourhan Eid", "Kareem Dawoud", "Lina Shoukry",
       ];
       const hash = await bcrypt.hash("activex2026", 10);
+      // Every seventh plain member joined as a delegate: in the club, with
+      // full access, but in no department.
+      const isDelegate = (i) => i >= 7 && i % 7 === 0;
       const docs = names.map((name, i) => ({
         name,
         username: slugify(name).replace(/-/g, "."),
         email: `${slugify(name).replace(/-/g, ".")}@miuegypt.edu.eg`,
         passwordHash: hash,
         role: i === 0 ? "vice_president" : i < 7 ? (i % 3 === 0 ? "head" : "co_head") : "member",
-        department: i === 0 ? null : depts[i % depts.length]._id,
+        membership: isDelegate(i) ? "delegate" : "department",
+        department: i === 0 || isDelegate(i) ? null : depts[i % depts.length]._id,
         status: "active",
         studentId: `2023/${10000 + i * 41}`,
         phone: "",

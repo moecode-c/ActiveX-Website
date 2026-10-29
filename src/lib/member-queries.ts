@@ -16,7 +16,14 @@ import * as demo from "@/lib/demo";
 import { plain } from "@/lib/queries";
 import { getStreakWeeks } from "@/lib/gamification";
 import { scoreRecommendations } from "@/lib/gamification";
-import { BADGES, DEFAULT_LEVELS, levelFor } from "@/lib/constants";
+import {
+  BADGES,
+  DEFAULT_LEVELS,
+  DELEGATE,
+  isDelegateTrack,
+  levelFor,
+  type MembershipTrack,
+} from "@/lib/constants";
 import { weekKey } from "@/lib/utils";
 import type { AnnouncementVM, BadgeVM, EventVM, QuizVM } from "@/lib/types";
 
@@ -37,6 +44,8 @@ export interface MemberProfileVM {
   email: string;
   avatar: string;
   role: string;
+  /** "delegate" means they belong to the club without a department. */
+  membership: MembershipTrack;
   departmentName: string | null;
   departmentColor: string;
   xpLifetime: number;
@@ -71,6 +80,7 @@ export interface DashboardVM {
 function demoDashboard(): DashboardVM {
   const member = {
     ...demo.demoMember,
+    membership: "department",
     departmentName: null,
     departmentColor: "#FED501",
     joinedAt: new Date(Date.now() - 300 * 86400000).toISOString(),
@@ -230,8 +240,11 @@ export async function getDashboard(userId: string): Promise<DashboardVM> {
       email: user.email,
       avatar: user.avatar,
       role: user.role,
-      departmentName: dept?.name ?? null,
-      departmentColor: dept?.color ?? "#FED501",
+      membership: isDelegateTrack(user.membership) ? "delegate" : "department",
+      departmentName: isDelegateTrack(user.membership) ? null : (dept?.name ?? null),
+      departmentColor: isDelegateTrack(user.membership)
+        ? DELEGATE.color
+        : (dept?.color ?? "#FED501"),
       xpLifetime: user.xpLifetime,
       xpSeason: user.xpSeason,
       streakWeeks: user.streakWeeks,

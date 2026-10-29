@@ -6,7 +6,7 @@ import { Avatar, Card, Chip } from "@/components/ui";
 import { Flame, LevelRing } from "@/components/brand";
 import { Counter, Reveal } from "@/components/motion";
 import { getPublicProfile } from "@/lib/member-queries";
-import { ROLE_LABEL, type Role } from "@/lib/constants";
+import { DELEGATE, ROLE_LABEL, isDelegateTrack, type Role } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 import type { BadgeVM } from "@/lib/types";
 
@@ -38,6 +38,7 @@ export default async function ProfilePage({
     username: string;
     avatar?: string;
     role: string;
+    membership?: string;
     departmentName?: string | null;
     departmentColor?: string;
     xpLifetime: number;
@@ -88,11 +89,15 @@ export default async function ProfilePage({
                 <Chip className="border-white/25 bg-white/15 text-white">
                   {ROLE_LABEL[member.role as Role] ?? member.role}
                 </Chip>
-                {member.departmentName && (
+                {member.departmentName ? (
                   <Chip className="border-white/25 bg-white/15 text-white">
                     {member.departmentName}
                   </Chip>
-                )}
+                ) : isDelegateTrack(member.membership) ? (
+                  <Chip className="border-white/25 bg-white/15 text-white">
+                    {DELEGATE.singular}
+                  </Chip>
+                ) : null}
                 <Chip
                   className="border-white/25 bg-white/15" style={{ color: level.level.color }}
                 >
