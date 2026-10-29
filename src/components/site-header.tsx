@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, LogIn, Menu, Shield, X } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ScrollProgress } from "@/components/kinetic";
 import { Button, Avatar } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ROLE_LABEL, type Role } from "@/lib/constants";
@@ -14,8 +15,8 @@ import { ROLE_LABEL, type Role } from "@/lib/constants";
 const LINKS = [
   { href: "/events", label: "Events" },
   { href: "/league", label: "League" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/sponsors", label: "Sponsors" },
+  { href: "/leaderboard", label: "Board" },
+  { href: "/sponsors", label: "Partners" },
   { href: "/about", label: "About" },
 ];
 
@@ -29,7 +30,7 @@ export function SiteHeader({
   const [scrolled, setScrolled] = React.useState(false);
 
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -40,106 +41,126 @@ export function SiteHeader({
   const isBoard = session && session.role !== "member";
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="transition-transform hover:scale-[1.03]">
-          <Logo size={28} priority />
-        </Link>
+    <header className="sticky top-0 z-50">
+      <ScrollProgress />
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {LINKS.map((l) => {
-            const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={cn(
-                  "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  active ? "text-ax-blue dark:text-white" : "text-[var(--text-muted)] hover:text-[var(--text)]",
+      <div
+        className={cn(
+          "border-b-2 bg-[var(--bg)]/95 backdrop-blur-xl transition-all duration-300",
+          scrolled ? "border-[var(--border)]" : "border-transparent",
+        )}
+      >
+        <div
+          className={cn(
+            "mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 transition-all duration-300 sm:px-6",
+            scrolled ? "h-14" : "h-20",
+          )}
+        >
+          <Link href="/" className="transition-transform duration-200 hover:-rotate-2">
+            <Logo size={scrolled ? 26 : 32} priority />
+          </Link>
+
+          <nav className="hidden items-center gap-8 md:flex">
+            {LINKS.map((l) => {
+              const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={cn(
+                    "ax-label relative py-1.5 text-[12px] transition-colors",
+                    active ? "text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]",
+                  )}
+                >
+                  {l.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-bar"
+                      className="absolute -bottom-0.5 left-0 h-[3px] w-full bg-ax-yellow"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle className="hidden sm:inline-flex" />
+
+            {session ? (
+              <div className="hidden items-center gap-2.5 sm:flex">
+                {isBoard && (
+                  <Link href="/admin">
+                    <Button variant="outline" size="sm" icon={<Shield className="size-3.5" />}>
+                      Admin
+                    </Button>
+                  </Link>
                 )}
-              >
-                {l.label}
-                {active && (
-                  <motion.span
-                    layoutId="nav-underline"
-                    className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ax-yellow"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle className="hidden sm:inline-flex" />
-
-          {session ? (
-            <div className="hidden items-center gap-2 sm:flex">
-              {isBoard && (
-                <Link href="/admin">
-                  <Button variant="outline" size="sm" icon={<Shield className="size-3.5" />}>
-                    Admin
+                <Link
+                  href="/dashboard"
+                  className="group flex items-center gap-2.5 border-2 border-transparent py-0.5 pl-0.5 pr-2.5 transition-colors hover:border-[var(--border)]"
+                >
+                  <Avatar name={session.name} src={session.avatar} size={30} />
+                  <span className="ax-label text-[11px]">{session.name.split(" ")[0]}</span>
+                </Link>
+              </div>
+            ) : (
+              <div className="hidden items-center gap-2.5 sm:flex">
+                <Link href="/login">
+                  <Button variant="ghost" size="sm" icon={<LogIn className="size-3.5" />}>
+                    Log in
                   </Button>
                 </Link>
-              )}
-              <Link href="/dashboard" className="flex items-center gap-2 rounded-xl p-1 pr-2.5 transition-colors hover:bg-[var(--bg-subtle)]">
-                <Avatar name={session.name} src={session.avatar} size={30} />
-                <span className="text-sm font-medium">{session.name.split(" ")[0]}</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Link href="/login">
-                <Button variant="ghost" size="sm" icon={<LogIn className="size-3.5" />}>
-                  Log in
-                </Button>
-              </Link>
-              <Link href="/join">
-                <Button variant="spark" size="sm">
-                  Join ActiveX
-                </Button>
-              </Link>
-            </div>
-          )}
+                <Link href="/join">
+                  <Button variant="spark" size="sm">
+                    Join
+                  </Button>
+                </Link>
+              </div>
+            )}
 
-          <button
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Menu"
-            aria-expanded={open}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--border)] md:hidden"
-          >
-            {open ? <X className="size-4" /> : <Menu className="size-4" />}
-          </button>
+            <button
+              onClick={() => setOpen((v) => !v)}
+              aria-label="Menu"
+              aria-expanded={open}
+              className="inline-flex size-10 items-center justify-center border-2 border-[var(--border)] transition-colors hover:bg-ax-yellow md:hidden"
+            >
+              {open ? <X className="size-4" /> : <Menu className="size-4" />}
+            </button>
+          </div>
         </div>
       </div>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-t border-[var(--border)] bg-[var(--bg)] md:hidden"
+            initial={{ height: 0 }}
+            animate={{ height: "auto" }}
+            exit={{ height: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden border-b-2 border-[var(--border)] bg-[var(--bg-elevated)] md:hidden"
           >
-            <nav className="flex flex-col gap-1 p-4">
-              {LINKS.map((l) => (
-                <Link
+            <nav className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
+              {LINKS.map((l, i) => (
+                <motion.div
                   key={l.href}
-                  href={l.href}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[var(--bg-subtle)]"
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.04 * i }}
                 >
-                  {l.label}
-                </Link>
+                  <Link
+                    href={l.href}
+                    className="ax-label flex items-center justify-between border-b-2 border-[var(--border-soft)] py-4 text-sm transition-colors hover:text-ax-blue"
+                  >
+                    {l.label}
+                    <span className="ax-figure text-xs text-[var(--text-muted)]">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </Link>
+                </motion.div>
               ))}
-              <div className="mt-2 flex items-center gap-2 border-t border-[var(--border)] pt-3">
+
+              <div className="flex items-center gap-2.5 py-4">
                 <ThemeToggle />
                 {session ? (
                   <>

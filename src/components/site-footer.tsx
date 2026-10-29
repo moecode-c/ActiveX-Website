@@ -1,3 +1,4 @@
+import type * as React from "react";
 import Link from "next/link";
 import { Instagram, Facebook, Linkedin, Mail } from "lucide-react";
 import { Logo, Stamp } from "@/components/brand";
@@ -10,7 +11,7 @@ const COLUMNS = [
       { href: "/about", label: "About" },
       { href: "/events", label: "Events" },
       { href: "/join", label: "Join ActiveX" },
-      { href: "/sponsors", label: "Sponsors" },
+      { href: "/sponsors", label: "Partners" },
     ],
   },
   {
@@ -32,37 +33,38 @@ const COLUMNS = [
   },
 ];
 
+const SOCIALS = [
+  { icon: Instagram, label: "Instagram", href: "#" },
+  { icon: Facebook, label: "Facebook", href: "#" },
+  { icon: Linkedin, label: "LinkedIn", href: "#" },
+  { icon: Mail, label: "Contact", href: "#" },
+];
+
 export function SiteFooter() {
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-[var(--border)] bg-[var(--bg-subtle)]">
-      <div className="pointer-events-none absolute -right-16 -top-16 opacity-[0.06]">
-        <Stamp size={320} />
+    <footer className="ax-grain relative overflow-hidden bg-ax-ink text-ax-paper">
+      <div aria-hidden className="ax-stripes-diagonal absolute inset-0 text-white/[0.04]" />
+
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-16 opacity-[0.07]">
+        <Stamp size={360} />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+      <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6">
+        <div className="grid gap-12 md:grid-cols-[1.5fr_repeat(3,1fr)]">
           <div>
-            <Logo size={30} />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--text-muted)]">
+            <Logo size={34} />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
               The sports club at {CLUB.university}. Train, compete, volunteer, and climb.
             </p>
-            <p className="mt-4 font-display text-sm font-bold text-ax-blue dark:text-ax-yellow">
-              {CLUB.tagline}
-            </p>
-            <div className="mt-5 flex gap-2">
-              {[
-                { icon: Instagram, label: "Instagram", href: "#" },
-                { icon: Facebook, label: "Facebook", href: "#" },
-                { icon: Linkedin, label: "LinkedIn", href: "#" },
-                { icon: Mail, label: "Contact", href: "#" },
-              ].map(({ icon: Icon, label, href }) => (
+
+            <div className="mt-7 flex gap-2.5">
+              {SOCIALS.map(({ icon: Icon, label, href }) => (
                 <a
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--border)]
-                             bg-[var(--bg)] text-[var(--text-muted)] transition-all
-                             hover:-translate-y-0.5 hover:border-ax-blue hover:text-ax-blue"
+                  className="inline-flex size-10 items-center justify-center border-2 border-white/25 text-white/70
+                             transition-all hover:-translate-y-0.5 hover:border-ax-yellow hover:bg-ax-yellow hover:text-ax-ink"
                 >
                   <Icon className="size-4" />
                 </a>
@@ -72,15 +74,15 @@ export function SiteFooter() {
 
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <h3 className="ax-label border-b-2 border-white/20 pb-3 text-[11px] text-ax-yellow">
                 {col.title}
               </h3>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-4 space-y-3">
                 {col.links.map((l) => (
                   <li key={`${col.title}-${l.label}`}>
                     <Link
                       href={l.href}
-                      className="text-sm text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-yellow"
+                      className="font-condensed text-[15px] text-white/65 transition-colors hover:text-ax-yellow"
                     >
                       {l.label}
                     </Link>
@@ -91,12 +93,22 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-6 sm:flex-row">
-          <p className="text-xs text-[var(--text-muted)]">
-            © {new Date().getFullYear()} {CLUB.fullName} · {CLUB.university}
+        {/* Oversized wordmark, cropped by the footer edge */}
+        <div aria-hidden className="mt-16 select-none overflow-hidden">
+          <p
+            className="ax-outline whitespace-nowrap font-display text-[clamp(4rem,17vw,13rem)] leading-[0.8]"
+            style={{ "--outline": "rgb(254 213 1 / 0.35)" } as React.CSSProperties}
+          >
+            {CLUB.tagline}
           </p>
-          <p className="text-xs text-[var(--text-muted)]">
-            Built by the ActiveX Media &amp; Design department
+        </div>
+
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t-2 border-white/20 pt-6 sm:flex-row">
+          <p className="ax-label text-[10px] text-white/45">
+            © {new Date().getFullYear()} {CLUB.fullName}
+          </p>
+          <p className="ax-label text-[10px] text-white/45">
+            Built by ActiveX Media &amp; Design
           </p>
         </div>
       </div>
