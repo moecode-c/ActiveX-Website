@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Flame, Trophy, Users, Zap } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { LeaderboardView } from "@/components/leaderboard";
-import { Card } from "@/components/ui";
+import { Stat } from "@/components/ui";
 import { Counter, Reveal } from "@/components/motion";
 import { getDepartments, getLeaderboard, getClubStats, getActiveSeason } from "@/lib/queries";
 import { getSession } from "@/lib/auth";
@@ -47,25 +47,21 @@ export default async function LeaderboardPage() {
         title="Leaderboard" description="XP comes from attending, volunteering, winning and trivia. Seasonal XP resets each semester — lifetime XP never does."
       />
 
-      <Reveal>
-        <Card className="mb-8 grid grid-cols-2 divide-x divide-y divide-[var(--border)] overflow-hidden md:grid-cols-4 md:divide-y-0">
-          {tiles.map(({ label, value, suffix, icon: Icon, color }) => (
-            <div key={label} className="flex items-center gap-3 p-5">
-              <span
-                className="flex size-10 shrink-0 items-center justify-center" style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
-              >
-                <Icon className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="font-display text-2xl font-extrabold leading-none">
-                  {value > 9999 ? compactNumber(value) : <Counter to={value} />}
-                  {suffix}
-                </p>
-                <p className="mt-1 truncate text-xs text-[var(--text-muted)]">{label}</p>
-              </div>
-            </div>
-          ))}
-        </Card>
+      <Reveal className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {tiles.map(({ label, value, suffix, icon: Icon, color }) => (
+          <Stat
+            key={label}
+            label={label}
+            value={
+              <>
+                {value > 9999 ? compactNumber(value) : <Counter to={value} />}
+                {suffix}
+              </>
+            }
+            icon={<Icon className="size-5" />}
+            accent={color}
+          />
+        ))}
       </Reveal>
 
       <LeaderboardView

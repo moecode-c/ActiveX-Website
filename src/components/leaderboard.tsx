@@ -222,10 +222,10 @@ export function LeaderboardView({
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           <button
             onClick={() => setDept("all")}
-            className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+            className={cn("ax-label shrink-0 border-2 px-3 py-2 text-[10px] transition-all active:translate-y-0.5",
               dept === "all"
-                ? "border-ax-blue bg-ax-blue text-white"
-                : "border-[var(--border-strong)] hover:border-ax-blue-300",
+                ? "border-ax-ink bg-ax-ink text-ax-paper shadow-[3px_3px_0_0_var(--edge)]"
+                : "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]",
             )}
           >
             All departments
@@ -234,10 +234,10 @@ export function LeaderboardView({
             <button
               key={d.name}
               onClick={() => setDept(d.name)}
-              className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+              className={cn("ax-label shrink-0 border-2 px-3 py-2 text-[10px] transition-all active:translate-y-0.5",
                 dept === d.name
-                  ? "text-white"
-                  : "border-[var(--border-strong)] hover:border-ax-blue-300",
+                  ? "text-white shadow-[3px_3px_0_0_var(--edge)]"
+                  : "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]",
               )}
               style={
                 dept === d.name ? { background: d.color, borderColor: d.color } : undefined

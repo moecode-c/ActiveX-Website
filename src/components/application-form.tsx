@@ -481,7 +481,7 @@ export function ApplicationForm({
                                 className={cn(" border p-3 text-left transition-all active:scale-[0.98]",
                                   active
                                     ? "border-transparent text-white shadow-[var(--shadow-ax)]"
-                                    : "border-[var(--border-strong)] hover:border-ax-blue-300",
+                                    : "border-[var(--border)] hover:border-ax-blue-300",
                                   disabled && "cursor-not-allowed opacity-35",
                                 )}
                                 style={active ? { background: d.color } : undefined}
@@ -532,7 +532,7 @@ export function ApplicationForm({
                         className={cn("flex-1  border px-4 py-3 text-sm font-semibold transition-all active:scale-[0.98]",
                           data.sportBackground.hasPracticed === o.v
                             ? "border-ax-blue bg-ax-blue text-white"
-                            : "border-[var(--border-strong)] hover:border-ax-blue-300",
+                            : "border-[var(--border)] hover:border-ax-blue-300",
                         )}
                       >
                         {o.l}

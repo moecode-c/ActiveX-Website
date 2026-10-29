@@ -39,7 +39,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
 
       {error && (
         <div
-          role="alert" className="mb-5 flex items-start gap-2.5 border border-rose-400/40 bg-rose-50 p-3.5 text-sm text-rose-900 dark:bg-rose-950/40 dark:text-rose-100"
+          role="alert" className="mb-5 flex items-start gap-2.5 border-2 border-rose-400/40 bg-rose-50 p-3.5 text-sm text-rose-900 dark:bg-rose-950/40 dark:text-rose-100"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>

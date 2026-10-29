@@ -38,7 +38,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       onClick={toggle}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className={cn("inline-flex size-9 items-center justify-center  border border-[var(--border)]",
+      className={cn("inline-flex size-9 items-center justify-center  border-2 border-[var(--border)]",
         "text-[var(--text-muted)] transition-all hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]",
         className,
       )}

@@ -15,17 +15,31 @@ import { cn } from "@/lib/utils";
 /* ── Reveal on scroll ──────────────────────────────────────── */
 
 /**
- * An element that is already above the viewport when it mounts — someone
- * landed mid-page or jumped to an anchor — never intersects, so the observer
- * would leave it invisible forever. Checking on mount covers that case.
+ * Decides on mount whether an element should skip the scroll reveal.
+ *
+ * Anything already on screen — or already scrolled past — shows at once.
+ * Relying on the observer alone leaves those stuck at opacity 0 when it
+ * doesn't fire, which is how above-the-fold headings ended up invisible.
  */
-function useAlreadyPassed(ref: React.RefObject<HTMLElement | null>) {
-  const [passed, setPassed] = React.useState(false);
+function useVisibleOnMount(ref: React.RefObject<HTMLElement | null>) {
+  const [immediate, setImmediate] = React.useState(false);
+
   React.useEffect(() => {
     const el = ref.current;
-    if (el && el.getBoundingClientRect().bottom <= 0) setPassed(true);
+    if (!el) return;
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      const onScreen = r.top < window.innerHeight && r.bottom > 0;
+      const passed = r.bottom <= 0;
+      if (onScreen || passed) setImmediate(true);
+    };
+    check();
+    // A second pass after layout settles catches late-loading fonts and images.
+    const id = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(id);
   }, [ref]);
-  return passed;
+
+  return immediate;
 }
 
 export function Reveal({
@@ -44,8 +58,8 @@ export function Reveal({
   const reduced = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once, margin: "-60px" });
-  const passed = useAlreadyPassed(ref);
-  const show = inView || passed;
+  const immediate = useVisibleOnMount(ref);
+  const show = inView || immediate;
 
   return (
     <motion.div
@@ -53,7 +67,7 @@ export function Reveal({
       data-reveal="" className={className}
       initial={reduced ? false : { opacity: 0, y }}
       animate={show ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: passed ? 0 : 0.6, delay: passed ? 0 : delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: immediate ? 0 : 0.6, delay: immediate ? 0 : delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -81,14 +95,14 @@ export function Stagger({
   const reduced = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const passed = useAlreadyPassed(ref);
+  const immediate = useVisibleOnMount(ref);
   return (
     <motion.div
       ref={ref}
       data-reveal="" className={className}
       variants={staggerParent}
       initial={reduced ? false : "hidden"}
-      animate={inView || passed ? "show" : undefined}
+      animate={inView || immediate ? "show" : undefined}
     >
       {children}
     </motion.div>

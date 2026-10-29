@@ -76,10 +76,10 @@ export function EventsBrowser({ events }: { events: EventVM[] }) {
         <button
           onClick={() => setType("all")}
           className={cn(
-            "shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all active:scale-95",
+            "ax-label shrink-0 border-2 px-3 py-2 text-[10px] transition-all active:translate-y-0.5",
             type === "all"
-              ? "border-ax-blue bg-ax-blue text-white"
-              : "border-[var(--border-strong)] hover:border-ax-blue-300",
+              ? "border-ax-ink bg-ax-ink text-ax-paper shadow-[3px_3px_0_0_var(--edge)]"
+              : "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]",
           )}
         >
           All types
@@ -89,8 +89,10 @@ export function EventsBrowser({ events }: { events: EventVM[] }) {
             key={t.key}
             onClick={() => setType(t.key)}
             className={cn(
-              "shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all active:scale-95",
-              type === t.key ? "text-white" : "border-[var(--border-strong)] hover:border-ax-blue-300",
+              "ax-label shrink-0 border-2 px-3 py-2 text-[10px] transition-all active:translate-y-0.5",
+              type === t.key
+                ? "text-white shadow-[3px_3px_0_0_var(--edge)]"
+                : "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]",
             )}
             style={type === t.key ? { background: t.color, borderColor: t.color } : undefined}
           >

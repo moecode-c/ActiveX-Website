@@ -51,9 +51,9 @@ export default async function LeaguePage() {
             <Link href={`/league/${featured.slug}`} className="group block">
               <Card className="relative overflow-hidden">
                 <div
-                  className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+                  className="absolute inset-0 bg-ax-ink"
                 />
-                <div className="ax-grid-bg absolute inset-0 opacity-10" />
+                <div className="ax-stripes-diagonal absolute inset-0 text-white/[0.06]" />
                 <div className="relative grid gap-8 p-8 text-white sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
                   <div>
                     <div className="flex flex-wrap gap-2">

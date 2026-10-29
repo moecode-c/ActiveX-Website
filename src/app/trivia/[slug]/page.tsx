@@ -134,7 +134,7 @@ function ResultsView({ results }: { results: Results }) {
         <Reveal>
           <Card className="relative overflow-hidden">
             <div
-              className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+              className="absolute inset-0 bg-ax-ink"
             />
             <div className="relative grid grid-cols-3 gap-4 p-6 text-center text-white">
               <div>

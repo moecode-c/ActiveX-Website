@@ -60,10 +60,9 @@ export default async function LoginPage({
       {/* Brand side */}
       <div className="relative hidden items-center justify-center overflow-hidden lg:flex">
         <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(140deg, #203FD7 0%, #162B93 60%, #0B1033 100%)" }}
+          className="absolute inset-0 bg-ax-ink"
         />
-        <div className="ax-grid-bg absolute inset-0 opacity-10" />
+        <div className="ax-stripes-diagonal absolute inset-0 text-white/[0.06]" />
         <div className="relative px-12 text-center text-white">
           <div className="mx-auto w-fit" style={{ animation: "var(--animate-float)" }}>
             <Stamp size={280} plate />

@@ -45,9 +45,9 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
     <>
       <Card className="relative overflow-hidden">
         <div
-          className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+          className="absolute inset-0 bg-ax-ink"
         />
-        <div className="ax-grid-bg absolute inset-0 opacity-10" />
+        <div className="ax-stripes-diagonal absolute inset-0 text-white/[0.06]" />
 
         <div className="relative flex flex-col gap-6 p-6 text-white sm:flex-row sm:items-center sm:p-8">
           <LevelRing
@@ -229,7 +229,7 @@ export function NextUp({ data }: { data: DashboardVM }) {
               <input
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Event code" className="w-full border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm uppercase tracking-wider focus:border-ax-blue focus:outline-none"
+                placeholder="Event code" className="w-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm uppercase tracking-wider focus:border-ax-blue focus:outline-none"
               />
               <Button type="submit" variant="spark" loading={pending} disabled={!code.trim()}>
                 Check in
@@ -593,7 +593,7 @@ export function BadgeShelf({ data }: { data: DashboardVM }) {
       )}
 
       {data.nextBadge && (
-        <div className="mt-auto flex items-center gap-3 border border-dashed border-[var(--border-strong)] p-3">
+        <div className="mt-auto flex items-center gap-3 border border-dashed border-[var(--border)] p-3">
           <span className="flex size-10 shrink-0 items-center justify-center bg-[var(--bg-subtle)] text-[var(--text-muted)]">
             <Lock className="size-4" />
           </span>

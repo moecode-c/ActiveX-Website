@@ -34,10 +34,9 @@ export default async function AboutPage() {
       <Reveal>
         <Card className="relative overflow-hidden">
           <div
-            className="absolute inset-0"
-            style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+            className="absolute inset-0 bg-ax-ink"
           />
-          <div className="ax-grid-bg absolute inset-0 opacity-10" />
+          <div className="ax-stripes-diagonal absolute inset-0 text-white/[0.06]" />
           <div className="relative grid items-center gap-10 p-8 text-white sm:p-14 lg:grid-cols-[1.3fr_1fr]">
             <div>
               <Chip className="border-white/25 bg-white/15 text-white">Our line</Chip>

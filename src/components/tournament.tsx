@@ -242,7 +242,7 @@ export function Bracket({ matches, teams }: { matches: MatchVM[]; teams: TeamVM[
 
                   {ri < rounds.length - 1 && (
                     <motion.span
-                      className="absolute left-full top-1/2 h-px bg-[var(--border-strong)]" initial={{ width: 0 }}
+                      className="absolute left-full top-1/2 h-px bg-[var(--border)]" initial={{ width: 0 }}
                       animate={{ width: 24 }}
                       transition={{ delay: ri * 0.14 + mi * 0.05 + 0.3, duration: 0.3 }}
                     />

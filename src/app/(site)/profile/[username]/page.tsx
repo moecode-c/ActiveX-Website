@@ -64,9 +64,9 @@ export default async function ProfilePage({
       <Reveal className="pt-10">
         <Card className="relative overflow-hidden">
           <div
-            className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+            className="absolute inset-0 bg-ax-ink"
           />
-          <div className="ax-grid-bg absolute inset-0 opacity-10" />
+          <div className="ax-stripes-diagonal absolute inset-0 text-white/[0.06]" />
 
           <div className="relative flex flex-col items-center gap-6 p-8 text-center text-white sm:flex-row sm:items-start sm:text-left sm:p-10">
             <LevelRing
