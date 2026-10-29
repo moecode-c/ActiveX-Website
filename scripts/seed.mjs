@@ -27,8 +27,7 @@ const DEPARTMENTS = [
   { slug: "hr", name: "HR", color: "#2F8FD8", icon: "Users", description: "Recruitment, member care, and keeping the club's people side running." },
   { slug: "pr", name: "PR", color: "#7C5CD6", icon: "Megaphone", description: "Partnerships, sponsors, and how ActiveX talks to the world." },
   { slug: "media-design", name: "Media & Design", color: "#E07B39", icon: "Camera", description: "Photography, video, graphics — everything you see." },
-  { slug: "coordination", name: "Coordination", color: "#4C9F70", icon: "Network", description: "The glue. Scheduling, logistics, and making plans real." },
-  { slug: "event-planning", name: "Event Planning", color: "#203FD7", icon: "CalendarDays", description: "Designing the sessions, tournaments and socials." },
+  { slug: "coordination-events", name: "Coordination & Events", color: "#4C9F70", icon: "CalendarDays", description: "Designing the sessions, tournaments and socials, then making the logistics work." },
 ];
 
 const BADGES = [

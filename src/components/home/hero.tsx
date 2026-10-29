@@ -7,25 +7,14 @@ import { Stamp } from "@/components/brand";
 import { Button } from "@/components/ui";
 import { Magnetic } from "@/components/motion";
 import { HazardRule, Marquee, PosterLine, Spotlight } from "@/components/kinetic";
-import { CLUB } from "@/lib/constants";
+import { CLUB, SPORTS } from "@/lib/constants";
 
-const TICKER = [
-  "FOOTBALL",
-  "BASKETBALL",
-  "VOLLEYBALL",
-  "PADEL",
-  "SWIMMING",
-  "HANDBALL",
-  "ATHLETICS",
-  "TABLE TENNIS",
-  "CHESS",
-  "MARTIAL ARTS",
-];
+const TICKER = SPORTS.map((s) => s.toUpperCase());
 
 /**
- * The hero is navy in both themes. The stamp is navy ink, so it needs a light
- * disc regardless, and a fixed dark slab gives the poster type somewhere solid
- * to sit instead of floating on a page background.
+ * The hero is navy in both themes, so the poster type has something solid to
+ * sit on rather than floating on a page background. The slogan is the
+ * headline — it is the club's whole proposition, and it matches the stamp.
  */
 export function Hero({ signedIn }: { signedIn: boolean }) {
   const reduced = useReducedMotion();
@@ -62,15 +51,15 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
                 </span>
               </motion.div>
 
-              <h1 className="mt-6 font-display text-[clamp(3rem,11vw,8rem)] leading-[0.84]">
+              <h1 className="mt-6 font-display text-[clamp(2.6rem,9vw,7rem)] leading-[0.86]">
                 <span className="block">
-                  <PosterLine delay={0.05}>TRAIN.</PosterLine>
+                  <PosterLine delay={0.05}>YOU DIDN&apos;T QUIT.</PosterLine>
                 </span>
                 <span className="block">
-                  <PosterLine delay={0.14}>COMPETE.</PosterLine>
+                  <PosterLine delay={0.15}>YOU PAUSED.</PosterLine>
                 </span>
                 <span className="block text-ax-yellow">
-                  <PosterLine delay={0.23}>LEVEL UP.</PosterLine>
+                  <PosterLine delay={0.26}>LINE UP AGAIN!!</PosterLine>
                 </span>
               </h1>
 
@@ -81,6 +70,9 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
                 className="mt-7 max-w-xl border-l-4 border-ax-yellow pl-5"
               >
                 <p className="text-lg leading-relaxed text-white/75">
+                  <span className="font-condensed font-semibold uppercase tracking-wide text-ax-paper">
+                    Train. Compete. Level&nbsp;up.
+                  </span>{" "}
                   Join sessions, earn XP, hold your streak and climb the board.
                   ActiveX turns showing up into something worth competing for.
                 </p>
@@ -110,21 +102,6 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
                 </Link>
               </motion.div>
 
-              {/* ── Slogan ─────────────────────────────────── */}
-              <motion.div
-                initial={reduced ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.78, duration: 0.6 }}
-                className="mt-12 max-w-xl border-t-2 border-white/20 pt-6"
-              >
-                <p className="font-display text-2xl leading-[0.95] sm:text-3xl">
-                  <span className="text-ax-yellow">You didn&apos;t quit.</span>{" "}
-                  <span className="text-ax-paper">You paused.</span>
-                </p>
-                <p className="ax-label mt-3 text-[12px] text-white/55">
-                  #{CLUB.subTagline}
-                </p>
-              </motion.div>
             </div>
 
             {/* ── Stamp ──────────────────────────────────── */}

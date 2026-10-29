@@ -23,10 +23,10 @@ export const demoDepartments = DEPARTMENTS.map((d, i) => ({
     hr: "Recruitment, member care, and keeping the club's people side running.",
     pr: "Partnerships, sponsors, and how ActiveX talks to the world.",
     "media-design": "Photography, video, graphics — everything you see.",
-    coordination: "The glue. Scheduling, logistics, and making plans real.",
-    "event-planning": "Designing the sessions, tournaments and socials.",
+    "coordination-events":
+      "Designing the sessions, tournaments and socials, then making the logistics work.",
   }[d.slug],
-  memberCount: [38, 29, 44, 31, 35][i],
+  memberCount: [38, 29, 44, 52][i],
 }));
 
 export const demoEvents = [
@@ -504,16 +504,16 @@ const applicantNames = [
 const stages = ["new", "under_review", "interview_scheduled", "interviewed"] as const;
 const sportsPool = [
   ["Football"],
-  ["Basketball", "Gym / Fitness"],
+  ["Basketball", "Gym"],
   [],
   ["Volleyball"],
-  ["Swimming", "Athletics"],
+  ["Hyrox", "Gym"],
   ["Padel", "Tennis"],
   [],
-  ["Football", "Chess"],
-  ["Handball"],
-  ["Gym / Fitness"],
-  ["Table Tennis"],
+  ["Football", "Tennis"],
+  ["Ping Pong"],
+  ["Gym"],
+  ["Ping Pong"],
   ["Martial Arts"],
 ];
 

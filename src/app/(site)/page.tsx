@@ -320,12 +320,12 @@ export default async function HomePage() {
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 sm:py-32 lg:grid-cols-[1fr_auto]">
             <div>
+              {/* The slogan is the hero headline now, so the closer makes the ask
+                  instead of repeating it. */}
               <h2 className="font-display text-[clamp(2.75rem,8vw,6rem)] leading-[0.85]">
-                You didn&apos;t
+                Ready when
                 <br />
-                <span className="text-ax-yellow">QUIT.</span>
-                <br />
-                You paused.
+                <span className="text-ax-yellow">you are.</span>
               </h2>
               <p className="mt-8 max-w-md text-lg text-white/70">
                 Applications are open. Pick a department, tell us your sport, and line up again.

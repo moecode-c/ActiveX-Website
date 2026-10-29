@@ -59,7 +59,7 @@ One person holds **exactly one role**. Roles are mutually exclusive — no dual-
 | `co_head` | unlimited per department | required |
 | `member` | unlimited | required |
 
-Departments: `HR` · `PR` · `Media & Design` · `Coordination` · `Event Planning`
+Departments: `HR` · `PR` · `Media & Design` · `Coordination & Events`
 
 Departments are organizational groupings only. They carry **no special capabilities** —
 every department can perform every dashboard action. They exist so you know who belongs

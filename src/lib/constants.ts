@@ -40,8 +40,7 @@ export const DEPARTMENTS = [
   { slug: "hr", name: "HR", color: "#2F8FD8", icon: "Users" },
   { slug: "pr", name: "PR", color: "#7C5CD6", icon: "Megaphone" },
   { slug: "media-design", name: "Media & Design", color: "#E07B39", icon: "Camera" },
-  { slug: "coordination", name: "Coordination", color: "#4C9F70", icon: "Network" },
-  { slug: "event-planning", name: "Event Planning", color: "#203FD7", icon: "CalendarDays" },
+  { slug: "coordination-events", name: "Coordination & Events", color: "#4C9F70", icon: "CalendarDays" },
 ] as const;
 
 export type DepartmentSlug = (typeof DEPARTMENTS)[number]["slug"];
@@ -378,20 +377,15 @@ export const APPLICATION_DECISIONS = ["pending", "accepted", "rejected"] as cons
 export type ApplicationDecision = (typeof APPLICATION_DECISIONS)[number];
 
 export const SPORTS = [
-  "Football",
-  "Basketball",
   "Volleyball",
-  "Handball",
-  "Tennis",
-  "Table Tennis",
-  "Padel",
-  "Swimming",
-  "Athletics",
+  "Basketball",
+  "Football",
   "Martial Arts",
-  "Gym / Fitness",
-  "Chess",
-  "Squash",
-  "Cycling",
+  "Hyrox",
+  "Gym",
+  "Ping Pong",
+  "Tennis",
+  "Padel",
 ] as const;
 
 export const SPORT_LEVELS = [
