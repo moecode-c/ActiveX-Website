@@ -91,8 +91,7 @@ export function Roster({
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-ax-blue to-ax-yellow transition-[width] duration-700"
-            style={{
+            className="h-full rounded-full bg-gradient-to-r from-ax-blue to-ax-yellow transition-[width] duration-700" style={{
               width: `${registrations.length ? (attendance.length / registrations.length) * 100 : 0}%`,
             }}
           />
@@ -102,7 +101,7 @@ export function Roster({
       {/* Event QR */}
       <Card className="mb-5 p-5">
         <div className="flex items-center gap-4">
-          <div className="rounded-xl bg-white p-2.5">
+          <div className="bg-white p-2.5">
             <QRCode value={checkInCode || eventId} size={76} />
           </div>
           <div className="min-w-0 flex-1">
@@ -115,9 +114,7 @@ export function Roster({
             </code>
           </div>
           <Button
-            variant="outline"
-            size="sm"
-            icon={<Maximize2 className="size-3.5" />}
+            variant="outline" size="sm" icon={<Maximize2 className="size-3.5" />}
             onClick={() => setFullscreen(true)}
           >
             Display
@@ -141,8 +138,7 @@ export function Roster({
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Find a name…"
-              className="pl-9"
+              placeholder="Find a name…" className="pl-9"
             />
           </div>
         </div>
@@ -161,9 +157,7 @@ export function Roster({
                     </span>
                   </span>
                   <Button
-                    variant="outline"
-                    size="sm"
-                    icon={<UserCheck className="size-3.5" />}
+                    variant="outline" size="sm" icon={<UserCheck className="size-3.5" />}
                     onClick={() => setManualFor(r)}
                   >
                     Check in
@@ -215,7 +209,7 @@ export function Roster({
             </p>
             <h2 className="mt-2 font-display text-2xl font-extrabold">{eventTitle}</h2>
           </div>
-          <div className="rounded-3xl bg-white p-6">
+          <div className="bg-white p-6">
             <QRCode value={checkInCode || eventId} size={300} />
           </div>
           <code className="font-display text-3xl font-extrabold tracking-[0.2em]">
@@ -229,9 +223,7 @@ export function Roster({
         open={Boolean(manualFor)}
         onClose={() => setManualFor(null)}
         title={`Check in ${manualFor?.user.name}?`}
-        description="Manual check-ins are logged with your name and the reason."
-        size="sm"
-        footer={
+        description="Manual check-ins are logged with your name and the reason." size="sm" footer={
           <>
             <Button variant="ghost" onClick={() => setManualFor(null)}>
               Cancel

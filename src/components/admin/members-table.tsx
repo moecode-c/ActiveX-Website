@@ -174,9 +174,7 @@ export function MembersTable({
             </Button>
             {canModify && (
               <Button
-                variant="spark"
-                size="sm"
-                icon={<UserPlus className="size-3.5" />}
+                variant="spark" size="sm" icon={<UserPlus className="size-3.5" />}
                 onClick={() => setAddOpen(true)}
               >
                 Add member
@@ -191,8 +189,7 @@ export function MembersTable({
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search name, email, student ID…"
-              className="pl-9"
+              placeholder="Search name, email, student ID…" className="pl-9"
             />
           </div>
           <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto">
@@ -354,15 +351,13 @@ function MemberDrawer({
       <AnimatePresence>
         <div className="fixed inset-0 z-100 flex justify-end">
           <motion.div
-            className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
+            className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm" initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.aside
-            className="relative flex h-full w-full max-w-lg flex-col border-l border-[var(--border)] bg-[var(--bg-elevated)]"
-            initial={{ x: "100%" }}
+            className="relative flex h-full w-full max-w-lg flex-col border-l border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
@@ -380,8 +375,7 @@ function MemberDrawer({
               </div>
               <button
                 onClick={onClose}
-                aria-label="Close"
-                className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                aria-label="Close" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
               >
                 <X className="size-4" />
               </button>
@@ -408,8 +402,7 @@ function MemberDrawer({
                 </div>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                   <div
-                    className="h-full rounded-full transition-[width] duration-700"
-                    style={{ width: `${progress}%`, background: level.color }}
+                    className="h-full rounded-full transition-[width] duration-700" style={{ width: `${progress}%`, background: level.color }}
                   />
                 </div>
                 {next && (
@@ -426,7 +419,7 @@ function MemberDrawer({
                   { label: "Check-ins", value: member.attendanceCount },
                   { label: "Volunteer", value: `${member.volunteerHours}h` },
                 ].map((s) => (
-                  <div key={s.label} className="rounded-xl bg-[var(--bg-subtle)] p-3 text-center">
+                  <div key={s.label} className="bg-[var(--bg-subtle)] p-3 text-center">
                     <p className="font-display text-lg font-bold tabular-nums">{s.value}</p>
                     <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                       {s.label}
@@ -453,10 +446,7 @@ function MemberDrawer({
                   ))}
                 </dl>
                 <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-4"
-                  icon={<QrCode className="size-3.5" />}
+                  variant="outline" size="sm" className="mt-4" icon={<QrCode className="size-3.5" />}
                   onClick={() => setShowQr(true)}
                 >
                   Member QR code
@@ -470,34 +460,26 @@ function MemberDrawer({
                 </h3>
                 <div className="flex items-center gap-2">
                   <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setXpAmount((v) => v - 25)}
+                    variant="outline" size="sm" onClick={() => setXpAmount((v) => v - 25)}
                     icon={<Minus className="size-3.5" />}
                   />
                   <Input
-                    type="number"
-                    value={xpAmount}
+                    type="number" value={xpAmount}
                     onChange={(e) => setXpAmount(Number(e.target.value))}
                     className="text-center"
                   />
                   <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setXpAmount((v) => v + 25)}
+                    variant="outline" size="sm" onClick={() => setXpAmount((v) => v + 25)}
                     icon={<Plus className="size-3.5" />}
                   />
                 </div>
                 <Textarea
                   value={xpReason}
                   onChange={(e) => setXpReason(e.target.value)}
-                  placeholder="Reason — this goes in the ledger permanently"
-                  className="mt-2.5 min-h-16"
+                  placeholder="Reason — this goes in the ledger permanently" className="mt-2.5 min-h-16"
                 />
                 <Button
-                  variant="spark"
-                  className="mt-2.5 w-full"
-                  loading={pending}
+                  variant="spark" className="mt-2.5 w-full" loading={pending}
                   disabled={!xpReason.trim()}
                   icon={<Zap className="size-4" />}
                   onClick={() =>
@@ -536,9 +518,7 @@ function MemberDrawer({
 
                   <div className="flex flex-wrap gap-2">
                     <Button
-                      variant="outline"
-                      size="sm"
-                      loading={pending}
+                      variant="outline" size="sm" loading={pending}
                       icon={<KeyRound className="size-3.5" />}
                       onClick={() =>
                         run(async () => {
@@ -551,18 +531,14 @@ function MemberDrawer({
                       Reset password
                     </Button>
                     <Button
-                      variant="outline"
-                      size="sm"
-                      loading={pending}
+                      variant="outline" size="sm" loading={pending}
                       icon={<RefreshCw className="size-3.5" />}
                       onClick={() => run(() => recomputeMemberStats(member._id))}
                     >
                       Recompute stats
                     </Button>
                     <Button
-                      variant="danger"
-                      size="sm"
-                      icon={<UserX className="size-3.5" />}
+                      variant="danger" size="sm" icon={<UserX className="size-3.5" />}
                       onClick={() => setConfirmSuspend(true)}
                     >
                       {member.status === "suspended" ? "Reinstate" : "Suspend"}
@@ -579,19 +555,16 @@ function MemberDrawer({
       <Modal
         open={Boolean(tempPassword)}
         onClose={() => setTempPassword(null)}
-        title="Temporary password"
-        description="Copy this and send it to them yourself — ActiveX has no email service."
-        size="sm"
+        title="Temporary password" description="Copy this and send it to them yourself — ActiveX has no email service." size="sm"
       >
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
+        <div className="flex items-center justify-between gap-3 border border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
           <code className="font-display text-lg font-bold tracking-wider">{tempPassword}</code>
           <button
             onClick={() => {
               navigator.clipboard?.writeText(tempPassword ?? "");
               toast("Copied.", "success");
             }}
-            className="text-[var(--text-muted)] hover:text-ax-blue"
-            aria-label="Copy password"
+            className="text-[var(--text-muted)] hover:text-ax-blue" aria-label="Copy password"
           >
             <Copy className="size-4" />
           </button>
@@ -606,11 +579,10 @@ function MemberDrawer({
         open={showQr}
         onClose={() => setShowQr(false)}
         title={`${member.name}'s QR code`}
-        description="Scan this at the door to check them in."
-        size="sm"
+        description="Scan this at the door to check them in." size="sm"
       >
         <div className="flex flex-col items-center gap-4 py-2">
-          <div className="rounded-2xl bg-white p-5">
+          <div className="bg-white p-5">
             <QRCode value={member.qrCode || member.username} size={180} />
           </div>
           <code className="text-sm text-[var(--text-muted)]">
@@ -689,16 +661,13 @@ function AddMemberModal({
       <Modal
         open={open && !password}
         onClose={onClose}
-        title="Add a member manually"
-        description="For people who join without applying. A temporary password is generated for you to pass on."
-        footer={
+        title="Add a member manually" description="For people who join without applying. A temporary password is generated for you to pass on." footer={
           <>
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
             <Button
-              variant="spark"
-              loading={pending}
+              variant="spark" loading={pending}
               disabled={!form.name || !form.email}
               onClick={submit}
             >
@@ -713,8 +682,7 @@ function AddMemberModal({
           </Field>
           <Field label="MIU email" required>
             <Input
-              type="email"
-              value={form.email}
+              type="email" value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
           </Field>
@@ -740,9 +708,7 @@ function AddMemberModal({
             </Select>
           </Field>
           <Field
-            label="Department"
-            className="sm:col-span-2"
-            hint={
+            label="Department" className="sm:col-span-2" hint={
               form.role === "president" || form.role === "vice_president"
                 ? "Presidents and Vice Presidents are club-wide — no department."
                 : undefined
@@ -769,19 +735,16 @@ function AddMemberModal({
           setPassword(null);
           onClose();
         }}
-        title="Account created"
-        description="Copy the temporary password and send it to them."
-        size="sm"
+        title="Account created" description="Copy the temporary password and send it to them." size="sm"
       >
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
+        <div className="flex items-center justify-between gap-3 border border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
           <code className="font-display text-lg font-bold tracking-wider">{password}</code>
           <button
             onClick={() => {
               navigator.clipboard?.writeText(password ?? "");
               toast("Copied.", "success");
             }}
-            className="text-[var(--text-muted)] hover:text-ax-blue"
-            aria-label="Copy password"
+            className="text-[var(--text-muted)] hover:text-ax-blue" aria-label="Copy password"
           >
             <Copy className="size-4" />
           </button>

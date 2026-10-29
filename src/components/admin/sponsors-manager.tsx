@@ -73,15 +73,12 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat label="Partners" value={sponsors.length} icon={<Handshake className="size-4" />} accent="#203FD7" />
         <Stat
-          label="Impressions"
-          value={totals.impressions}
-          sub="Logo views on the site"
-          icon={<Eye className="size-4" />}
+          label="Impressions" value={totals.impressions}
+          sub="Logo views on the site" icon={<Eye className="size-4" />}
           accent="#7C5CD6"
         />
         <Stat
-          label="Clicks"
-          value={totals.clicks}
+          label="Clicks" value={totals.clicks}
           sub={totals.impressions ? `${Math.round((totals.clicks / totals.impressions) * 100)}% click-through` : undefined}
           icon={<MousePointerClick className="size-4" />}
           accent="#4C9F70"
@@ -90,8 +87,7 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
 
       <div className="mb-5 flex justify-end">
         <Button
-          variant="spark"
-          icon={<Plus className="size-4" />}
+          variant="spark" icon={<Plus className="size-4" />}
           onClick={() => {
             setForm(EMPTY);
             setEditor({ open: true });
@@ -104,8 +100,7 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
       {!sponsors.length ? (
         <EmptyState
           icon={<Handshake className="size-6" />}
-          title="No partners yet"
-          description="Add your sponsors so they appear on the public page with their offer codes."
+          title="No partners yet" description="Add your sponsors so they appear on the public page with their offer codes."
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -121,15 +116,13 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
                         setForm({ ...EMPTY, ...s });
                         setEditor({ open: true, id: s._id });
                       }}
-                      title="Edit"
-                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                      title="Edit" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                     >
                       <Pencil className="size-3.5" />
                     </button>
                     <button
                       onClick={() => setDeleting(s)}
-                      title="Remove"
-                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                      title="Remove" className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -142,7 +135,7 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
                 </p>
 
                 {s.offerCode && (
-                  <p className="mt-3 rounded-xl border border-dashed border-ax-yellow-600/40 bg-ax-yellow-50 p-2.5 text-center text-xs dark:bg-ax-ink-700">
+                  <p className="mt-3 border border-dashed border-ax-yellow-600/40 bg-ax-yellow-50 p-2.5 text-center text-xs dark:bg-ax-ink-700">
                     <span className="font-display font-bold tracking-wider">{s.offerCode}</span>
                     {s.membersOnlyOffer && (
                       <span className="mt-0.5 block text-[10px] text-[var(--text-muted)]">
@@ -179,8 +172,7 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
               Cancel
             </Button>
             <Button
-              variant="spark"
-              loading={pending}
+              variant="spark" loading={pending}
               disabled={!form.name.trim()}
               onClick={() => run(() => saveSponsor({ ...form, id: editor.id }))}
             >
@@ -238,15 +230,13 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
 
           <Field label="Contract start">
             <Input
-              type="date"
-              value={form.contractStart ?? ""}
+              type="date" value={form.contractStart ?? ""}
               onChange={(e) => setForm({ ...form, contractStart: e.target.value })}
             />
           </Field>
           <Field label="Contract end">
             <Input
-              type="date"
-              value={form.contractEnd ?? ""}
+              type="date" value={form.contractEnd ?? ""}
               onChange={(e) => setForm({ ...form, contractEnd: e.target.value })}
             />
           </Field>
@@ -285,9 +275,7 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         title={`Remove ${deleting?.name}?`}
-        message="They disappear from the public sponsors page. Their click and view history goes too."
-        confirmLabel="Remove"
-        danger
+        message="They disappear from the public sponsors page. Their click and view history goes too." confirmLabel="Remove" danger
         loading={pending}
         onConfirm={() => run(() => deleteSponsor(deleting!._id))}
       />

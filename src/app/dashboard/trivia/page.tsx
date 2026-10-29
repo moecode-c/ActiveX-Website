@@ -45,8 +45,7 @@ export default async function DashboardTriviaPage() {
         {!quizzes.length ? (
           <EmptyState
             icon={<Brain className="size-6" />}
-            title="No trivia scheduled"
-            description="The next trivia night will show up here with a countdown."
+            title="No trivia scheduled" description="The next trivia night will show up here with a countdown."
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -97,7 +96,7 @@ export default async function DashboardTriviaPage() {
                         </Link>
                       ) : isOpen ? (
                         done ? (
-                          <p className="rounded-xl bg-emerald-50 py-2 text-center text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
+                          <p className="bg-emerald-50 py-2 text-center text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
                             Submitted — results after close
                           </p>
                         ) : (
@@ -113,7 +112,7 @@ export default async function DashboardTriviaPage() {
                           </>
                         )
                       ) : (
-                        <p className="rounded-xl bg-[var(--bg-subtle)] py-2 text-center text-xs text-[var(--text-muted)]">
+                        <p className="bg-[var(--bg-subtle)] py-2 text-center text-xs text-[var(--text-muted)]">
                           Opens in <Countdown to={q.opensAt} compact />
                         </p>
                       )}
@@ -154,8 +153,7 @@ export default async function DashboardTriviaPage() {
                   >
                     <Td>
                       <span
-                        className="flex size-7 items-center justify-center rounded-lg font-display text-xs font-bold"
-                        style={{
+                        className="flex size-7 items-center justify-center font-display text-xs font-bold" style={{
                           background: medals[row.rank - 1] ?? "var(--bg-subtle)",
                           color: row.rank <= 3 ? "#0B1033" : "var(--text-muted)",
                         }}
@@ -180,8 +178,7 @@ export default async function DashboardTriviaPage() {
           </TableWrap>
         ) : (
           <EmptyState
-            title="Cup not started"
-            description="Standings appear once the first trivia night's results are published."
+            title="Cup not started" description="Standings appear once the first trivia night's results are published."
           />
         )}
       </section>

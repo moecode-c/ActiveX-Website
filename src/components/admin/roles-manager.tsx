@@ -122,8 +122,7 @@ function OrgChart({
           return (
             <Card key={d._id} className="overflow-hidden">
               <div
-                className="flex items-center justify-between px-4 py-3"
-                style={{ background: `color-mix(in srgb, ${d.color} 12%, transparent)` }}
+                className="flex items-center justify-between px-4 py-3" style={{ background: `color-mix(in srgb, ${d.color} 12%, transparent)` }}
               >
                 <span className="flex items-center gap-2">
                   <span className="size-2.5 rounded-full" style={{ background: d.color }} />
@@ -140,7 +139,7 @@ function OrgChart({
                     Head · one only
                   </p>
                   {head ? (
-                    <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-subtle)] p-2.5">
+                    <div className="flex items-center gap-2.5 bg-[var(--bg-subtle)] p-2.5">
                       <Avatar name={head.name} src={head.avatar} size={32} ring={d.color} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{head.name}</span>
@@ -148,7 +147,7 @@ function OrgChart({
                       </span>
                     </div>
                   ) : (
-                    <p className="rounded-xl border border-dashed border-[var(--border)] p-2.5 text-center text-xs text-[var(--text-muted)]">
+                    <p className="border border-dashed border-[var(--border)] p-2.5 text-center text-xs text-[var(--text-muted)]">
                       No Head assigned
                     </p>
                   )}
@@ -271,10 +270,8 @@ function AssignPanel({
               {ROLES.map((r) => (
                 <button
                   key={r}
-                  type="button"
-                  onClick={() => setRole(r)}
-                  className={cn(
-                    "rounded-xl border px-3 py-2.5 text-sm font-medium transition-all active:scale-[0.98]",
+                  type="button" onClick={() => setRole(r)}
+                  className={cn(" border px-3 py-2.5 text-sm font-medium transition-all active:scale-[0.98]",
                     role === r
                       ? "border-ax-blue bg-ax-blue text-white"
                       : "border-[var(--border-strong)] hover:border-ax-blue-300",
@@ -287,8 +284,7 @@ function AssignPanel({
           </Field>
 
           <Field
-            label="Department"
-            required={!clubWide}
+            label="Department" required={!clubWide}
             hint={
               clubWide
                 ? "Presidents and Vice Presidents are club-wide and belong to no department."
@@ -316,8 +312,7 @@ function AssignPanel({
           )}
 
           <Button
-            className="mt-5 w-full"
-            disabled={!userId || pending}
+            className="mt-5 w-full" disabled={!userId || pending}
             icon={<UserCog className="size-4" />}
             onClick={() => setConfirm(true)}
           >
@@ -336,10 +331,7 @@ function AssignPanel({
         <div className="mt-5 space-y-4">
           <RoleCard
             icon={Crown}
-            color="#FED501"
-            name="President"
-            scope="Club-wide"
-            items={[
+            color="#FED501" name="President" scope="Club-wide" items={[
               "Everything below",
               "Assign Vice Presidents",
               "Edit XP rules and level thresholds",
@@ -349,10 +341,7 @@ function AssignPanel({
           />
           <RoleCard
             icon={Star}
-            color="#203FD7"
-            name="Vice President"
-            scope="Club-wide"
-            items={[
+            color="#203FD7" name="Vice President" scope="Club-wide" items={[
               "Everything a Head can do",
               "Assign Heads and Co-Heads",
               "Create and rename departments",
@@ -362,10 +351,7 @@ function AssignPanel({
           />
           <RoleCard
             icon={Shield}
-            color="#4C66E3"
-            name="Head & Co-Head"
-            scope="One department"
-            items={[
+            color="#4C66E3" name="Head & Co-Head" scope="One department" items={[
               "Decide applications",
               "Create events and upload media",
               "Scan QR attendance",
@@ -375,14 +361,11 @@ function AssignPanel({
           />
           <RoleCard
             icon={Users}
-            color="#6B7490"
-            name="Member"
-            scope="One department"
-            items={["No admin access", "Dashboard, events, leaderboard and trivia"]}
+            color="#6B7490" name="Member" scope="One department" items={["No admin access", "Dashboard, events, leaderboard and trivia"]}
           />
         </div>
 
-        <p className="mt-5 rounded-xl bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+        <p className="mt-5 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
           Head and Co-Head currently have identical permissions. The difference is the title, the
           org chart, and the one-Head-per-department rule.
         </p>
@@ -397,8 +380,7 @@ function AssignPanel({
             ? `${sittingHead?.name} will be moved to Co-Head, since a department can only have one Head.`
             : `They currently hold ${ROLE_LABEL[(member?.role as Role) ?? "member"]}. That role will be replaced.`
         }
-        confirmLabel="Assign role"
-        loading={pending}
+        confirmLabel="Assign role" loading={pending}
         onConfirm={apply}
       />
     </div>
@@ -419,12 +401,11 @@ function RoleCard({
   items: string[];
 }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] p-4">
+    <div className="border border-[var(--border)] p-4">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-2">
           <span
-            className="flex size-7 items-center justify-center rounded-lg"
-            style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, color }}
+            className="flex size-7 items-center justify-center" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, color }}
           >
             <Icon className="size-4" />
           </span>
@@ -504,14 +485,14 @@ function DepartmentsPanel({
                   <button
                     onClick={() => openEdit(d)}
                     aria-label={`Edit ${d.name}`}
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                    className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                   >
                     <Pencil className="size-3.5" />
                   </button>
                   <button
                     onClick={() => setArchiving(d)}
                     aria-label={`Archive ${d.name}`}
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                    className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                   >
                     <Archive className="size-3.5" />
                   </button>
@@ -538,8 +519,7 @@ function DepartmentsPanel({
         footer={
           <>
             <Button
-              variant="ghost"
-              onClick={() => {
+              variant="ghost" onClick={() => {
                 setEditing(null);
                 setCreating(false);
               }}
@@ -565,10 +545,9 @@ function DepartmentsPanel({
         <Field label="Colour" hint="Used on chips, charts and the org chart.">
           <div className="flex items-center gap-3">
             <input
-              type="color"
-              value={form.color}
+              type="color" value={form.color}
               onChange={(e) => setForm({ ...form, color: e.target.value })}
-              className="size-10 cursor-pointer rounded-lg border border-[var(--border-strong)] bg-transparent"
+              className="size-10 cursor-pointer border border-[var(--border-strong)] bg-transparent"
             />
             <Input value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
           </div>
@@ -579,9 +558,7 @@ function DepartmentsPanel({
         open={Boolean(archiving)}
         onClose={() => setArchiving(null)}
         title={`Archive ${archiving?.name}?`}
-        message="It disappears from the site and from new assignments. Members must be moved out first."
-        confirmLabel="Archive"
-        danger
+        message="It disappears from the site and from new assignments. Members must be moved out first." confirmLabel="Archive" danger
         loading={pending}
         onConfirm={() =>
           startTransition(async () => {

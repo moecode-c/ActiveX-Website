@@ -134,8 +134,7 @@ export function ApplicationsBoard({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setView(view === "board" ? "table" : "board")}
-              className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--border)] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-              aria-label={view === "board" ? "Switch to table" : "Switch to board"}
+              className="inline-flex size-9 items-center justify-center border border-[var(--border)] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]" aria-label={view === "board" ? "Switch to table" : "Switch to board"}
             >
               {view === "board" ? <Rows3 className="size-4" /> : <LayoutGrid className="size-4" />}
             </button>
@@ -151,8 +150,7 @@ export function ApplicationsBoard({
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Name, email, student ID, reference…"
-              className="pl-9"
+              placeholder="Name, email, student ID, reference…" className="pl-9"
             />
           </div>
           <Select
@@ -173,8 +171,7 @@ export function ApplicationsBoard({
       {!filtered.length ? (
         <EmptyState
           icon={<FileText className="size-6" />}
-          title="No applications here"
-          description="Try a different filter, or wait for the next submissions to land."
+          title="No applications here" description="Try a different filter, or wait for the next submissions to land."
         />
       ) : view === "board" ? (
         <div className="no-scrollbar grid gap-4 overflow-x-auto lg:grid-cols-4">
@@ -198,7 +195,7 @@ export function ApplicationsBoard({
                     />
                   ))}
                   {!items.length && (
-                    <div className="rounded-xl border border-dashed border-[var(--border)] p-5 text-center text-xs text-[var(--text-muted)]">
+                    <div className="border border-dashed border-[var(--border)] p-5 text-center text-xs text-[var(--text-muted)]">
                       Empty
                     </div>
                   )}
@@ -312,8 +309,7 @@ function ApplicantCard({
     <motion.button
       layout
       onClick={onClick}
-      className="w-full text-left"
-      whileHover={{ y: -2 }}
+      className="w-full text-left" whileHover={{ y: -2 }}
       transition={{ duration: 0.2 }}
     >
       <Card className="p-3.5 transition-shadow hover:shadow-[var(--shadow-ax-lg)]">
@@ -445,15 +441,13 @@ function ApplicantDrawer({
       <AnimatePresence>
         <div className="fixed inset-0 z-100 flex justify-end">
           <motion.div
-            className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
+            className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm" initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.aside
-            className="relative flex h-full w-full max-w-2xl flex-col border-l border-[var(--border)] bg-[var(--bg-elevated)]"
-            initial={{ x: "100%" }}
+            className="relative flex h-full w-full max-w-2xl flex-col border-l border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
@@ -471,8 +465,7 @@ function ApplicantDrawer({
               </div>
               <button
                 onClick={onClose}
-                aria-label="Close"
-                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)]"
+                aria-label="Close" className="p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)]"
               >
                 <X className="size-4" />
               </button>
@@ -558,7 +551,7 @@ function ApplicantDrawer({
                           ]}
                         />
                         {app.sportBackground.achievements && (
-                          <p className="mt-3 flex items-start gap-2 rounded-xl bg-[var(--bg-subtle)] p-3 text-sm">
+                          <p className="mt-3 flex items-start gap-2 bg-[var(--bg-subtle)] p-3 text-sm">
                             <Trophy className="mt-0.5 size-4 shrink-0 text-ax-yellow-600" />
                             {app.sportBackground.achievements}
                           </p>
@@ -645,7 +638,7 @@ function ApplicantDrawer({
 
               {tab === "review" && (
                 <div>
-                  <div className="mb-5 flex items-center justify-between rounded-xl bg-[var(--bg-subtle)] p-4">
+                  <div className="mb-5 flex items-center justify-between bg-[var(--bg-subtle)] p-4">
                     <div>
                       <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
                         Overall rating
@@ -688,8 +681,7 @@ function ApplicantDrawer({
                     </Field>
                     <Field label="Interview date & time">
                       <Input
-                        type="datetime-local"
-                        value={review.interviewAt}
+                        type="datetime-local" value={review.interviewAt}
                         onChange={(e) => setReview({ ...review, interviewAt: e.target.value })}
                       />
                     </Field>
@@ -727,14 +719,12 @@ function ApplicantDrawer({
                           {[1, 2, 3, 4, 5].map((n) => (
                             <button
                               key={n}
-                              type="button"
-                              onClick={() => setReview({ ...review, [key]: n })}
+                              type="button" onClick={() => setReview({ ...review, [key]: n })}
                               aria-label={`${label} ${n}`}
                               className="p-0.5 transition-transform active:scale-90"
                             >
                               <Star
-                                className={cn(
-                                  "size-5",
+                                className={cn("size-5",
                                   review[key] >= n
                                     ? "fill-ax-yellow text-ax-yellow"
                                     : "text-[var(--border-strong)]",
@@ -751,14 +741,12 @@ function ApplicantDrawer({
                     <Textarea
                       value={review.interviewNotes}
                       onChange={(e) => setReview({ ...review, interviewNotes: e.target.value })}
-                      placeholder="How did the interview go?"
-                      className="min-h-32"
+                      placeholder="How did the interview go?" className="min-h-32"
                     />
                   </Field>
 
                   <Button
-                    className="w-full"
-                    loading={pending}
+                    className="w-full" loading={pending}
                     onClick={() =>
                       run(() =>
                         updateApplicationReview(app._id, {
@@ -808,9 +796,7 @@ function ApplicantDrawer({
                       placeholder="Add a private note for the board…"
                     />
                     <Button
-                      className="mt-2.5 w-full"
-                      variant="outline"
-                      loading={pending}
+                      className="mt-2.5 w-full" variant="outline" loading={pending}
                       disabled={!comment.trim()}
                       icon={<MessageSquare className="size-4" />}
                       onClick={() =>
@@ -838,27 +824,21 @@ function ApplicantDrawer({
               </div>
               <div className="flex gap-2">
                 <Button
-                  variant="danger"
-                  className="flex-1"
-                  disabled={pending}
+                  variant="danger" className="flex-1" disabled={pending}
                   icon={<X className="size-4" />}
                   onClick={() => setRejectOpen(true)}
                 >
                   Reject
                 </Button>
                 <Button
-                  variant="outline"
-                  className="flex-1"
-                  loading={pending}
+                  variant="outline" className="flex-1" loading={pending}
                   icon={<Clock className="size-4" />}
                   onClick={() => run(() => decideApplication(app._id, "pending"))}
                 >
                   Pending
                 </Button>
                 <Button
-                  variant="spark"
-                  className="flex-1"
-                  loading={pending}
+                  variant="spark" className="flex-1" loading={pending}
                   icon={<Check className="size-4" />}
                   onClick={() =>
                     run(() =>
@@ -886,16 +866,13 @@ function ApplicantDrawer({
         open={rejectOpen}
         onClose={() => setRejectOpen(false)}
         title={`Reject ${app.name}?`}
-        description="The reason is for your records only — nothing is sent to the applicant."
-        size="sm"
-        footer={
+        description="The reason is for your records only — nothing is sent to the applicant." size="sm" footer={
           <>
             <Button variant="ghost" onClick={() => setRejectOpen(false)}>
               Cancel
             </Button>
             <Button
-              variant="danger"
-              loading={pending}
+              variant="danger" loading={pending}
               disabled={!rejectReason.trim()}
               onClick={() =>
                 run(async () => {

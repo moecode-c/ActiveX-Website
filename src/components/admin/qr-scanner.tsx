@@ -138,19 +138,15 @@ export function QrScanner({ eventId }: { eventId: string }) {
         {scanning && (
           <>
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="relative size-56 rounded-3xl border-2 border-ax-yellow/70">
+              <div className="relative size-56 border-2 border-ax-yellow/70">
                 <motion.span
-                  className="absolute inset-x-0 h-0.5 rounded-full bg-ax-yellow shadow-[0_0_12px_#FED501]"
-                  animate={{ top: ["4%", "96%", "4%"] }}
+                  className="absolute inset-x-0 h-0.5 rounded-full bg-ax-yellow shadow-[0_0_12px_#FED501]" animate={{ top: ["4%", "96%", "4%"] }}
                   transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
                 />
               </div>
             </div>
             <Button
-              variant="outline"
-              size="sm"
-              className="absolute bottom-3 left-1/2 -translate-x-1/2 border-white/30 bg-ax-ink/60 text-white backdrop-blur hover:bg-ax-ink/80"
-              icon={<CameraOff className="size-3.5" />}
+              variant="outline" size="sm" className="absolute bottom-3 left-1/2 -translate-x-1/2 border-white/30 bg-ax-ink/60 text-white backdrop-blur hover:bg-ax-ink/80" icon={<CameraOff className="size-3.5" />}
               onClick={stopCamera}
             >
               Stop
@@ -164,8 +160,7 @@ export function QrScanner({ eventId }: { eventId: string }) {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className={cn(
-                "absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-white",
+              className={cn("absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-white",
                 feedback.ok ? "bg-emerald-600/92" : "bg-rose-600/92",
               )}
             >
@@ -187,9 +182,7 @@ export function QrScanner({ eventId }: { eventId: string }) {
 
       <div className="border-t border-[var(--border)] p-4">
         <Field
-          label="Or type a member code"
-          hint="Their QR value or username. Works on any browser."
-          className="mb-0"
+          label="Or type a member code" hint="Their QR value or username. Works on any browser." className="mb-0"
         >
           <form
             onSubmit={(e) => {
@@ -203,12 +196,10 @@ export function QrScanner({ eventId }: { eventId: string }) {
             <Input
               value={manual}
               onChange={(e) => setManual(e.target.value)}
-              placeholder="AX-XXXXXXXX"
-              autoCapitalize="characters"
+              placeholder="AX-XXXXXXXX" autoCapitalize="characters"
             />
             <Button
-              type="submit"
-              loading={pending}
+              type="submit" loading={pending}
               disabled={!manual.trim()}
               icon={<Keyboard className="size-4" />}
             >

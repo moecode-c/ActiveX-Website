@@ -61,34 +61,28 @@ export default async function AdminOverviewPage() {
       {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Stat
-          label="Active members"
-          value={overview.members}
+          label="Active members" value={overview.members}
           icon={<Users className="size-4" />}
           accent="#203FD7"
         />
         <Stat
-          label="Pending applications"
-          value={overview.pendingApplications}
+          label="Pending applications" value={overview.pendingApplications}
           sub={overview.pendingApplications ? "Waiting on a decision" : "All clear"}
           icon={<FileText className="size-4" />}
           accent="#FED501"
         />
         <Stat
-          label="Upcoming events"
-          value={overview.upcomingEvents}
+          label="Upcoming events" value={overview.upcomingEvents}
           icon={<CalendarDays className="size-4" />}
           accent="#2F8FD8"
         />
         <Stat
-          label="Attendance rate"
-          value={`${overview.attendanceRate}%`}
-          sub="Last 8 weeks"
-          icon={<TrendingUp className="size-4" />}
+          label="Attendance rate" value={`${overview.attendanceRate}%`}
+          sub="Last 8 weeks" icon={<TrendingUp className="size-4" />}
           accent="#4C9F70"
         />
         <Stat
-          label="Active streaks"
-          value={overview.activeStreaks}
+          label="Active streaks" value={overview.activeStreaks}
           icon={<Flame className="size-4" />}
           accent="#FF4D2D"
         />
@@ -122,18 +116,14 @@ export default async function AdminOverviewPage() {
             <ul className="mt-4 space-y-2.5">
               {overview.pendingApplications > 0 && (
                 <QueueItem
-                  href="/admin/applications"
-                  tone="warn"
-                  title={`${overview.pendingApplications} applications pending`}
+                  href="/admin/applications" tone="warn" title={`${overview.pendingApplications} applications pending`}
                   detail="Review, interview and decide."
                 />
               )}
               {quiet.map((d) => (
                 <QueueItem
                   key={d._id}
-                  href="/admin/announcements"
-                  tone="warn"
-                  title={`${d.name} has gone quiet`}
+                  href="/admin/announcements" tone="warn" title={`${d.name} has gone quiet`}
                   detail={
                     d.lastAnnouncementAt
                       ? `Last announcement ${relativeTime(d.lastAnnouncementAt)}.`
@@ -143,14 +133,11 @@ export default async function AdminOverviewPage() {
               ))}
               {!overview.upcomingEvents && (
                 <QueueItem
-                  href="/admin/events"
-                  tone="warn"
-                  title="Nothing on the calendar"
-                  detail="Members have nothing to register for."
+                  href="/admin/events" tone="warn" title="Nothing on the calendar" detail="Members have nothing to register for."
                 />
               )}
               {!overview.pendingApplications && !quiet.length && Boolean(overview.upcomingEvents) && (
-                <li className="flex items-start gap-2.5 rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/30">
+                <li className="flex items-start gap-2.5 bg-emerald-50 p-3 text-sm dark:bg-emerald-950/30">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                   <span>Everything is handled. Nice.</span>
                 </li>
@@ -223,7 +210,7 @@ export default async function AdminOverviewPage() {
               <ul className="divide-y divide-[var(--border)]">
                 {events.map((e) => (
                   <li key={e._id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                    <span className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--bg-subtle)]">
+                    <span className="flex size-10 shrink-0 flex-col items-center justify-center bg-[var(--bg-subtle)]">
                       <span className="font-display text-sm font-bold leading-none">
                         {new Date(e.startsAt).getDate()}
                       </span>
@@ -305,7 +292,7 @@ function QueueItem({
     <li>
       <Link
         href={href}
-        className="flex items-start gap-2.5 rounded-xl bg-[var(--bg-subtle)] p-3 text-sm transition-colors hover:bg-ax-blue-50 dark:hover:bg-ax-ink-700"
+        className="flex items-start gap-2.5 bg-[var(--bg-subtle)] p-3 text-sm transition-colors hover:bg-ax-blue-50 dark:hover:bg-ax-ink-700"
       >
         <AlertCircle
           className={`mt-0.5 size-4 shrink-0 ${tone === "warn" ? "text-amber-500" : "text-ax-blue"}`}

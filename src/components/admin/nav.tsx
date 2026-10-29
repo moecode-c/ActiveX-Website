@@ -138,14 +138,13 @@ export function AdminNav({
         </Link>
         <button
           onClick={() => setMobileOpen(false)}
-          className="rounded-lg p-1.5 text-[var(--text-muted)] lg:hidden"
-          aria-label="Close menu"
+          className="p-1.5 text-[var(--text-muted)] lg:hidden" aria-label="Close menu"
         >
           <X className="size-4" />
         </button>
       </div>
 
-      <div className="mx-3 mb-4 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
+      <div className="mx-3 mb-4 border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
         <div className="flex items-center gap-2.5">
           <Avatar name={user.name} src={user.avatar} size={34} ring="#FED501" />
           <div className="min-w-0">
@@ -175,8 +174,7 @@ export function AdminNav({
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={cn(
-                        "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                      className={cn("relative flex items-center gap-2.5  px-2.5 py-2 text-sm font-medium transition-colors",
                         active
                           ? "bg-ax-blue text-white"
                           : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]",
@@ -186,8 +184,7 @@ export function AdminNav({
                       <span className="flex-1 truncate">{item.label}</span>
                       {count > 0 && (
                         <span
-                          className={cn(
-                            "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                          className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                             active ? "bg-white/25" : "bg-ax-yellow text-ax-ink",
                           )}
                         >
@@ -205,23 +202,20 @@ export function AdminNav({
 
       <div className="border-t border-[var(--border)] p-3">
         <Link
-          href="/"
-          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+          href="/" className="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
         >
           <ExternalLink className="size-4" />
           View public site
         </Link>
         <Link
-          href="/dashboard"
-          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+          href="/dashboard" className="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
         >
           <Gauge className="size-4" />
           My dashboard
         </Link>
         <form action={logout}>
           <button
-            type="submit"
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+            type="submit" className="flex w-full items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
           >
             <LogOut className="size-4" />
             Log out
@@ -237,8 +231,7 @@ export function AdminNav({
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg)]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
         <button
           onClick={() => setMobileOpen(true)}
-          aria-label="Open menu"
-          className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--border)]"
+          aria-label="Open menu" className="inline-flex size-9 items-center justify-center border border-[var(--border)]"
         >
           <Menu className="size-4" />
         </button>
@@ -263,15 +256,13 @@ export function AdminNav({
         {mobileOpen && (
           <div className="fixed inset-0 z-100 lg:hidden">
             <motion.div
-              className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm"
-              initial={{ opacity: 0 }}
+              className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm" initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
-              className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)]"
-              initial={{ x: "-100%" }}
+              className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}

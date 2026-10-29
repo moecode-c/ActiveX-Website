@@ -126,8 +126,7 @@ export function TriviaManager({ quizzes }: { quizzes: QuizVM[] }) {
     <>
       <div className="mb-5 flex justify-end">
         <Button
-          variant="spark"
-          icon={<Plus className="size-4" />}
+          variant="spark" icon={<Plus className="size-4" />}
           onClick={() => {
             setForm(emptyQuiz());
             setEditor({ open: true });
@@ -140,12 +139,9 @@ export function TriviaManager({ quizzes }: { quizzes: QuizVM[] }) {
       {!quizzes.length ? (
         <EmptyState
           icon={<Brain className="size-6" />}
-          title="No trivia yet"
-          description="Build a quiz, set the window, and publish results once it closes."
-          action={
+          title="No trivia yet" description="Build a quiz, set the window, and publish results once it closes." action={
             <Button
-              variant="spark"
-              icon={<Plus className="size-4" />}
+              variant="spark" icon={<Plus className="size-4" />}
               onClick={() => {
                 setForm(emptyQuiz());
                 setEditor({ open: true });
@@ -172,15 +168,13 @@ export function TriviaManager({ quizzes }: { quizzes: QuizVM[] }) {
                   <div className="flex gap-1">
                     <button
                       onClick={() => openEdit(q)}
-                      title="Edit"
-                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                      title="Edit" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                     >
                       <Pencil className="size-3.5" />
                     </button>
                     <button
                       onClick={() => setDeleting(q)}
-                      title="Delete"
-                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                      title="Delete" className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -219,31 +213,27 @@ export function TriviaManager({ quizzes }: { quizzes: QuizVM[] }) {
 
                 <div className="mt-4">
                   {q.status === "published" ? (
-                    <p className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    <p className="flex items-center justify-center gap-1.5 bg-emerald-50 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
                       <CheckCircle2 className="size-3.5" />
                       Results published
                     </p>
                   ) : hasClosed ? (
                     <Button
-                      variant="spark"
-                      className="w-full"
-                      icon={<Trophy className="size-4" />}
+                      variant="spark" className="w-full" icon={<Trophy className="size-4" />}
                       onClick={() => setPublishing(q)}
                     >
                       Publish results
                     </Button>
                   ) : q.status === "draft" ? (
                     <Button
-                      variant="outline"
-                      className="w-full"
-                      loading={pending}
+                      variant="outline" className="w-full" loading={pending}
                       icon={<Send className="size-4" />}
                       onClick={() => run(() => setQuizStatus(q._id, "scheduled"))}
                     >
                       Schedule it
                     </Button>
                   ) : (
-                    <p className="flex items-center justify-center gap-1.5 rounded-xl bg-[var(--bg-subtle)] py-2 text-xs text-[var(--text-muted)]">
+                    <p className="flex items-center justify-center gap-1.5 bg-[var(--bg-subtle)] py-2 text-xs text-[var(--text-muted)]">
                       <Clock className="size-3.5" />
                       {isOpen ? "Members can answer now" : `Opens ${relativeTime(q.opensAt)}`}
                     </p>
@@ -269,9 +259,7 @@ export function TriviaManager({ quizzes }: { quizzes: QuizVM[] }) {
         open={Boolean(publishing)}
         onClose={() => setPublishing(null)}
         title={`Publish results for "${publishing?.title}"?`}
-        message="Every submitted attempt is scored with the speed bonus, the leaderboard goes live, XP is paid out, and the winner gets Trivia Master. This can only be done once."
-        confirmLabel="Publish results"
-        loading={pending}
+        message="Every submitted attempt is scored with the speed bonus, the leaderboard goes live, XP is paid out, and the winner gets Trivia Master. This can only be done once." confirmLabel="Publish results" loading={pending}
         onConfirm={() => run(() => publishQuizResults(publishing!._id))}
       />
 
@@ -279,9 +267,7 @@ export function TriviaManager({ quizzes }: { quizzes: QuizVM[] }) {
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         title={`Delete "${deleting?.title}"?`}
-        message="Every attempt members have submitted is deleted too."
-        confirmLabel="Delete"
-        danger
+        message="Every attempt members have submitted is deleted too." confirmLabel="Delete" danger
         loading={pending}
         onConfirm={() => run(() => deleteQuiz(deleting!._id))}
       />
@@ -320,16 +306,13 @@ function QuizEditor({
       open={open}
       onClose={onClose}
       title={id ? "Edit trivia night" : "New trivia night"}
-      description="Members answer any time inside the window. Nothing is live — results are published after it closes."
-      size="xl"
-      footer={
+      description="Members answer any time inside the window. Nothing is live — results are published after it closes." size="xl" footer={
         <>
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
           <Button
-            variant="spark"
-            loading={pending}
+            variant="spark" loading={pending}
             disabled={!form.title.trim() || !form.questions.length}
             onClick={onSave}
           >
@@ -356,23 +339,20 @@ function QuizEditor({
 
         <Field label="Opens at" required>
           <Input
-            type="datetime-local"
-            value={form.opensAt}
+            type="datetime-local" value={form.opensAt}
             onChange={(e) => setForm({ ...form, opensAt: e.target.value })}
           />
         </Field>
         <Field label="Closes at" required>
           <Input
-            type="datetime-local"
-            value={form.closesAt}
+            type="datetime-local" value={form.closesAt}
             onChange={(e) => setForm({ ...form, closesAt: e.target.value })}
           />
         </Field>
 
         <Field label="Time limit per attempt" hint="In minutes.">
           <Input
-            type="number"
-            min={1}
+            type="number" min={1}
             value={Math.round(form.timeLimitSeconds / 60)}
             onChange={(e) =>
               setForm({ ...form, timeLimitSeconds: Math.max(1, Number(e.target.value)) * 60 })
@@ -382,15 +362,13 @@ function QuizEditor({
         <div className="grid grid-cols-2 gap-x-4">
           <Field label="XP for taking part">
             <Input
-              type="number"
-              value={form.xpParticipate}
+              type="number" value={form.xpParticipate}
               onChange={(e) => setForm({ ...form, xpParticipate: Number(e.target.value) })}
             />
           </Field>
           <Field label="XP for winning">
             <Input
-              type="number"
-              value={form.xpWin}
+              type="number" value={form.xpWin}
               onChange={(e) => setForm({ ...form, xpWin: Number(e.target.value) })}
             />
           </Field>
@@ -425,9 +403,7 @@ function QuizEditor({
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-display font-bold">Questions ({form.questions.length})</h3>
           <Button
-            variant="outline"
-            size="sm"
-            icon={<Plus className="size-3.5" />}
+            variant="outline" size="sm" icon={<Plus className="size-3.5" />}
             onClick={() => setForm({ ...form, questions: [...form.questions, { ...EMPTY_QUESTION }] })}
           >
             Add question
@@ -448,7 +424,7 @@ function QuizEditor({
                       setForm({ ...form, questions: form.questions.filter((_, j) => j !== i) })
                     }
                     aria-label={`Remove question ${i + 1}`}
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                    className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -507,8 +483,7 @@ function QuizEditor({
                 </Field>
                 <Field label="Points">
                   <Input
-                    type="number"
-                    value={q.points}
+                    type="number" value={q.points}
                     onChange={(e) => updateQuestion(i, { points: Number(e.target.value) })}
                   />
                 </Field>
@@ -518,8 +493,7 @@ function QuizEditor({
                 <Textarea
                   value={q.prompt}
                   onChange={(e) => updateQuestion(i, { prompt: e.target.value })}
-                  placeholder="Which country has won the most Olympic gold medals in swimming?"
-                  className="min-h-16"
+                  placeholder="Which country has won the most Olympic gold medals in swimming?" className="min-h-16"
                 />
               </Field>
 
@@ -546,11 +520,9 @@ function QuizEditor({
                     {q.options.map((opt, oi) => (
                       <div key={oi} className="flex items-center gap-2.5">
                         <button
-                          type="button"
-                          onClick={() => updateQuestion(i, { correctIndex: oi })}
+                          type="button" onClick={() => updateQuestion(i, { correctIndex: oi })}
                           aria-label={`Mark option ${oi + 1} correct`}
-                          className={cn(
-                            "flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-all",
+                          className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-all",
                             q.correctIndex === oi
                               ? "border-emerald-500 bg-emerald-500 text-white"
                               : "border-[var(--border-strong)] hover:border-emerald-400",
@@ -570,15 +542,13 @@ function QuizEditor({
                         />
                         {q.type === "multiple_choice" && q.options.length > 2 && (
                           <button
-                            type="button"
-                            onClick={() =>
+                            type="button" onClick={() =>
                               updateQuestion(i, {
                                 options: q.options.filter((_, j) => j !== oi),
                                 correctIndex: q.correctIndex > oi ? q.correctIndex - 1 : q.correctIndex,
                               })
                             }
-                            aria-label="Remove option"
-                            className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-rose-600"
+                            aria-label="Remove option" className="p-1.5 text-[var(--text-muted)] hover:text-rose-600"
                           >
                             <Trash2 className="size-3.5" />
                           </button>
@@ -587,9 +557,7 @@ function QuizEditor({
                     ))}
                     {q.type === "multiple_choice" && q.options.length < 6 && (
                       <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={<Plus className="size-3.5" />}
+                        variant="ghost" size="sm" icon={<Plus className="size-3.5" />}
                         onClick={() => updateQuestion(i, { options: [...q.options, ""] })}
                       >
                         Add option

@@ -118,15 +118,14 @@ function RulesEditor({
           {XP_RULE_KEYS.map((key) => (
             <div
               key={key}
-              className="flex items-center justify-between gap-4 rounded-xl bg-[var(--bg-subtle)] p-3"
+              className="flex items-center justify-between gap-4 bg-[var(--bg-subtle)] p-3"
             >
               <span className="flex items-center gap-2.5 text-sm font-medium">
                 <Zap className="size-4 text-ax-yellow-600" />
                 {XP_RULE_LABEL[key as XpRuleKey]}
               </span>
               <Input
-                type="number"
-                value={rules[key] ?? 0}
+                type="number" value={rules[key] ?? 0}
                 disabled={!canEdit}
                 onChange={(e) => setRules({ ...rules, [key]: Number(e.target.value) })}
                 className="w-24 text-center"
@@ -138,9 +137,7 @@ function RulesEditor({
         {canEdit ? (
           <div className="mt-5 flex gap-2">
             <Button
-              variant="spark"
-              className="flex-1"
-              loading={pending}
+              variant="spark" className="flex-1" loading={pending}
               disabled={!dirty}
               icon={<Save className="size-4" />}
               onClick={() =>
@@ -156,15 +153,14 @@ function RulesEditor({
               Save rules
             </Button>
             <Button
-              variant="ghost"
-              icon={<RotateCcw className="size-4" />}
+              variant="ghost" icon={<RotateCcw className="size-4" />}
               onClick={() => setRules({ ...DEFAULT_XP_RULES })}
             >
               Reset
             </Button>
           </div>
         ) : (
-          <p className="mt-5 rounded-xl bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+          <p className="mt-5 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
             Only the President can change XP rules.
           </p>
         )}
@@ -247,7 +243,7 @@ function LevelsEditor({
         {rows.map((lvl, i) => (
           <div
             key={lvl.key}
-            className="flex flex-wrap items-center gap-3 rounded-xl bg-[var(--bg-subtle)] p-3"
+            className="flex flex-wrap items-center gap-3 bg-[var(--bg-subtle)] p-3"
           >
             <LevelRing progress={100} size={44} stroke={4} color={lvl.color}>
               <span className="font-display text-xs font-extrabold">{i + 1}</span>
@@ -261,8 +257,7 @@ function LevelsEditor({
             <div className="flex items-center gap-2">
               <span className="text-xs text-[var(--text-muted)]">from</span>
               <Input
-                type="number"
-                value={lvl.minXp}
+                type="number" value={lvl.minXp}
                 disabled={!canEdit}
                 onChange={(e) => update(i, { minXp: Number(e.target.value) })}
                 className="w-28 text-center"
@@ -270,11 +265,10 @@ function LevelsEditor({
               <span className="text-xs text-[var(--text-muted)]">XP</span>
             </div>
             <input
-              type="color"
-              value={lvl.color}
+              type="color" value={lvl.color}
               disabled={!canEdit}
               onChange={(e) => update(i, { color: e.target.value })}
-              className="size-9 cursor-pointer rounded-lg border border-[var(--border-strong)] bg-transparent"
+              className="size-9 cursor-pointer border border-[var(--border-strong)] bg-transparent"
             />
             <span className="ml-auto text-xs text-[var(--text-muted)]">
               {i < rows.length - 1
@@ -287,9 +281,7 @@ function LevelsEditor({
 
       {canEdit && (
         <Button
-          variant="spark"
-          className="mt-5"
-          loading={pending}
+          variant="spark" className="mt-5" loading={pending}
           icon={<Save className="size-4" />}
           onClick={() =>
             startTransition(async () => {
@@ -334,8 +326,7 @@ function BadgesPanel({ badges, members }: { badges: BadgeVM[]; members: MemberRo
               )}
               <div className="relative flex items-start gap-3">
                 <span
-                  className="flex size-11 shrink-0 items-center justify-center rounded-xl"
-                  style={{
+                  className="flex size-11 shrink-0 items-center justify-center" style={{
                     background: `color-mix(in srgb, ${color} 16%, transparent)`,
                     color,
                   }}
@@ -361,9 +352,7 @@ function BadgesPanel({ badges, members }: { badges: BadgeVM[]; members: MemberRo
                     : "Manual award only"}
                 </span>
                 <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
+                  variant="ghost" size="sm" onClick={() => {
                     setAwarding(b);
                     setMemberId("");
                   }}
@@ -380,16 +369,13 @@ function BadgesPanel({ badges, members }: { badges: BadgeVM[]; members: MemberRo
         open={Boolean(awarding)}
         onClose={() => setAwarding(null)}
         title={`Award ${awarding?.name}`}
-        description="Manually grant this badge to a member."
-        size="sm"
-        footer={
+        description="Manually grant this badge to a member." size="sm" footer={
           <>
             <Button variant="ghost" onClick={() => setAwarding(null)}>
               Cancel
             </Button>
             <Button
-              variant="spark"
-              loading={pending}
+              variant="spark" loading={pending}
               disabled={!memberId}
               onClick={() =>
                 startTransition(async () => {
@@ -443,14 +429,14 @@ function SeasonsPanel({
         <Card className="p-5">
           <h2 className="font-display font-bold">Current season</h2>
           {activeSeason ? (
-            <div className="mt-4 rounded-xl bg-[var(--bg-subtle)] p-4">
+            <div className="mt-4 bg-[var(--bg-subtle)] p-4">
               <p className="font-display text-xl font-extrabold">{activeSeason.name}</p>
               <p className="mt-1 text-sm text-[var(--text-muted)]">
                 Running since {new Date(activeSeason.startsAt).toLocaleDateString("en-GB")}
               </p>
             </div>
           ) : (
-            <p className="mt-4 rounded-xl bg-[var(--bg-subtle)] p-4 text-sm text-[var(--text-muted)]">
+            <p className="mt-4 bg-[var(--bg-subtle)] p-4 text-sm text-[var(--text-muted)]">
               No season is running. Seasonal XP is still being tracked — start one to group it
               properly.
             </p>
@@ -478,9 +464,7 @@ function SeasonsPanel({
           </Field>
 
           <Button
-            variant="spark"
-            className="w-full"
-            disabled={!name.trim()}
+            variant="spark" className="w-full" disabled={!name.trim()}
             icon={<Trophy className="size-4" />}
             onClick={() => setConfirm(true)}
           >
@@ -493,9 +477,7 @@ function SeasonsPanel({
         open={confirm}
         onClose={() => setConfirm(false)}
         title={`Start "${name}"?`}
-        message="Every member's seasonal XP resets to zero and the current leaderboard is archived. Lifetime XP, levels and badges are kept. This cannot be undone."
-        confirmLabel="Start season"
-        danger
+        message="Every member's seasonal XP resets to zero and the current leaderboard is archived. Lifetime XP, levels and badges are kept. This cannot be undone." confirmLabel="Start season" danger
         loading={pending}
         onConfirm={() =>
           startTransition(async () => {

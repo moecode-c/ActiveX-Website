@@ -64,9 +64,7 @@ export function AttendanceTrendChart({
         <YAxis {...axis} unit="%" domain={[0, 100]} />
         <Tooltip {...tooltipStyle} formatter={(v: number) => [`${v}%`, "Attendance"]} />
         <Area
-          type="monotone"
-          dataKey="rate"
-          stroke={AX_BLUE}
+          type="monotone" dataKey="rate" stroke={AX_BLUE}
           strokeWidth={2.5}
           fill="url(#ax-area)"
         />
@@ -88,9 +86,7 @@ export function XpOverTimeChart({
         <YAxis {...axis} />
         <Tooltip {...tooltipStyle} />
         <Line
-          type="monotone"
-          dataKey="xp"
-          stroke={AX_YELLOW}
+          type="monotone" dataKey="xp" stroke={AX_YELLOW}
           strokeWidth={3}
           dot={false}
           activeDot={{ r: 5, fill: AX_YELLOW }}
@@ -133,8 +129,7 @@ export function SportRadarChart({
         <PolarGrid stroke={GRID} />
         <PolarAngleAxis dataKey="sport" tick={{ fill: MUTED, fontSize: 11 }} />
         <Radar
-          dataKey="sessions"
-          stroke={AX_BLUE}
+          dataKey="sessions" stroke={AX_BLUE}
           fill={AX_BLUE}
           fillOpacity={0.28}
           strokeWidth={2}
@@ -161,10 +156,7 @@ export function AttendanceDonut({
       <PieChart>
         <Pie
           data={data}
-          dataKey="value"
-          innerRadius="62%"
-          outerRadius="88%"
-          paddingAngle={2}
+          dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={2}
           startAngle={90}
           endAngle={-270}
         >
@@ -174,9 +166,7 @@ export function AttendanceDonut({
         </Pie>
         <Tooltip {...tooltipStyle} />
         <Legend
-          verticalAlign="bottom"
-          iconType="circle"
-          wrapperStyle={{ fontSize: 12, color: MUTED }}
+          verticalAlign="bottom" iconType="circle" wrapperStyle={{ fontSize: 12, color: MUTED }}
         />
       </PieChart>
     </ResponsiveContainer>
@@ -207,8 +197,7 @@ export function ActivityHeatmap({
             day: "numeric",
             month: "short",
           })} · ${w.sessions} ${w.sessions === 1 ? "session" : "sessions"}`}
-          className="size-5 rounded-[4px] border border-[var(--border)] transition-transform hover:scale-125"
-          style={{ background: shade(w.sessions) }}
+          className="size-5 border border-[var(--border)] transition-transform hover:scale-125" style={{ background: shade(w.sessions) }}
         />
       ))}
     </div>

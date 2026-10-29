@@ -14,8 +14,7 @@ export default async function AdminTriviaPage() {
   return (
     <>
       <AdminHeader
-        title="Trivia"
-        description="Publish a quiz with an open window. Members answer whenever they like inside it — nothing runs live."
+        title="Trivia" description="Publish a quiz with an open window. Members answer whenever they like inside it — nothing runs live."
       />
       <DemoBanner hasDb={hasDB()} />
 
@@ -28,7 +27,7 @@ export default async function AdminTriviaPage() {
             ["3", "They answer", "One attempt each, timed, inside the window."],
             ["4", "Publish", "Scores, leaderboard, XP and the Trivia Master badge."],
           ].map(([n, t, d]) => (
-            <li key={n} className="rounded-xl bg-[var(--bg-subtle)] p-3">
+            <li key={n} className="bg-[var(--bg-subtle)] p-3">
               <span className="font-display text-lg font-extrabold text-ax-yellow">{n}</span>
               <p className="mt-1 font-medium text-[var(--text)]">{t}</p>
               <p className="mt-0.5 text-xs">{d}</p>

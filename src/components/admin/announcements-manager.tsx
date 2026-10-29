@@ -102,9 +102,7 @@ export function AnnouncementsManager({
       {!announcements.length ? (
         <EmptyState
           icon={<Megaphone className="size-6" />}
-          title="Nothing posted yet"
-          description="Announcements show up on member dashboards, in-app only."
-          action={
+          title="Nothing posted yet" description="Announcements show up on member dashboards, in-app only." action={
             <Button variant="spark" icon={<Plus className="size-4" />} onClick={openNew}>
               New announcement
             </Button>
@@ -148,29 +146,26 @@ export function AnnouncementsManager({
                 <div className="flex shrink-0 gap-1">
                   <button
                     onClick={() => showReaders(a)}
-                    title="Who has read it"
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                    title="Who has read it" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                   >
                     <Eye className="size-3.5" />
                   </button>
                   <button
                     onClick={() => run(() => togglePin(a._id, !a.pinned))}
                     title={a.pinned ? "Unpin" : "Pin"}
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                    className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                   >
                     {a.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
                   </button>
                   <button
                     onClick={() => openEdit(a)}
-                    title="Edit"
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                    title="Edit" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                   >
                     <Pencil className="size-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleting(a)}
-                    title="Delete"
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                    title="Delete" className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -186,15 +181,13 @@ export function AnnouncementsManager({
         open={editor.open}
         onClose={() => setEditor({ open: false })}
         title={editor.id ? "Edit announcement" : "New announcement"}
-        description="Posted in-app only — there is no email service."
-        footer={
+        description="Posted in-app only — there is no email service." footer={
           <>
             <Button variant="ghost" onClick={() => setEditor({ open: false })}>
               Cancel
             </Button>
             <Button
-              variant="spark"
-              loading={pending}
+              variant="spark" loading={pending}
               disabled={!form.title.trim() || !form.body.trim()}
               onClick={() =>
                 run(() => saveAnnouncement({ id: editor.id, ...form } as AnnouncementInput))
@@ -217,8 +210,7 @@ export function AnnouncementsManager({
           <Textarea
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
-            className="min-h-32"
-            placeholder="What members need to know."
+            className="min-h-32" placeholder="What members need to know."
           />
         </Field>
 
@@ -242,8 +234,7 @@ export function AnnouncementsManager({
                 return (
                   <button
                     key={d._id}
-                    type="button"
-                    onClick={() =>
+                    type="button" onClick={() =>
                       setForm({
                         ...form,
                         departments: on
@@ -251,8 +242,7 @@ export function AnnouncementsManager({
                           : [...form.departments, d._id],
                       })
                     }
-                    className={cn(
-                      "rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
+                    className={cn("rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
                       on
                         ? "border-transparent text-white"
                         : "border-[var(--border-strong)] hover:border-ax-blue-300",
@@ -270,15 +260,13 @@ export function AnnouncementsManager({
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field label="Publish at" hint="Leave empty to post now.">
             <Input
-              type="datetime-local"
-              value={form.publishAt}
+              type="datetime-local" value={form.publishAt}
               onChange={(e) => setForm({ ...form, publishAt: e.target.value })}
             />
           </Field>
           <Field label="Expires" hint="Optional — hides it after this date.">
             <Input
-              type="datetime-local"
-              value={form.expiresAt}
+              type="datetime-local" value={form.expiresAt}
               onChange={(e) => setForm({ ...form, expiresAt: e.target.value })}
             />
           </Field>
@@ -303,8 +291,7 @@ export function AnnouncementsManager({
       <Modal
         open={Boolean(readers)}
         onClose={() => setReaders(null)}
-        title="Who has read it"
-        description={readers?.who}
+        title="Who has read it" description={readers?.who}
         size="sm"
       >
         {readers?.rows.length ? (
@@ -330,9 +317,7 @@ export function AnnouncementsManager({
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         title={`Delete "${deleting?.title}"?`}
-        message="It disappears from every member dashboard. This cannot be undone."
-        confirmLabel="Delete"
-        danger
+        message="It disappears from every member dashboard. This cannot be undone." confirmLabel="Delete" danger
         loading={pending}
         onConfirm={() => run(() => deleteAnnouncement(deleting!._id))}
       />

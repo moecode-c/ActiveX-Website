@@ -35,27 +35,23 @@ export default async function MemberAnalyticsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
-          label="Attendance rate"
-          value={`${stats.attendanceRate}%`}
+          label="Attendance rate" value={`${stats.attendanceRate}%`}
           sub={`${stats.attended} of ${stats.registered} registrations`}
           icon={<Target className="size-4" />}
           accent="#4C9F70"
         />
         <Stat
-          label="Check-ins"
-          value={stats.attended}
+          label="Check-ins" value={stats.attended}
           icon={<CalendarCheck className="size-4" />}
           accent="#203FD7"
         />
         <Stat
-          label="Volunteer hours"
-          value={stats.volunteerHours}
+          label="Volunteer hours" value={stats.volunteerHours}
           icon={<HeartHandshake className="size-4" />}
           accent="#7C5CD6"
         />
         <Stat
-          label="Lifetime XP"
-          value={data.member.xpLifetime.toLocaleString()}
+          label="Lifetime XP" value={data.member.xpLifetime.toLocaleString()}
           sub={data.level.level.name}
           icon={<TrendingUp className="size-4" />}
           accent="#FED501"
@@ -96,8 +92,7 @@ export default async function MemberAnalyticsPage() {
             {["var(--bg-subtle)", "#DDE3FB", "#4C66E3", "#203FD7"].map((c) => (
               <span
                 key={c}
-                className="size-3.5 rounded-[3px] border border-[var(--border)]"
-                style={{ background: c }}
+                className="size-3.5 border border-[var(--border)]" style={{ background: c }}
               />
             ))}
             <span>More</span>
@@ -152,7 +147,7 @@ export default async function MemberAnalyticsPage() {
               </div>
             </div>
 
-            <p className="mt-5 rounded-xl bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+            <p className="mt-5 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
               {stats.vsDepartment.you >= stats.vsDepartment.average
                 ? "You're showing up more than most of your department. Keep it going."
                 : "A couple more sessions puts you above your department average."}

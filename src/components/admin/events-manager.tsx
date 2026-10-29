@@ -197,8 +197,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search…"
-              className="pl-9"
+              placeholder="Search…" className="pl-9"
             />
           </div>
           <Button variant="spark" icon={<CalendarPlus className="size-4" />} onClick={openNew}>
@@ -209,9 +208,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
 
       {!rows.length ? (
         <EmptyState
-          title="No events here"
-          description="Create one so members have something to register for."
-          action={
+          title="No events here" description="Create one so members have something to register for." action={
             <Button variant="spark" icon={<CalendarPlus className="size-4" />} onClick={openNew}>
               New event
             </Button>
@@ -240,7 +237,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
                   >
                     <Td>
                       <span className="flex items-center gap-3">
-                        <span className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--bg-subtle)]">
+                        <span className="flex size-10 shrink-0 flex-col items-center justify-center bg-[var(--bg-subtle)]">
                           <span className="font-display text-sm font-bold leading-none">
                             {new Date(e.startsAt).getDate()}
                           </span>
@@ -276,7 +273,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
                     <Td>
                       <div className="flex justify-end gap-1">
                         <Link href={`/admin/attendance/${e._id}`} title="Check-in">
-                          <button className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-ax-blue-50 hover:text-ax-blue dark:hover:bg-ax-ink-700">
+                          <button className="p-1.5 text-[var(--text-muted)] hover:bg-ax-blue-50 hover:text-ax-blue dark:hover:bg-ax-ink-700">
                             <QrCode className="size-3.5" />
                           </button>
                         </Link>
@@ -290,7 +287,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
                             )
                           }
                           title={e.status === "published" ? "Unpublish" : "Publish"}
-                          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                          className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                         >
                           {e.status === "published" ? (
                             <EyeOff className="size-3.5" />
@@ -300,22 +297,19 @@ export function EventsManager({ events }: { events: EventVM[] }) {
                         </button>
                         <button
                           onClick={() => duplicate(e)}
-                          title="Duplicate"
-                          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                          title="Duplicate" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                         >
                           <Copy className="size-3.5" />
                         </button>
                         <button
                           onClick={() => openEdit(e)}
-                          title="Edit"
-                          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                          title="Edit" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                         >
                           <Pencil className="size-3.5" />
                         </button>
                         <button
                           onClick={() => setDeleting(e)}
-                          title="Delete"
-                          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                          title="Delete" className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -334,15 +328,13 @@ export function EventsManager({ events }: { events: EventVM[] }) {
         open={editor.open}
         onClose={() => setEditor({ open: false })}
         title={editor.id ? "Edit event" : "New event"}
-        size="lg"
-        footer={
+        size="lg" footer={
           <>
             <Button variant="ghost" onClick={() => setEditor({ open: false })}>
               Cancel
             </Button>
             <Button
-              variant="spark"
-              loading={pending}
+              variant="spark" loading={pending}
               disabled={!form.title || !form.startsAt}
               onClick={save}
             >
@@ -383,15 +375,13 @@ export function EventsManager({ events }: { events: EventVM[] }) {
 
           <Field label="Starts" required>
             <Input
-              type="datetime-local"
-              value={form.startsAt}
+              type="datetime-local" value={form.startsAt}
               onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
             />
           </Field>
           <Field label="Ends">
             <Input
-              type="datetime-local"
-              value={form.endsAt}
+              type="datetime-local" value={form.endsAt}
               onChange={(e) => setForm({ ...form, endsAt: e.target.value })}
             />
           </Field>
@@ -413,16 +403,14 @@ export function EventsManager({ events }: { events: EventVM[] }) {
 
           <Field label="Capacity" hint="0 means unlimited.">
             <Input
-              type="number"
-              min={0}
+              type="number" min={0}
               value={form.capacity}
               onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })}
             />
           </Field>
           <Field label="XP on check-in">
             <Input
-              type="number"
-              min={0}
+              type="number" min={0}
               value={form.xpValue}
               onChange={(e) => setForm({ ...form, xpValue: Number(e.target.value) })}
             />
@@ -430,15 +418,13 @@ export function EventsManager({ events }: { events: EventVM[] }) {
 
           <Field label="Registration opens">
             <Input
-              type="datetime-local"
-              value={form.registrationOpensAt}
+              type="datetime-local" value={form.registrationOpensAt}
               onChange={(e) => setForm({ ...form, registrationOpensAt: e.target.value })}
             />
           </Field>
           <Field label="Registration closes">
             <Input
-              type="datetime-local"
-              value={form.registrationClosesAt}
+              type="datetime-local" value={form.registrationClosesAt}
               onChange={(e) => setForm({ ...form, registrationClosesAt: e.target.value })}
             />
           </Field>
@@ -452,9 +438,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
           </Field>
 
           <Field
-            label="Tags"
-            className="sm:col-span-2"
-            hint="Comma separated. These drive the recommendations on member dashboards."
+            label="Tags" className="sm:col-span-2" hint="Comma separated. These drive the recommendations on member dashboards."
           >
             <Input
               value={form.tags}
@@ -480,15 +464,12 @@ export function EventsManager({ events }: { events: EventVM[] }) {
 
           {!editor.id && (
             <Field
-              label="Repeat weekly"
-              className="sm:col-span-2"
-              hint="Creates this event again each week. 7 gives you 8 sessions in total."
+              label="Repeat weekly" className="sm:col-span-2" hint="Creates this event again each week. 7 gives you 8 sessions in total."
             >
               <div className="flex items-center gap-3">
                 <Repeat className="size-4 text-[var(--text-muted)]" />
                 <Input
-                  type="number"
-                  min={0}
+                  type="number" min={0}
                   max={30}
                   value={form.repeatWeeks}
                   onChange={(e) => setForm({ ...form, repeatWeeks: Number(e.target.value) })}
@@ -523,9 +504,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         title={`Delete "${deleting?.title}"?`}
-        message="Registrations and attendance for this event are deleted too. This cannot be undone."
-        confirmLabel="Delete event"
-        danger
+        message="Registrations and attendance for this event are deleted too. This cannot be undone." confirmLabel="Delete event" danger
         loading={pending}
         onConfirm={() => run(() => deleteEvent(deleting!._id))}
       />
@@ -546,15 +525,13 @@ function GalleryEditor({
 
   return (
     <Field
-      label="Event gallery"
-      hint="Paste image URLs. These become the public gallery on the event page — there's no separate media library."
+      label="Event gallery" hint="Paste image URLs. These become the public gallery on the event page — there's no separate media library."
     >
       <div className="flex gap-2">
         <Input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://…"
-          onKeyDown={(e) => {
+          placeholder="https://…" onKeyDown={(e) => {
             if (e.key === "Enter" && url.trim()) {
               e.preventDefault();
               onChange([...gallery, url.trim()]);
@@ -563,9 +540,7 @@ function GalleryEditor({
           }}
         />
         <Button
-          type="button"
-          variant="outline"
-          icon={<Images className="size-4" />}
+          type="button" variant="outline" icon={<Images className="size-4" />}
           disabled={!url.trim()}
           onClick={() => {
             onChange([...gallery, url.trim()]);
@@ -583,14 +558,11 @@ function GalleryEditor({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
-                alt=""
-                className="aspect-square w-full rounded-lg border border-[var(--border)] object-cover"
+                alt="" className="aspect-square w-full border border-[var(--border)] object-cover"
               />
               <button
-                type="button"
-                onClick={() => onChange(gallery.filter((_, j) => j !== i))}
-                aria-label="Remove image"
-                className="absolute -right-1.5 -top-1.5 rounded-full bg-rose-600 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                type="button" onClick={() => onChange(gallery.filter((_, j) => j !== i))}
+                aria-label="Remove image" className="absolute -right-1.5 -top-1.5 rounded-full bg-rose-600 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100"
               >
                 <X className="size-3" />
               </button>

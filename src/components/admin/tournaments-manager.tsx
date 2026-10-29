@@ -131,9 +131,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
       {!tournaments.length ? (
         <EmptyState
           icon={<Trophy className="size-6" />}
-          title="No tournaments yet"
-          description="Create one, add teams, then generate the draw."
-          action={
+          title="No tournaments yet" description="Create one, add teams, then generate the draw." action={
             <Button variant="spark" icon={<Plus className="size-4" />} onClick={openNew}>
               New tournament
             </Button>
@@ -149,21 +147,19 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
                 </Chip>
                 <div className="flex gap-1">
                   <Link href={`/league/${t.slug}`} target="_blank" title="View public page">
-                    <button className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]">
+                    <button className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]">
                       <ExternalLink className="size-3.5" />
                     </button>
                   </Link>
                   <button
                     onClick={() => openEdit(t)}
-                    title="Edit"
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                    title="Edit" className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                   >
                     <Pencil className="size-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleting(t)}
-                    title="Delete"
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                    title="Delete" className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -186,9 +182,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
               </div>
 
               <Button
-                variant="outline"
-                className="mt-4 w-full"
-                icon={<Settings2 className="size-4" />}
+                variant="outline" className="mt-4 w-full" icon={<Settings2 className="size-4" />}
                 onClick={() => setManaging(t)}
               >
                 Teams & fixtures
@@ -203,16 +197,13 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
         open={editor.open}
         onClose={() => setEditor({ open: false })}
         title={editor.id ? "Edit tournament" : "New tournament"}
-        description="Everything here is editable — format, points, tiebreakers, squad size."
-        size="lg"
-        footer={
+        description="Everything here is editable — format, points, tiebreakers, squad size." size="lg" footer={
           <>
             <Button variant="ghost" onClick={() => setEditor({ open: false })}>
               Cancel
             </Button>
             <Button
-              variant="spark"
-              loading={pending}
+              variant="spark" loading={pending}
               disabled={!form.name.trim()}
               onClick={() =>
                 run(() =>
@@ -265,16 +256,14 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
 
           <Field label="Squad size">
             <Input
-              type="number"
-              min={1}
+              type="number" min={1}
               value={form.teamSize}
               onChange={(e) => setForm({ ...form, teamSize: Number(e.target.value) })}
             />
           </Field>
           <Field label="Max teams">
             <Input
-              type="number"
-              min={2}
+              type="number" min={2}
               value={form.maxTeams}
               onChange={(e) => setForm({ ...form, maxTeams: Number(e.target.value) })}
             />
@@ -282,8 +271,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
 
           <Field label="Starts">
             <Input
-              type="datetime-local"
-              value={form.startsAt ?? ""}
+              type="datetime-local" value={form.startsAt ?? ""}
               onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
             />
           </Field>
@@ -317,8 +305,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
               ).map(([key, label]) => (
                 <Field key={key} label={label}>
                   <Input
-                    type="number"
-                    value={form[key]}
+                    type="number" value={form[key]}
                     onChange={(e) => setForm({ ...form, [key]: Number(e.target.value) })}
                     className="text-center"
                   />
@@ -328,9 +315,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
           </div>
 
           <Field
-            label="Tiebreaker order"
-            className="sm:col-span-2"
-            hint="Applied top to bottom when points are level."
+            label="Tiebreaker order" className="sm:col-span-2" hint="Applied top to bottom when points are level."
           >
             <div className="flex flex-wrap gap-2">
               {TIEBREAKERS.map((t) => {
@@ -339,8 +324,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
                 return (
                   <button
                     key={t.key}
-                    type="button"
-                    onClick={() =>
+                    type="button" onClick={() =>
                       setForm({
                         ...form,
                         tiebreakers: on
@@ -348,8 +332,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
                           : [...form.tiebreakers, t.key],
                       })
                     }
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
+                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
                       on
                         ? "border-ax-blue bg-ax-blue text-white"
                         : "border-[var(--border-strong)] hover:border-ax-blue-300",
@@ -401,9 +384,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         title={`Delete "${deleting?.name}"?`}
-        message="Teams, fixtures and results for this tournament are deleted too."
-        confirmLabel="Delete"
-        danger
+        message="Teams, fixtures and results for this tournament are deleted too." confirmLabel="Delete" danger
         loading={pending}
         onConfirm={() => run(() => deleteTournament(deleting!._id))}
       />
@@ -503,8 +484,7 @@ function TournamentWorkspace({
         open
         onClose={onClose}
         title={tournament.name}
-        description="Teams, the draw, and match results."
-        size="xl"
+        description="Teams, the draw, and match results." size="xl"
       >
         <Tabs
           tabs={[
@@ -524,8 +504,7 @@ function TournamentWorkspace({
               <Input
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
-                placeholder="Team name"
-                onKeyDown={(e) => {
+                placeholder="Team name" onKeyDown={(e) => {
                   if (e.key === "Enter" && teamName.trim()) {
                     e.preventDefault();
                     run(async () => {
@@ -541,8 +520,7 @@ function TournamentWorkspace({
                 }}
               />
               <Button
-                variant="spark"
-                loading={pending}
+                variant="spark" loading={pending}
                 disabled={!teamName.trim()}
                 icon={<Plus className="size-4" />}
                 onClick={() =>
@@ -567,11 +545,10 @@ function TournamentWorkspace({
                   {data.teams.map((t) => (
                     <div
                       key={t._id}
-                      className="flex items-center gap-3 rounded-xl border border-[var(--border)] p-3"
+                      className="flex items-center gap-3 border border-[var(--border)] p-3"
                     >
                       <span
-                        className="size-3 shrink-0 rounded-full"
-                        style={{ background: t.color ?? "#203FD7" }}
+                        className="size-3 shrink-0 rounded-full" style={{ background: t.color ?? "#203FD7" }}
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{t.name}</span>
@@ -583,7 +560,7 @@ function TournamentWorkspace({
                       <button
                         onClick={() => run(() => deleteTeam(t._id))}
                         aria-label={`Remove ${t.name}`}
-                        className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                        className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
@@ -597,9 +574,7 @@ function TournamentWorkspace({
                     tournament.
                   </DangerNote>
                   <Button
-                    variant="spark"
-                    className="mt-3 w-full"
-                    disabled={data.teams.length < 2}
+                    variant="spark" className="mt-3 w-full" disabled={data.teams.length < 2}
                     icon={<Shuffle className="size-4" />}
                     onClick={() => setConfirmDraw(true)}
                   >
@@ -621,7 +596,7 @@ function TournamentWorkspace({
                 <button
                   key={m._id}
                   onClick={() => openResult(m)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-[var(--border)] p-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
+                  className="flex w-full items-center gap-3 border border-[var(--border)] p-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
                 >
                   <span className="w-24 shrink-0 text-[11px] text-[var(--text-muted)]">
                     {m.roundLabel || `Round ${m.round}`}
@@ -630,8 +605,7 @@ function TournamentWorkspace({
                     {m.homeTeam?.name ?? "TBD"}
                   </span>
                   <span
-                    className={cn(
-                      "shrink-0 rounded-lg px-2.5 py-1 font-display text-sm font-bold tabular-nums",
+                    className={cn("shrink-0  px-2.5 py-1 font-display text-sm font-bold tabular-nums",
                       m.status === "finished"
                         ? "bg-ax-blue text-white"
                         : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
@@ -684,17 +658,14 @@ function TournamentWorkspace({
       <Modal
         open={Boolean(editingMatch)}
         onClose={() => setEditingMatch(null)}
-        title="Match result"
-        description={`${editingMatch?.homeTeam?.name ?? "TBD"} vs ${editingMatch?.awayTeam?.name ?? "TBD"}`}
-        size="sm"
-        footer={
+        title="Match result" description={`${editingMatch?.homeTeam?.name ?? "TBD"} vs ${editingMatch?.awayTeam?.name ?? "TBD"}`}
+        size="sm" footer={
           <>
             <Button variant="ghost" onClick={() => setEditingMatch(null)}>
               Cancel
             </Button>
             <Button
-              variant="spark"
-              loading={pending}
+              variant="spark" loading={pending}
               onClick={() =>
                 run(async () => {
                   const res = await saveMatchResult({
@@ -722,8 +693,7 @@ function TournamentWorkspace({
               {editingMatch?.homeTeam?.name ?? "TBD"}
             </p>
             <Input
-              type="number"
-              min={0}
+              type="number" min={0}
               value={result.homeScore}
               onChange={(e) => setResult({ ...result, homeScore: Number(e.target.value) })}
               className="w-20 text-center font-display text-xl font-bold"
@@ -735,8 +705,7 @@ function TournamentWorkspace({
               {editingMatch?.awayTeam?.name ?? "TBD"}
             </p>
             <Input
-              type="number"
-              min={0}
+              type="number" min={0}
               value={result.awayScore}
               onChange={(e) => setResult({ ...result, awayScore: Number(e.target.value) })}
               className="w-20 text-center font-display text-xl font-bold"
@@ -785,7 +754,7 @@ function TournamentWorkspace({
           />
         </Field>
 
-        <p className="rounded-xl bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+        <p className="bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
           Saving a finished result awards 150 XP to every player in the winning squad and advances
           the bracket automatically.
         </p>
@@ -794,10 +763,7 @@ function TournamentWorkspace({
       <ConfirmDialog
         open={confirmDraw}
         onClose={() => setConfirmDraw(false)}
-        title="Generate the draw?"
-        message="Every existing fixture and result for this tournament is replaced."
-        confirmLabel="Generate"
-        danger
+        title="Generate the draw?" message="Every existing fixture and result for this tournament is replaced." confirmLabel="Generate" danger
         loading={pending}
         onConfirm={() =>
           run(async () => {

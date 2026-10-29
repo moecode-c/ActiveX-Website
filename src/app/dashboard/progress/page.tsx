@@ -41,8 +41,7 @@ export default async function ProgressPage() {
               color={data.level.level.color}
             >
               <span
-                className="font-display text-2xl font-extrabold"
-                style={{ color: data.level.level.color }}
+                className="font-display text-2xl font-extrabold" style={{ color: data.level.level.color }}
               >
                 {data.level.progress}%
               </span>
@@ -56,8 +55,7 @@ export default async function ProgressPage() {
                 Current level
               </p>
               <h2
-                className="mt-1 font-display text-3xl font-extrabold"
-                style={{ color: data.level.level.color }}
+                className="mt-1 font-display text-3xl font-extrabold" style={{ color: data.level.level.color }}
               >
                 {data.level.level.name}
               </h2>
@@ -82,8 +80,7 @@ export default async function ProgressPage() {
               return (
                 <div
                   key={lvl.key}
-                  className="min-w-28 flex-1 rounded-xl border p-3 text-center transition-opacity"
-                  style={{
+                  className="min-w-28 flex-1 border p-3 text-center transition-opacity" style={{
                     borderColor: reached
                       ? `color-mix(in srgb, ${lvl.color} 50%, transparent)`
                       : "var(--border)",
@@ -144,7 +141,7 @@ export default async function ProgressPage() {
           )}
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-[var(--bg-subtle)] p-4">
+            <div className="bg-[var(--bg-subtle)] p-4">
               <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
                 Freeze tokens
               </p>
@@ -156,7 +153,7 @@ export default async function ProgressPage() {
                 quiet week.
               </p>
             </div>
-            <div className="rounded-xl bg-[var(--bg-subtle)] p-4">
+            <div className="bg-[var(--bg-subtle)] p-4">
               <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
                 How it works
               </p>

@@ -45,8 +45,7 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
     <>
       <Card className="relative overflow-hidden">
         <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+          className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
         />
         <div className="ax-grid-bg absolute inset-0 opacity-10" />
 
@@ -70,8 +69,7 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
             </h1>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <Chip
-                className="border-white/25 bg-white/15 text-white"
-                style={{ color: level.level.color }}
+                className="border-white/25 bg-white/15 text-white" style={{ color: level.level.color }}
               >
                 {level.level.name}
               </Chip>
@@ -97,8 +95,7 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-white/20">
                 <motion.div
-                  className="h-full rounded-full"
-                  style={{ background: level.level.color }}
+                  className="h-full rounded-full" style={{ background: level.level.color }}
                   initial={{ width: 0 }}
                   animate={{ width: `${level.progress}%` }}
                   transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
@@ -108,7 +105,7 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
           </div>
 
           <div className="flex shrink-0 gap-3">
-            <div className="rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur">
+            <div className="border border-white/15 bg-white/10 p-4 text-center backdrop-blur">
               <p className="font-display text-xl font-extrabold">
                 <Counter to={member.xpSeason} />
               </p>
@@ -118,7 +115,7 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
             </div>
             <button
               onClick={() => setQrOpen(true)}
-              className="flex flex-col items-center justify-center rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur transition-colors hover:bg-white/20"
+              className="flex flex-col items-center justify-center border border-white/15 bg-white/10 p-4 backdrop-blur transition-colors hover:bg-white/20"
             >
               <QrCode className="size-6" />
               <span className="mt-1 text-[10px] uppercase tracking-wider text-white/65">
@@ -132,12 +129,10 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
       <Modal
         open={qrOpen}
         onClose={() => setQrOpen(false)}
-        title="Your check-in code"
-        description="Show this at the door and a board member scans you in."
-        size="sm"
+        title="Your check-in code" description="Show this at the door and a board member scans you in." size="sm"
       >
         <div className="flex flex-col items-center gap-4 py-2">
-          <div className="rounded-2xl bg-white p-5">
+          <div className="bg-white p-5">
             <QRCode value={member.qrCode || member.username} size={200} />
           </div>
           <code className="font-display text-lg font-bold tracking-wider">
@@ -164,9 +159,7 @@ export function NextUp({ data }: { data: DashboardVM }) {
         <h2 className="font-display font-bold">Next up</h2>
         <EmptyState
           icon={<CalendarDays className="size-5" />}
-          title="Nothing booked"
-          description="Register for a session and it shows up here with a countdown."
-          action={
+          title="Nothing booked" description="Register for a session and it shows up here with a countdown." action={
             <Link href="/events">
               <Button variant="spark" size="sm" icon={<ArrowRight className="size-3.5" />}>
                 Browse events
@@ -236,8 +229,7 @@ export function NextUp({ data }: { data: DashboardVM }) {
               <input
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Event code"
-                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm uppercase tracking-wider focus:border-ax-blue focus:outline-none"
+                placeholder="Event code" className="w-full border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm uppercase tracking-wider focus:border-ax-blue focus:outline-none"
               />
               <Button type="submit" variant="spark" loading={pending} disabled={!code.trim()}>
                 Check in
@@ -245,7 +237,7 @@ export function NextUp({ data }: { data: DashboardVM }) {
             </div>
           </form>
         ) : (
-          <p className="rounded-xl bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+          <p className="bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
             Check-in opens 30 minutes before. Show your QR code, or enter the event code here.
           </p>
         )}
@@ -282,8 +274,7 @@ export function StreakWidget({ data }: { data: DashboardVM }) {
         {streakWeeks.map((w) => (
           <div key={w.key} className="flex-1 text-center" title={w.label}>
             <div
-              className={cn(
-                "h-8 rounded-lg border transition-colors",
+              className={cn("h-8  border transition-colors",
                 w.active
                   ? "border-transparent bg-gradient-to-b from-orange-400 to-ax-yellow"
                   : "border-[var(--border)] bg-[var(--bg-subtle)]",
@@ -297,7 +288,7 @@ export function StreakWidget({ data }: { data: DashboardVM }) {
       </div>
 
       {broken ? (
-        <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-xl bg-[var(--bg-subtle)] p-4 text-center">
+        <div className="mt-5 flex flex-1 flex-col items-center justify-center bg-[var(--bg-subtle)] p-4 text-center">
           <Stamp size={104} plate="dark" />
           <p className="mt-3 font-display text-sm font-bold">
             You didn&apos;t QUIT. You paused.
@@ -309,7 +300,7 @@ export function StreakWidget({ data }: { data: DashboardVM }) {
           </Link>
         </div>
       ) : (
-        <p className="mt-4 rounded-xl bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+        <p className="mt-4 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
           One qualifying activity a week keeps it alive. The week runs Saturday to Friday.
         </p>
       )}
@@ -332,9 +323,7 @@ export function MyActivities({ data }: { data: DashboardVM }) {
       <Card className="h-full p-5">
         <h2 className="font-display font-bold">My activities</h2>
         <EmptyState
-          title="No registrations yet"
-          description="Everything you sign up for appears here."
-          className="py-8"
+          title="No registrations yet" description="Everything you sign up for appears here." className="py-8"
         />
       </Card>
     );
@@ -345,8 +334,7 @@ export function MyActivities({ data }: { data: DashboardVM }) {
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-display font-bold">My activities</h2>
         <Link
-          href="/dashboard/activities"
-          className="text-xs font-medium text-ax-blue hover:underline dark:text-ax-yellow"
+          href="/dashboard/activities" className="text-xs font-medium text-ax-blue hover:underline dark:text-ax-yellow"
         >
           See all
         </Link>
@@ -359,9 +347,9 @@ export function MyActivities({ data }: { data: DashboardVM }) {
             <li key={e._id}>
               <Link
                 href={`/events/${e.slug}`}
-                className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
+                className="-mx-2 flex items-center gap-3 px-2 py-3 transition-colors hover:bg-[var(--bg-subtle)]"
               >
-                <span className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--bg-subtle)]">
+                <span className="flex size-10 shrink-0 flex-col items-center justify-center bg-[var(--bg-subtle)]">
                   <span className="font-display text-sm font-bold leading-none">
                     {new Date(e.startsAt).getDate()}
                   </span>
@@ -426,11 +414,10 @@ export function Announcements({ data }: { data: DashboardVM }) {
                 <li key={a._id}>
                   <button
                     onClick={() => openItem(a)}
-                    className="-mx-2 flex w-full items-start gap-2.5 rounded-lg px-2 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
+                    className="-mx-2 flex w-full items-start gap-2.5 px-2 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
                   >
                     <span
-                      className={cn(
-                        "mt-1.5 size-2 shrink-0 rounded-full",
+                      className={cn("mt-1.5 size-2 shrink-0 rounded-full",
                         isUnread ? "bg-ax-yellow" : "bg-transparent",
                       )}
                     />
@@ -463,7 +450,7 @@ export function Announcements({ data }: { data: DashboardVM }) {
         </p>
         {open?.image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={open.image} alt="" className="mt-4 w-full rounded-xl" />
+          <img src={open.image} alt="" className="mt-4 w-full" />
         )}
         <p className="mt-5 border-t border-[var(--border)] pt-4 text-xs text-[var(--text-muted)]">
           {open && formatDate(open.publishAt, true)}
@@ -495,7 +482,7 @@ export function Recommended({ data }: { data: DashboardVM }) {
           const meta = EVENT_TYPES.find((t) => t.key === e.type) ?? EVENT_TYPES[0];
           return (
             <Link key={e._id} href={`/events/${e.slug}`} className="group">
-              <div className="h-full rounded-xl border border-[var(--border)] p-3.5 transition-all hover:-translate-y-0.5 hover:border-ax-blue-300 hover:shadow-[var(--shadow-ax)]">
+              <div className="h-full border border-[var(--border)] p-3.5 transition-all hover:-translate-y-0.5 hover:border-ax-blue-300 hover:shadow-[var(--shadow-ax)]">
                 <Chip color={meta.color} dot>
                   {meta.label}
                 </Chip>
@@ -527,8 +514,7 @@ export function MiniLeaderboard({ data }: { data: DashboardVM }) {
           Leaderboard
         </h2>
         <Link
-          href="/leaderboard"
-          className="text-xs font-medium text-ax-blue hover:underline dark:text-ax-yellow"
+          href="/leaderboard" className="text-xs font-medium text-ax-blue hover:underline dark:text-ax-yellow"
         >
           Full board
         </Link>
@@ -538,8 +524,7 @@ export function MiniLeaderboard({ data }: { data: DashboardVM }) {
         {data.miniLeaderboard.map((l, i) => (
           <li key={l._id} className="flex items-center gap-2.5">
             <span
-              className="flex size-6 shrink-0 items-center justify-center rounded-md font-display text-[11px] font-bold text-ax-ink"
-              style={{ background: medals[i] ?? "var(--bg-subtle)" }}
+              className="flex size-6 shrink-0 items-center justify-center font-display text-[11px] font-bold text-ax-ink" style={{ background: medals[i] ?? "var(--bg-subtle)" }}
             >
               {l.rank}
             </span>
@@ -552,8 +537,8 @@ export function MiniLeaderboard({ data }: { data: DashboardVM }) {
         ))}
       </ul>
 
-      <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-ax-yellow-50 p-3 dark:bg-ax-ink-700">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-ax-blue font-display text-[11px] font-bold text-white">
+      <div className="mt-4 flex items-center gap-2.5 bg-ax-yellow-50 p-3 dark:bg-ax-ink-700">
+        <span className="flex size-6 shrink-0 items-center justify-center bg-ax-blue font-display text-[11px] font-bold text-white">
           {data.member.rank}
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">You</span>
@@ -573,8 +558,7 @@ export function BadgeShelf({ data }: { data: DashboardVM }) {
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-display font-bold">Badges</h2>
         <Link
-          href="/dashboard/progress"
-          className="text-xs font-medium text-ax-blue hover:underline dark:text-ax-yellow"
+          href="/dashboard/progress" className="text-xs font-medium text-ax-blue hover:underline dark:text-ax-yellow"
         >
           All badges
         </Link>
@@ -587,8 +571,7 @@ export function BadgeShelf({ data }: { data: DashboardVM }) {
             return (
               <div key={b.slug} className="text-center" title={b.description}>
                 <span
-                  className="flex size-12 items-center justify-center rounded-2xl"
-                  style={{
+                  className="flex size-12 items-center justify-center" style={{
                     background: `color-mix(in srgb, ${color} 16%, transparent)`,
                     color,
                     boxShadow: `0 0 20px -6px ${color}`,
@@ -610,8 +593,8 @@ export function BadgeShelf({ data }: { data: DashboardVM }) {
       )}
 
       {data.nextBadge && (
-        <div className="mt-auto flex items-center gap-3 rounded-xl border border-dashed border-[var(--border-strong)] p-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+        <div className="mt-auto flex items-center gap-3 border border-dashed border-[var(--border-strong)] p-3">
+          <span className="flex size-10 shrink-0 items-center justify-center bg-[var(--bg-subtle)] text-[var(--text-muted)]">
             <Lock className="size-4" />
           </span>
           <span className="min-w-0">
@@ -649,7 +632,7 @@ export function OpenTrivia({ data }: { data: DashboardVM }) {
         {live.map((q) => (
           <div
             key={q._id}
-            className="rounded-xl border border-emerald-400/50 bg-emerald-50 p-4 dark:bg-emerald-950/30"
+            className="border border-emerald-400/50 bg-emerald-50 p-4 dark:bg-emerald-950/30"
           >
             <Chip color="#4C9F70" dot>
               Open now
@@ -673,7 +656,7 @@ export function OpenTrivia({ data }: { data: DashboardVM }) {
         ))}
 
         {upcoming.map((q) => (
-          <div key={q._id} className="rounded-xl border border-[var(--border)] p-4">
+          <div key={q._id} className="border border-[var(--border)] p-4">
             <Chip color="#FED501" dot>
               Opens soon
             </Chip>
@@ -689,7 +672,7 @@ export function OpenTrivia({ data }: { data: DashboardVM }) {
 
         {results.slice(0, 1).map((q) => (
           <Link key={q._id} href={`/trivia/${q.slug}`} className="group">
-            <div className="h-full rounded-xl border border-[var(--border)] p-4 transition-all hover:border-ax-blue-300">
+            <div className="h-full border border-[var(--border)] p-4 transition-all hover:border-ax-blue-300">
               <Chip color="#7C5CD6" dot>
                 Results out
               </Chip>
@@ -723,8 +706,7 @@ export function QuickStats({ data }: { data: DashboardVM }) {
       {tiles.map(({ label, value, icon: Icon, color }) => (
         <Card key={label} className="p-4">
           <span
-            className="flex size-9 items-center justify-center rounded-xl"
-            style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+            className="flex size-9 items-center justify-center" style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
           >
             <Icon className="size-4" />
           </span>
