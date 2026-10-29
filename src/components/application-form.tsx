@@ -26,7 +26,8 @@ import {
   Textarea,
 } from "@/components/ui";
 import { useToast } from "@/components/ui/overlays";
-import { submitApplication, type ApplicationInput } from "@/app/actions/applications";
+import { submitApplication } from "@/app/actions/applications";
+import type { ApplicationInput } from "@/lib/application-schema";
 import {
   ACADEMIC_YEARS,
   FACULTIES,
