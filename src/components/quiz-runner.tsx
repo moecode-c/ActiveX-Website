@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Send } from "lucide-react";
 import { Button, Card, Chip, Input } from "@/components/ui";
@@ -30,7 +29,6 @@ export function QuizRunner({
   questions: Question[];
   secondsLeft: number;
 }) {
-  const router = useRouter();
   const { toast } = useToast();
   const [index, setIndex] = React.useState(0);
   const [answers, setAnswers] = React.useState<Record<string, number | string>>({});

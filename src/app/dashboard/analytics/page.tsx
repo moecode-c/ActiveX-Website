@@ -6,7 +6,7 @@ import {
   SportRadarChart,
   XpOverTimeChart,
 } from "@/components/admin/charts";
-import { Card, Chip, PanelHead, Progress, Stat } from "@/components/ui";
+import { Card, PanelHead, Progress, Stat } from "@/components/ui";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/motion";
 import { requireAuth } from "@/lib/auth";

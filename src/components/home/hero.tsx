@@ -112,7 +112,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
               transition={{ delay: 0.25, duration: 1, ease: [0.16, 1, 0.3, 1] }}
             >
               <div style={{ animation: reduced ? undefined : "var(--animate-float)" }}>
-                <Stamp size={400} />
+                <Stamp size={400} priority />
               </div>
             </motion.div>
           </div>

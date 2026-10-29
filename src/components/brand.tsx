@@ -118,11 +118,14 @@ export function Stamp({
   size = 160,
   className,
   ring = false,
+  priority = false,
 }: {
   size?: number;
   className?: string;
   /** A thin outline, for the rare surface that is also blue. */
   ring?: boolean;
+  /** Set where the stamp is above the fold — it is the LCP image there. */
+  priority?: boolean;
 }) {
   return (
     <span
@@ -138,6 +141,7 @@ export function Stamp({
         alt={`${CLUB.tagline} ${CLUB.subTagline}`}
         width={size}
         height={size}
+        priority={priority}
         className="size-full object-cover"
       />
     </span>

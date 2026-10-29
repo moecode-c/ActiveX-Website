@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import * as Icons from "lucide-react";
 import { ArrowUpRight, Lock, MapPin, Users } from "lucide-react";
-import { Card, Chip, Progress } from "@/components/ui";
+import { Card, Progress } from "@/components/ui";
 import { cn, formatTime } from "@/lib/utils";
 import { EVENT_TYPES, RARITY_COLOR, SPONSOR_TIERS } from "@/lib/constants";
 import type { BadgeVM, EventVM, LeaderVM, SponsorVM } from "@/lib/types";

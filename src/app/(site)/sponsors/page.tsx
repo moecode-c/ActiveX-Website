@@ -4,7 +4,7 @@ import { Handshake, Mail } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SponsorCard } from "@/components/cards";
 import { Button, Card, Divider } from "@/components/ui";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { Reveal } from "@/components/motion";
 import { getSponsors } from "@/lib/queries";
 import { getSession } from "@/lib/auth";
 import { SPONSOR_TIERS } from "@/lib/constants";

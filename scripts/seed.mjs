@@ -3,7 +3,7 @@
  *
  *   npm run seed
  *
- * Creates the six departments, the fixed badge set, default settings, an
+ * Creates the departments, the fixed badge set, default settings, an
  * opening season, and a President account you can log in with. Pass --demo to
  * also generate sample members, events, a league and a trivia night so the
  * dashboards have something in them.
@@ -96,7 +96,6 @@ async function main() {
   console.log(`  Departments: ${created} created, ${DEPARTMENTS.length - created} already there.`);
 
   const depts = await col("departments").find({}).toArray();
-  const deptBySlug = Object.fromEntries(depts.map((d) => [d.slug, d._id]));
 
   /* Badges */
   created = 0;

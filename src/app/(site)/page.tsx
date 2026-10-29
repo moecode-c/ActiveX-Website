@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { EventCard, BadgeCard, SponsorCard } from "@/components/cards";
-import { Button, Chip } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { HazardRule, Marquee, Score, SectionHeading, Spotlight } from "@/components/kinetic";
 import { Stamp } from "@/components/brand";

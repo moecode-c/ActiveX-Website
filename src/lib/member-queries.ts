@@ -385,7 +385,10 @@ export async function getMemberAnalytics(userId: string): Promise<MemberAnalytic
 
 export async function getPublicProfile(username: string) {
   if (!(await db())) {
-    const m = demo.demoMembers.find((x) => x.username === username) ?? demo.demoMembers[0];
+    // No fallback: an unknown username has to miss here, or every bogus URL
+    // renders the first demo member's profile under someone else's name.
+    const m = demo.demoMembers.find((x) => x.username === username);
+    if (!m) return null;
     return {
       member: m,
       badges: demo.demoBadges.filter((b) => b.earned),

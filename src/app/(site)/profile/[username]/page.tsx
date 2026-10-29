@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CalendarDays, HeartHandshake, Trophy, Zap } from "lucide-react";
 import { BadgeCard } from "@/components/cards";
-import { Avatar, Card, Chip, Progress } from "@/components/ui";
+import { Avatar, Card, Chip } from "@/components/ui";
 import { Flame, LevelRing } from "@/components/brand";
 import { Counter, Reveal } from "@/components/motion";
 import { getPublicProfile } from "@/lib/member-queries";
@@ -19,8 +19,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { username } = await params;
   const data = await getPublicProfile(username);
-  const member = data?.member as { name?: string } | undefined;
-  return { title: member?.name ?? "Member" };
+  if (!data) return { title: "Member not found" };
+  const member = data.member as { name?: string };
+  return { title: member.name ?? "Member" };
 }
 
 export default async function ProfilePage({

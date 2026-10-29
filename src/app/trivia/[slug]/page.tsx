@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Clock, Trophy, XCircle } from "lucide-react";
 import { QuizRunner } from "@/components/quiz-runner";
 import { SiteHeader } from "@/components/site-header";

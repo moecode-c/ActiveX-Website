@@ -338,6 +338,12 @@ export async function getTournamentBySlug(slug: string): Promise<TournamentDetai
   });
 }
 
+/**
+ * Mongoose `.lean()` hands back plain objects with no document type, and the
+ * standings maths reads a dozen fields off them. `unknown` would mean casting
+ * at every access for no added safety.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyDoc = Record<string, any>;
 
 export function computeStandings(

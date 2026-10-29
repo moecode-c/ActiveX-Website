@@ -188,7 +188,7 @@ export default async function AboutPage() {
             {
               n: "01",
               t: "Apply",
-              d: "Fill the application, pick three departments, and tell us your sport background.",
+              d: "Fill the application, rank up to three departments, and tell us your sport background.",
             },
             {
               n: "02",
