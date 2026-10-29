@@ -439,7 +439,8 @@ export const demoClubStats = {
   eventsThisSeason: 47,
   volunteerHours: 1260,
   tournaments: 6,
-  departments: 6,
+  // Derived, so the headline figure can't contradict the list below it.
+  departments: demoDepartments.length,
   xpAwarded: 184000,
 };
 
