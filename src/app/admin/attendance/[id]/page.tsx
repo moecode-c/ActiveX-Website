@@ -47,10 +47,14 @@ export default async function AttendanceDetailPage({
         <ArrowLeft className="size-4" /> All events
       </Link>
 
-      <AdminHeader title={event.title} description="Scan members in, or mark them manually." />
+      <AdminHeader
+        kicker="Attendance · check-in"
+        title={event.title}
+        description="Scan members in, or mark them manually."
+      />
       <DemoBanner hasDb={hasDB()} />
 
-      <Card className="mb-6 grid grid-cols-2 divide-x divide-y divide-[var(--border)] overflow-hidden sm:grid-cols-4 sm:divide-y-0">
+      <Card className="mb-6 grid grid-cols-2 divide-x divide-y-2 divide-[var(--border)] overflow-hidden sm:grid-cols-4 sm:divide-y-0">
         {[
           { icon: CalendarDays, label: "Date", value: formatDate(event.startsAt) },
           { icon: CalendarDays, label: "Time", value: formatTime(event.startsAt) },
@@ -75,11 +79,11 @@ export default async function AttendanceDetailPage({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
-          <h2 className="mb-3 font-display font-bold">Scanner</h2>
+          <h2 className="mb-3 font-display">Scanner</h2>
           <QrScanner eventId={id} />
         </div>
         <div>
-          <h2 className="mb-3 font-display font-bold">Roster</h2>
+          <h2 className="mb-3 font-display">Roster</h2>
           <Roster
             eventId={id}
             eventTitle={event.title}

@@ -14,6 +14,8 @@ export default async function AdminAuditPage() {
   return (
     <>
       <AdminHeader
+        index="13"
+        kicker="Club business"
         title="Audit log"
         description="Every admin action, who did it, and when. Useful when several board members are touching the same things."
       />

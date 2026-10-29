@@ -13,6 +13,8 @@ export default async function AdminEventsPage() {
   return (
     <>
       <AdminHeader
+        index="05"
+        kicker="Operations"
         title="Events & sessions"
         description="Any board member can create any event — events aren't tied to a department. Media uploads live inside the event editor."
       />

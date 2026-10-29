@@ -15,6 +15,8 @@ export default async function AdminMembersPage() {
   return (
     <>
       <AdminHeader
+        index="03"
+        kicker="Club"
         title="Members"
         description="Everyone in the club, what they've earned, and their full history. Click a row to open their record."
       />

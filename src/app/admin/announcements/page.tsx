@@ -17,6 +17,8 @@ export default async function AdminAnnouncementsPage() {
   return (
     <>
       <AdminHeader
+        index="07"
+        kicker="Operations"
         title="Announcements"
         description="Post club-wide or to specific departments. Members see them on their dashboard, and you can see who has read each one."
       />

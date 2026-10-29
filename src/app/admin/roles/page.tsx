@@ -14,6 +14,8 @@ export default async function AdminRolesPage() {
   return (
     <>
       <AdminHeader
+        index="04"
+        kicker="Club"
         title="Roles & departments"
         description="One person holds exactly one role. Each department has exactly one Head and any number of Co-Heads."
       />

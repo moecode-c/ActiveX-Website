@@ -13,6 +13,8 @@ export default async function AdminSponsorsPage() {
   return (
     <>
       <AdminHeader
+        index="11"
+        kicker="Club business"
         title="Sponsors & partners"
         description="Manage partners, their offer codes, and the view and click numbers you can show them at renewal."
       />

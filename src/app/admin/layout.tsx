@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       />
 
       <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-30 hidden items-center justify-end gap-2 border-b border-[var(--border)] bg-[var(--bg)]/85 px-6 py-3 backdrop-blur-xl lg:flex">
+        <div className="sticky top-0 z-30 hidden items-center justify-end gap-2 border-b-2 border-[var(--border)] bg-[var(--bg)]/85 px-6 py-3 backdrop-blur-xl lg:flex">
           <ThemeToggle />
         </div>
         <main className="p-4 sm:p-6 lg:p-8">{children}</main>

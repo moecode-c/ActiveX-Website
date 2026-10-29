@@ -29,6 +29,8 @@ export default async function AdminAnalyticsPage() {
   return (
     <>
       <AdminHeader
+        index="12"
+        kicker="Club business"
         title="Analytics"
         description="How the club is actually doing: turnout, department balance, recruitment and retention."
       />
@@ -66,7 +68,7 @@ export default async function AdminAnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Reveal>
           <Card className="p-5">
-            <h2 className="font-display font-bold">Attendance trend</h2>
+            <h2 className="font-display">Attendance trend</h2>
             <p className="mb-4 text-xs text-[var(--text-muted)]">
               Share of registrations that checked in
             </p>
@@ -76,7 +78,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.05}>
           <Card className="p-5">
-            <h2 className="font-display font-bold">XP awarded over time</h2>
+            <h2 className="font-display">XP awarded over time</h2>
             <p className="mb-4 text-xs text-[var(--text-muted)]">Weekly totals across the club</p>
             <XpOverTimeChart data={data.xpSeries} />
           </Card>
@@ -84,7 +86,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.1}>
           <Card className="p-5">
-            <h2 className="font-display font-bold">Members per department</h2>
+            <h2 className="font-display">Members per department</h2>
             <p className="mb-4 text-xs text-[var(--text-muted)]">
               A lopsided split is worth fixing at the next intake
             </p>
@@ -100,7 +102,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.15}>
           <Card className="p-5">
-            <h2 className="font-display font-bold">Event popularity</h2>
+            <h2 className="font-display">Event popularity</h2>
             <p className="mb-4 text-xs text-[var(--text-muted)]">
               Registrations on the ten most recent events
             </p>
@@ -110,7 +112,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.2} className="lg:col-span-2">
           <Card className="p-5">
-            <h2 className="font-display font-bold">Recruitment funnel</h2>
+            <h2 className="font-display">Recruitment funnel</h2>
             <p className="mb-5 text-xs text-[var(--text-muted)]">
               Where applicants drop off between applying and joining
             </p>
@@ -133,7 +135,7 @@ export default async function AdminAnalyticsPage() {
                       className="[&>div]:transition-all"
                     />
                     <div
-                      className="-mt-2.5 h-2.5 rounded-full"
+                      className="-mt-2.5 h-2.5"
                       style={{ width: `${pct}%`, background: step.color }}
                     />
                   </div>
@@ -141,14 +143,14 @@ export default async function AdminAnalyticsPage() {
               })}
             </div>
 
-            <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[var(--border)] pt-5 text-center">
+            <div className="mt-6 grid grid-cols-3 gap-3 border-t-2 border-[var(--border)] pt-5 text-center">
               {[
                 { label: "Pending", value: funnel.pending, color: "#FED501" },
                 { label: "Accepted", value: funnel.accepted, color: "#4C9F70" },
                 { label: "Rejected", value: funnel.rejected, color: "#FF4D6D" },
               ].map((s) => (
                 <div key={s.label}>
-                  <p className="font-display text-2xl font-extrabold" style={{ color: s.color }}>
+                  <p className="font-display text-2xl" style={{ color: s.color }}>
                     {s.value}
                   </p>
                   <p className="text-xs text-[var(--text-muted)]">{s.label}</p>

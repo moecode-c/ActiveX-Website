@@ -29,6 +29,8 @@ export default async function AdminAttendancePage() {
   return (
     <>
       <AdminHeader
+        index="06"
+        kicker="Operations"
         title="Attendance"
         description="Open an event to scan members in at the door, check the live roster, or mark someone manually."
       />
@@ -36,7 +38,7 @@ export default async function AdminAttendancePage() {
 
       {Boolean(live.length) && (
         <section className="mb-8">
-          <h2 className="mb-3 flex items-center gap-2 font-display font-bold">
+          <h2 className="mb-3 flex items-center gap-2 font-display">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
@@ -52,7 +54,7 @@ export default async function AdminAttendancePage() {
       )}
 
       <section className="mb-8">
-        <h2 className="mb-3 font-display font-bold">Upcoming</h2>
+        <h2 className="mb-3 font-display">Upcoming</h2>
         {upcoming.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map((e) => (
@@ -70,7 +72,7 @@ export default async function AdminAttendancePage() {
 
       {Boolean(recent.length) && (
         <section>
-          <h2 className="mb-3 font-display font-bold">Recent</h2>
+          <h2 className="mb-3 font-display">Recent</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {recent.map((e) => (
               <EventTile key={e._id} event={e} />
@@ -113,7 +115,7 @@ function EventTile({
           </span>
         </div>
 
-        <h3 className="mt-3 font-display font-bold leading-snug">{event.title}</h3>
+        <h3 className="mt-3 font-display leading-snug">{event.title}</h3>
         <p className="mt-1 text-xs text-[var(--text-muted)]">{event.venue || "Venue TBA"}</p>
 
         <div className="mt-4">

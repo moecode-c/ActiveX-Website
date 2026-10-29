@@ -13,6 +13,8 @@ export default async function AdminTournamentsPage() {
   return (
     <>
       <AdminHeader
+        index="08"
+        kicker="Competition"
         title="Tournaments & leagues"
         description="Create a competition, add teams, generate the draw, and enter scores. Everything — format, points, tiebreakers — is editable."
       />

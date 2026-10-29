@@ -13,6 +13,8 @@ export default async function AdminSettingsPage() {
   return (
     <>
       <AdminHeader
+        index="14"
+        kicker="Club business"
         title="Settings"
         description="Club identity, brand assets and site controls. President only."
       />

@@ -29,6 +29,8 @@ export default async function AdminApplicationsPage() {
   return (
     <>
       <AdminHeader
+        index="02"
+        kicker="Club"
         title="Applications"
         description="Review, interview and decide. Accepting a candidate activates their account straight away."
         action={

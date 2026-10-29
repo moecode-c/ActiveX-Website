@@ -21,6 +21,8 @@ export default async function AdminGamificationPage() {
   return (
     <>
       <AdminHeader
+        index="10"
+        kicker="Competition"
         title="Gamification"
         description="XP values, level thresholds, badge awards and season rollovers."
       />
