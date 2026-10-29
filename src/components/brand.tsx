@@ -142,18 +142,20 @@ export function Stamp({
     );
   }
 
+  // aspect-square keeps the disc a circle: the artwork is wider than it is
+  // tall, so sizing the plate off the image alone gives an ellipse.
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full",
+        "inline-flex aspect-square shrink-0 items-center justify-center rounded-full",
         plate === "dark"
-          ? "dark:bg-white dark:p-[7%] dark:shadow-[var(--shadow-ax-lg)]"
-          : "bg-white p-[7%] shadow-[var(--shadow-ax-lg)]",
+          ? "dark:bg-ax-paper dark:shadow-[0_0_0_2px_var(--color-ax-ink)]"
+          : "bg-ax-paper shadow-[0_0_0_3px_var(--color-ax-ink)]",
         className,
       )}
       style={{ width: size }}
     >
-      {img}
+      <span className="w-[84%]">{img}</span>
     </span>
   );
 }

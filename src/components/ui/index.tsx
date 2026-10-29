@@ -1,8 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
-import { initials } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
+
+/* ──────────────────────────────────────────────────────────────
+   The shape language comes from the logo: hard edges, a corner cut
+   at the bolt's angle, hard offset shadows like a printed sticker,
+   and condensed uppercase furniture.
+   ────────────────────────────────────────────────────────────── */
 
 /* ── Button ────────────────────────────────────────────────── */
 
@@ -10,21 +15,19 @@ type ButtonVariant = "primary" | "spark" | "outline" | "ghost" | "danger" | "sub
 type ButtonSize = "sm" | "md" | "lg";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary:
-    "bg-ax-blue text-white hover:bg-ax-blue-600 active:bg-ax-blue-700 shadow-[0_6px_20px_-8px_rgba(32,63,215,0.8)]",
-  spark:
-    "bg-ax-yellow text-ax-ink hover:bg-ax-yellow-400 active:bg-ax-yellow-600 shadow-[0_6px_20px_-8px_rgba(254,213,1,0.95)] font-semibold",
+  primary: "bg-ax-ink text-ax-paper hover:bg-ax-blue",
+  spark: "bg-ax-yellow text-ax-ink hover:bg-ax-yellow-400",
   outline:
-    "border border-[var(--border-strong)] bg-transparent text-[var(--text)] hover:bg-[var(--bg-subtle)]",
-  ghost: "bg-transparent text-[var(--text)] hover:bg-[var(--bg-subtle)]",
+    "bg-transparent text-[var(--text)] border-2 border-[var(--text)] hover:bg-[var(--text)] hover:text-[var(--bg)]",
+  ghost: "bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]",
   danger: "bg-rose-600 text-white hover:bg-rose-700",
-  subtle: "bg-ax-blue-50 text-ax-blue-700 hover:bg-ax-blue-100 dark:bg-ax-ink-700 dark:text-ax-blue-300",
+  subtle: "bg-ax-blue text-white hover:bg-ax-blue-600",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5 rounded-lg",
-  md: "h-10 px-4 text-sm gap-2 rounded-xl",
-  lg: "h-12 px-6 text-base gap-2.5 rounded-xl",
+  sm: "h-8 px-3 text-xs gap-1.5",
+  md: "h-11 px-5 text-sm gap-2",
+  lg: "h-14 px-8 text-base gap-2.5",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -32,20 +35,27 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   size?: ButtonSize;
   loading?: boolean;
   icon?: React.ReactNode;
+  /** Ghost buttons read better flat; everything else gets the sticker edge. */
+  flat?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant = "primary", size = "md", loading, icon, children, disabled, ...props },
+  { className, variant = "primary", size = "md", loading, icon, children, disabled, flat, ...props },
   ref,
 ) {
+  const raised = !flat && variant !== "ghost";
+
   return (
     <button
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center font-medium transition-all duration-200",
-        "disabled:opacity-50 disabled:pointer-events-none",
-        "active:scale-[0.97] whitespace-nowrap",
+        "group/btn relative inline-flex items-center justify-center whitespace-nowrap",
+        "font-condensed font-bold uppercase tracking-[0.1em]",
+        "transition-all duration-150",
+        "disabled:pointer-events-none disabled:opacity-45",
+        raised && "ax-cut-sm ax-cut-shadow hover:-translate-y-0.5 active:translate-y-0.5",
+        raised && "hover:[filter:drop-shadow(5px_5px_0_var(--edge))] active:[filter:drop-shadow(1px_1px_0_var(--edge))]",
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -53,7 +63,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       {...props}
     >
       {loading ? (
-        <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        <span className="size-3.5 animate-spin border-2 border-current border-t-transparent" />
       ) : (
         icon
       )}
@@ -67,14 +77,16 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
 export function Card({
   className,
   interactive,
+  cut,
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { interactive?: boolean }) {
+}: React.HTMLAttributes<HTMLDivElement> & { interactive?: boolean; cut?: boolean }) {
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-[var(--shadow-ax)]",
+        "relative border-2 border-[var(--border)] bg-[var(--bg-elevated)]",
+        cut && "ax-cut",
         interactive &&
-          "transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-ax-lg)] hover:border-ax-blue-300",
+          "transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--edge)]",
         className,
       )}
       {...props}
@@ -87,16 +99,11 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return (
-    <h3
-      className={cn("font-display text-base font-bold tracking-tight", className)}
-      {...props}
-    />
-  );
+  return <h3 className={cn("font-display text-lg", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-sm text-[var(--text-muted)] mt-0.5", className)} {...props} />;
+  return <p className={cn("mt-1 text-sm text-[var(--text-muted)]", className)} {...props} />;
 }
 
 export function CardBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -106,7 +113,7 @@ export function CardBody({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 export function CardFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("px-5 py-3 border-t border-[var(--border)] flex items-center gap-2", className)}
+      className={cn("flex items-center gap-2 border-t-2 border-[var(--border)] px-5 py-3", className)}
       {...props}
     />
   );
@@ -124,27 +131,18 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
-        "border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text)]",
+        "ax-label inline-flex items-center gap-1.5 border-2 px-2 py-1 text-[10px]",
+        "border-[var(--border)] bg-transparent text-[var(--text)]",
         className,
       )}
       style={
         color
-          ? {
-              backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`,
-              borderColor: `color-mix(in srgb, ${color} 35%, transparent)`,
-              color: `color-mix(in srgb, ${color} 75%, var(--text))`,
-            }
+          ? { borderColor: color, color, backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)` }
           : undefined
       }
       {...props}
     >
-      {dot && (
-        <span
-          className="size-1.5 rounded-full"
-          style={{ backgroundColor: color ?? "currentColor" }}
-        />
-      )}
+      {dot && <span className="size-1.5" style={{ backgroundColor: color ?? "currentColor" }} />}
       {children}
     </span>
   );
@@ -153,10 +151,10 @@ export function Chip({
 /* ── Form fields ───────────────────────────────────────────── */
 
 const fieldBase =
-  "w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-sm " +
-  "placeholder:text-[var(--text-muted)] transition-all duration-200 " +
-  "focus:outline-none focus:border-ax-blue focus:ring-4 focus:ring-ax-blue/12 " +
-  "disabled:opacity-60 disabled:cursor-not-allowed";
+  "w-full border-2 border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm " +
+  "placeholder:text-[var(--text-muted)] transition-shadow duration-150 " +
+  "focus:outline-none focus:shadow-[3px_3px_0_0_var(--color-ax-yellow)] " +
+  "disabled:opacity-50 disabled:cursor-not-allowed";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
@@ -189,9 +187,9 @@ export function Label({
   ...props
 }: React.LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean }) {
   return (
-    <label className={cn("block text-sm font-medium mb-1.5", className)} {...props}>
+    <label className={cn("ax-label mb-2 block text-[11px] text-[var(--text)]", className)} {...props}>
       {children}
-      {required && <span className="text-rose-500 ml-0.5">*</span>}
+      {required && <span className="ml-0.5 text-ax-blue">*</span>}
     </label>
   );
 }
@@ -212,11 +210,11 @@ export function Field({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-4", className)}>
+    <div className={cn("mb-5", className)}>
       {label && <Label required={required}>{label}</Label>}
       {children}
       {hint && !error && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{hint}</p>}
-      {error && <p className="mt-1.5 text-xs text-rose-500">{error}</p>}
+      {error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}
     </div>
   );
 }
@@ -227,11 +225,13 @@ export function Checkbox({
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label?: React.ReactNode }) {
   return (
-    <label className={cn("flex items-start gap-2.5 cursor-pointer select-none group", className)}>
+    <label className={cn("group flex cursor-pointer select-none items-start gap-3", className)}>
       <input
         type="checkbox"
-        className="mt-0.5 size-4 shrink-0 rounded border-[var(--border-strong)] text-ax-blue
-                   focus:ring-2 focus:ring-ax-blue/30 cursor-pointer accent-ax-blue"
+        className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none border-2 border-[var(--border)]
+                   bg-[var(--bg-elevated)] transition-colors
+                   checked:border-ax-ink checked:bg-ax-yellow
+                   focus-visible:outline-3 focus-visible:outline-ax-yellow"
         {...props}
       />
       {label && <span className="text-sm leading-snug">{label}</span>}
@@ -239,7 +239,7 @@ export function Checkbox({
   );
 }
 
-/** Pill-style multi-select. */
+/** Pill-style multi-select — squared off, like a kit-number picker. */
 export function PillSelect({
   options,
   value,
@@ -268,10 +268,10 @@ export function PillSelect({
             onClick={() => toggle(opt)}
             aria-pressed={active}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-sm transition-all duration-200 active:scale-95",
+              "ax-label border-2 px-3 py-2 text-[11px] transition-all active:translate-y-0.5",
               active
-                ? "border-ax-blue bg-ax-blue text-white shadow-[0_4px_14px_-6px_rgba(32,63,215,0.9)]"
-                : "border-[var(--border-strong)] bg-[var(--bg)] hover:border-ax-blue-300 hover:bg-ax-blue-50 dark:hover:bg-ax-ink-700",
+                ? "border-ax-ink bg-ax-yellow text-ax-ink shadow-[3px_3px_0_0_var(--edge)]"
+                : "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]",
             )}
           >
             {opt}
@@ -300,22 +300,23 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full",
-        "bg-ax-blue text-white font-semibold font-display select-none",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden",
+        "border-2 border-[var(--border)] bg-ax-blue font-display text-ax-paper select-none",
         className,
       )}
       style={{
         width: size,
         height: size,
-        fontSize: size * 0.38,
-        boxShadow: ring ? `0 0 0 2.5px var(--bg), 0 0 0 5px ${ring}` : undefined,
+        fontSize: size * 0.42,
+        borderColor: ring,
+        boxShadow: ring ? `2px 2px 0 0 ${ring}` : undefined,
       }}
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={name} className="size-full object-cover" />
       ) : (
-        initials(name)
+        <span className="pt-px">{initials(name)}</span>
       )}
     </span>
   );
@@ -324,7 +325,7 @@ export function Avatar({
 /* ── Skeleton & empty ──────────────────────────────────────── */
 
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("ax-skeleton rounded-lg", className)} {...props} />;
+  return <div className={cn("ax-skeleton", className)} {...props} />;
 }
 
 export function EmptyState({
@@ -341,55 +342,79 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center py-14 px-6 text-center", className)}>
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center border-2 border-dashed border-[var(--border-soft)] px-6 py-16 text-center",
+        className,
+      )}
+    >
       {icon && (
-        <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-ax-blue-50 text-ax-blue dark:bg-ax-ink-700 dark:text-ax-blue-300">
+        <div className="mb-4 flex size-14 items-center justify-center border-2 border-[var(--border)] bg-ax-yellow text-ax-ink">
           {icon}
         </div>
       )}
-      <h3 className="font-display text-base font-bold">{title}</h3>
+      <h3 className="font-display text-xl">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-sm text-sm text-[var(--text-muted)]">{description}</p>
+        <p className="mt-2 max-w-sm text-sm text-[var(--text-muted)]">{description}</p>
       )}
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
 
-/* ── Progress ──────────────────────────────────────────────── */
+/* ── Progress: segmented, like a stadium clock ─────────────── */
 
 export function Progress({
   value,
   className,
   barClassName,
-  height = 8,
+  height = 10,
+  segments = 0,
 }: {
   value: number;
   className?: string;
   barClassName?: string;
   height?: number;
+  segments?: number;
 }) {
+  const pct = Math.max(0, Math.min(100, value));
+
+  if (segments > 0) {
+    const filled = Math.round((pct / 100) * segments);
+    return (
+      <div className={cn("flex gap-1", className)} role="progressbar" aria-valuenow={Math.round(pct)}>
+        {Array.from({ length: segments }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "flex-1 border border-[var(--border)] transition-colors duration-300",
+              i < filled ? "bg-ax-yellow" : "bg-transparent",
+            )}
+            style={{ height }}
+          />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div
-      className={cn("w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]", className)}
+      className={cn("w-full border-2 border-[var(--border)] bg-[var(--bg-subtle)]", className)}
       style={{ height }}
       role="progressbar"
-      aria-valuenow={Math.round(value)}
+      aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className={cn(
-          "h-full rounded-full bg-gradient-to-r from-ax-blue to-ax-yellow transition-[width] duration-700 ease-out",
-          barClassName,
-        )}
-        style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+        className={cn("h-full bg-ax-yellow transition-[width] duration-700 ease-out", barClassName)}
+        style={{ width: `${pct}%` }}
       />
     </div>
   );
 }
 
-/* ── Stat tile ─────────────────────────────────────────────── */
+/* ── Stat: a scoreboard block ──────────────────────────────── */
 
 export function Stat({
   label,
@@ -407,47 +432,46 @@ export function Stat({
   className?: string;
 }) {
   return (
-    <Card className={cn("p-4", className)}>
-      <div className="flex items-start justify-between gap-3">
+    <div
+      className={cn(
+        "group relative overflow-hidden border-2 border-[var(--border)] bg-[var(--bg-elevated)] p-4",
+        className,
+      )}
+    >
+      {/* accent rule down the left edge */}
+      <span
+        className="absolute inset-y-0 left-0 w-1.5 transition-[width] duration-200 group-hover:w-2.5"
+        style={{ background: accent ?? "var(--color-ax-blue)" }}
+      />
+      <div className="flex items-start justify-between gap-3 pl-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-            {label}
-          </p>
-          <p className="mt-1.5 font-display text-2xl font-bold tabular-nums">{value}</p>
-          {sub && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{sub}</p>}
+          <p className="ax-label truncate text-[10px] text-[var(--text-muted)]">{label}</p>
+          <p className="ax-figure mt-2 text-3xl">{value}</p>
+          {sub && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{sub}</p>}
         </div>
         {icon && (
-          <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl"
-            style={{
-              backgroundColor: `color-mix(in srgb, ${accent ?? "#203FD7"} 12%, transparent)`,
-              color: accent ?? "#203FD7",
-            }}
-          >
+          <span className="shrink-0 opacity-25 transition-opacity group-hover:opacity-100" style={{ color: accent }}>
             {icon}
           </span>
         )}
       </div>
-    </Card>
+    </div>
   );
 }
 
 /* ── Divider ───────────────────────────────────────────────── */
 
 export function Divider({ label, className }: { label?: string; className?: string }) {
-  if (!label) return <hr className={cn("border-t border-[var(--border)]", className)} />;
+  if (!label) return <hr className={cn("border-t-2 border-[var(--border)]", className)} />;
   return (
-    <div className={cn("flex items-center gap-3", className)}>
-      <hr className="flex-1 border-t border-[var(--border)]" />
-      <span className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        {label}
-      </span>
-      <hr className="flex-1 border-t border-[var(--border)]" />
+    <div className={cn("flex items-center gap-4", className)}>
+      <span className="ax-label text-[11px] text-[var(--text)]">{label}</span>
+      <hr className="flex-1 border-t-2 border-[var(--border)]" />
     </div>
   );
 }
 
-/* ── Tabs ──────────────────────────────────────────────────── */
+/* ── Tabs: an underline bar, not a pill group ──────────────── */
 
 export function Tabs({
   tabs,
@@ -463,37 +487,41 @@ export function Tabs({
   return (
     <div
       className={cn(
-        "no-scrollbar flex gap-1 overflow-x-auto rounded-xl bg-[var(--bg-subtle)] p-1",
+        "no-scrollbar flex gap-6 overflow-x-auto border-b-2 border-[var(--border)]",
         className,
       )}
       role="tablist"
     >
-      {tabs.map((t) => (
-        <button
-          key={t.key}
-          role="tab"
-          aria-selected={active === t.key}
-          onClick={() => onChange(t.key)}
-          className={cn(
-            "relative flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all",
-            active === t.key
-              ? "bg-[var(--bg-elevated)] text-[var(--text)] shadow-sm"
-              : "text-[var(--text-muted)] hover:text-[var(--text)]",
-          )}
-        >
-          {t.label}
-          {typeof t.count === "number" && (
-            <span
-              className={cn(
-                "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
-                active === t.key ? "bg-ax-blue text-white" : "bg-[var(--border)]",
+      {tabs.map((t) => {
+        const on = active === t.key;
+        return (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(t.key)}
+            className={cn(
+              "ax-label relative shrink-0 pb-2.5 pt-1 text-[11px] transition-colors",
+              on ? "text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]",
+            )}
+          >
+            <span className="flex items-center gap-1.5">
+              {t.label}
+              {typeof t.count === "number" && (
+                <span
+                  className={cn(
+                    "px-1.5 py-0.5 text-[10px] tabular-nums",
+                    on ? "bg-ax-yellow text-ax-ink" : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
+                  )}
+                >
+                  {t.count}
+                </span>
               )}
-            >
-              {t.count}
             </span>
-          )}
-        </button>
-      ))}
+            {on && <span className="absolute inset-x-0 -bottom-0.5 h-1 bg-ax-yellow" />}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -504,7 +532,7 @@ export function TableWrap({ className, ...props }: React.HTMLAttributes<HTMLDivE
   return (
     <div
       className={cn(
-        "overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]",
+        "overflow-x-auto border-2 border-[var(--border)] bg-[var(--bg-elevated)]",
         className,
       )}
       {...props}
@@ -516,7 +544,7 @@ export function Th({ className, ...props }: React.ThHTMLAttributes<HTMLTableCell
   return (
     <th
       className={cn(
-        "whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]",
+        "ax-label whitespace-nowrap px-4 py-3 text-left text-[10px] text-[var(--text-muted)]",
         className,
       )}
       {...props}
@@ -525,5 +553,5 @@ export function Th({ className, ...props }: React.ThHTMLAttributes<HTMLTableCell
 }
 
 export function Td({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn("px-4 py-3 text-sm align-middle", className)} {...props} />;
+  return <td className={cn("px-4 py-3 align-middle text-sm", className)} {...props} />;
 }

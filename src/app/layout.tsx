@@ -1,21 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Anton, Barlow_Condensed, Inter } from "next/font/google";
 import { ToastProvider } from "@/components/ui/overlays";
 import { themeScript } from "@/components/theme-toggle";
 import { CLUB } from "@/lib/constants";
 import "./globals.css";
 
-const inter = Inter({
+/**
+ * Three faces, three jobs.
+ *
+ * Anton is the poster face — one weight, very condensed, built to be set
+ * enormous. Barlow Condensed does the broadcast furniture: nav, labels,
+ * table heads, anything uppercase and tracked out. Inter carries the
+ * paragraphs, because neither of the other two is comfortable to read.
+ */
+
+const anton = Anton({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: "400",
+  variable: "--font-display",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const barlow = Barlow_Condensed({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-condensed",
   display: "swap",
-  weight: ["500", "600", "700"],
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -43,8 +59,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#080C24" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F3EE" },
+    { media: "(prefers-color-scheme: dark)", color: "#07091C" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -61,7 +77,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
       </head>
-      <body className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}>
+      <body
+        className={`${inter.variable} ${anton.variable} ${barlow.variable} antialiased`}
+      >
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

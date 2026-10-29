@@ -50,8 +50,7 @@ export function Reveal({
   return (
     <motion.div
       ref={ref}
-      data-reveal=""
-      className={className}
+      data-reveal="" className={className}
       initial={reduced ? false : { opacity: 0, y }}
       animate={show ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: passed ? 0 : 0.6, delay: passed ? 0 : delay, ease: [0.16, 1, 0.3, 1] }}
@@ -86,8 +85,7 @@ export function Stagger({
   return (
     <motion.div
       ref={ref}
-      data-reveal=""
-      className={className}
+      data-reveal="" className={className}
       variants={staggerParent}
       initial={reduced ? false : "hidden"}
       animate={inView || passed ? "show" : undefined}
@@ -304,7 +302,7 @@ export function Countdown({
       {parts.map((p) => (
         <div
           key={p.l}
-          className="flex min-w-14 flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-2"
+          className="flex min-w-14 flex-col items-center border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-2"
         >
           <span className="font-display text-xl font-bold tabular-nums leading-none">
             {String(p.v).padStart(2, "0")}

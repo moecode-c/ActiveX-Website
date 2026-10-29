@@ -44,19 +44,15 @@ export function Modal({
       {open && (
         <div className="fixed inset-0 z-100 flex items-end justify-center p-0 sm:items-center sm:p-4">
           <motion.div
-            className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
+            className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm" initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            className={cn(
-              "relative w-full rounded-t-3xl border border-[var(--border)] bg-[var(--bg-elevated)]",
-              "shadow-[var(--shadow-ax-lg)] sm:rounded-2xl",
+            role="dialog" aria-modal="true" aria-label={title}
+            className={cn("relative w-full  border border-[var(--border)] bg-[var(--bg-elevated)]",
+              "shadow-[var(--shadow-ax-lg)] sm:",
               "max-h-[92vh] overflow-y-auto",
               widths[size],
             )}
@@ -75,8 +71,7 @@ export function Modal({
                 </div>
                 <button
                   onClick={onClose}
-                  aria-label="Close"
-                  className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                  aria-label="Close" className="p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
                 >
                   <X className="size-4" />
                 </button>
@@ -121,8 +116,7 @@ export function ConfirmDialog({
       open={open}
       onClose={onClose}
       title={title}
-      size="sm"
-      footer={
+      size="sm" footer={
         <>
           <Button variant="ghost" onClick={onClose}>
             Cancel
@@ -178,8 +172,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className={cn(
-                "pointer-events-auto rounded-xl border px-4 py-3 text-sm font-medium shadow-[var(--shadow-ax-lg)]",
+              className={cn("pointer-events-auto  border px-4 py-3 text-sm font-medium shadow-[var(--shadow-ax-lg)]",
                 tones[t.tone],
               )}
             >
@@ -236,23 +229,20 @@ export function LevelUpOverlay({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-200 flex flex-col items-center justify-center bg-ax-ink/92 backdrop-blur-md"
-          initial={{ opacity: 0 }}
+          className="fixed inset-0 z-200 flex flex-col items-center justify-center bg-ax-ink/92 backdrop-blur-md" initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
         >
           <motion.p
-            className="font-display text-sm font-bold uppercase tracking-[0.3em] text-ax-yellow"
-            initial={{ opacity: 0, y: 20 }}
+            className="font-display text-sm font-bold uppercase tracking-[0.3em] text-ax-yellow" initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
           >
             Level up
           </motion.p>
           <motion.h2
-            className="mt-3 font-display text-6xl font-extrabold text-white sm:text-7xl"
-            initial={{ opacity: 0, scale: 0.7 }}
+            className="mt-3 font-display text-6xl font-extrabold text-white sm:text-7xl" initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.25, type: "spring", stiffness: 180, damping: 14 }}
             style={{ color }}
@@ -260,8 +250,7 @@ export function LevelUpOverlay({
             {levelName}
           </motion.h2>
           <motion.p
-            className="mt-4 text-sm text-white/70"
-            initial={{ opacity: 0 }}
+            className="mt-4 text-sm text-white/70" initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7 }}
           >
