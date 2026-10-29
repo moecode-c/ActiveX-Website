@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+/* Class-driven dark mode, applied via data-theme on <html> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* ── ActiveX brand ───────────────────────────────────────────── */
+  --color-ax-blue: #203fd7;
+  --color-ax-blue-600: #1b35b5;
+  --color-ax-blue-700: #162b93;
+  --color-ax-blue-400: #4c66e3;
+  --color-ax-blue-300: #8197ee;
+  --color-ax-blue-100: #dde3fb;
+  --color-ax-blue-50: #eef1fd;
+
+  --color-ax-yellow: #fed501;
+  --color-ax-yellow-600: #d9b500;
+  --color-ax-yellow-400: #ffe34d;
+  --color-ax-yellow-200: #fff2a6;
+  --color-ax-yellow-50: #fffbe6;
+
+  --color-ax-ink: #0b1033;
+  --color-ax-ink-800: #141b47;
+  --color-ax-ink-700: #1d2659;
+  --color-ax-slate: #6b7490;
+  --color-ax-slate-300: #a8aec2;
+  --color-ax-slate-100: #e6e8ef;
+
+  /* ── Level tiers ─────────────────────────────────────────────── */
+  --color-tier-rookie: #9aa3b8;
+  --color-tier-starter: #4c9f70;
+  --color-tier-regular: #2f8fd8;
+  --color-tier-veteran: #7c5cd6;
+  --color-tier-captain: #e07b39;
+  --color-tier-elite: #fed501;
+  --color-tier-legend: #ff4d6d;
+
+  /* ── Badge rarity ────────────────────────────────────────────── */
+  --color-rarity-common: #9aa3b8;
+  --color-rarity-rare: #2f8fd8;
+  --color-rarity-epic: #7c5cd6;
+  --color-rarity-legendary: #fed501;
+
+  /* ── Type ────────────────────────────────────────────────────── */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Motion ──────────────────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Elevation ───────────────────────────────────────────────── */
+  --shadow-ax: 0 1px 2px rgb(11 16 51 / 0.06), 0 8px 24px -8px rgb(11 16 51 / 0.12);
+  --shadow-ax-lg: 0 2px 4px rgb(11 16 51 / 0.06), 0 24px 48px -12px rgb(11 16 51 / 0.22);
+  --shadow-glow-yellow: 0 0 0 1px rgb(254 213 1 / 0.4), 0 0 32px -4px rgb(254 213 1 / 0.55);
+  --shadow-glow-blue: 0 0 0 1px rgb(32 63 215 / 0.35), 0 0 32px -4px rgb(32 63 215 / 0.45);
+
+  /* ── Animations ──────────────────────────────────────────────── */
+  --animate-bolt-draw: bolt-draw 1.4s var(--ease-out-expo) forwards;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-expo) infinite;
+  --animate-flame: flame 1.6s ease-in-out infinite;
+  --animate-holo: holo 3.5s linear infinite;
+  --animate-rise: rise 0.6s var(--ease-out-expo) both;
+}
+
+@keyframes bolt-draw {
+  from { stroke-dashoffset: 1200; opacity: 0.2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  70% { transform: scale(1.3); opacity: 0; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+@keyframes flame {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.09) rotate(2deg); }
+}
+@keyframes holo {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Semantic surface tokens — light + dark
+   ──────────────────────────────────────────────────────────────── */
+:root {
+  --bg: #ffffff;
+  --bg-subtle: #f7f8fc;
+  --bg-elevated: #ffffff;
+  --border: #e6e8ef;
+  --border-strong: #cfd4e3;
+  --text: #0b1033;
+  --text-muted: #6b7490;
+  --text-inverted: #ffffff;
+  --accent: #203fd7;
+  --accent-contrast: #ffffff;
+  --spark: #fed501;
+}
+
+:root[data-theme="dark"] {
+  --bg: #080c24;
+  --bg-subtle: #0b1033;
+  --bg-elevated: #141b47;
+  --border: #222b5e;
+  --border-strong: #32407d;
+  --text: #eef1fd;
+  --text-muted: #a8aec2;
+  --text-inverted: #0b1033;
+  --accent: #4c66e3;
+  --accent-contrast: #ffffff;
+  --spark: #fed501;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #080c24;
+    --bg-subtle: #0b1033;
+    --bg-elevated: #141b47;
+    --border: #222b5e;
+    --border-strong: #32407d;
+    --text: #eef1fd;
+    --text-muted: #a8aec2;
+    --text-inverted: #0b1033;
+    --accent: #4c66e3;
+    --accent-contrast: #ffffff;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-border-base: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text-base: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-spark: var(--spark);
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Base
+   ──────────────────────────────────────────────────────────────── */
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--color-ax-yellow);
+  color: var(--color-ax-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ax-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-subtle); }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--bg-subtle);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-ax-slate); }
+
+/* ────────────────────────────────────────────────────────────────
+   Utilities
+   ──────────────────────────────────────────────────────────────── */
+@utility ax-gradient-text {
+  background: linear-gradient(135deg, var(--color-ax-blue) 0%, var(--color-ax-blue-400) 55%, var(--color-ax-yellow) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility ax-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@utility ax-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    color-mix(in srgb, var(--border) 70%, var(--bg-subtle)) 37%,
+    var(--bg-subtle) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@utility ax-holo {
+  background: linear-gradient(
+    110deg,
+    rgb(254 213 1 / 0.9) 0%,
+    rgb(255 255 255 / 0.95) 20%,
+    rgb(32 63 215 / 0.85) 40%,
+    rgb(254 213 1 / 0.9) 60%,
+    rgb(255 255 255 / 0.95) 80%,
+    rgb(32 63 215 / 0.85) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-holo);
+}
+
+@utility ax-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-ax);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* ────────────────────────────────────────────────────────────────
+   Reduced motion — kill everything decorative
+   ──────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
