@@ -59,7 +59,7 @@ One person holds **exactly one role**. Roles are mutually exclusive — no dual-
 | `co_head` | unlimited per department | required |
 | `member` | unlimited | required |
 
-Departments: `HR` · `PR` · `Media & Design` · `Coordination` · `Event Planning` · `Ushering`
+Departments: `HR` · `PR` · `Media & Design` · `Coordination` · `Event Planning`
 
 Departments are organizational groupings only. They carry **no special capabilities** —
 every department can perform every dashboard action. They exist so you know who belongs
@@ -121,7 +121,7 @@ privileged action.
 | Route | Contents |
 |---|---|
 | `/` | Hero with animated bolt + particles, stat counters, next events, league strip, badge showcase, sponsors, join CTA |
-| `/about` | Story, the "You didn't QUIT. You paused." manifesto, the 6 departments, board org chart |
+| `/about` | Story, the "You didn't QUIT. You paused." manifesto, the departments, board org chart |
 | `/events` | Filterable grid, type/date filters |
 | `/events/[slug]` | Detail, gallery, venue, register |
 | `/league` | Tournament hub — all tournaments, seasons |
@@ -290,7 +290,7 @@ Fully configurable. Open to everyone down to Co-Head.
 - Standings and top scorers auto-computed from results.
 - MVP voting window after a match, attendees only.
 - Publish / unpublish.
-- **ActiveX University League** gets a branded page each semester.
+- **The Comeback Athlete Academy** gets a branded page each semester.
 
 Scores are entered by an admin; public pages revalidate on load. No sockets.
 

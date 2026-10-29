@@ -25,9 +25,8 @@ export const demoDepartments = DEPARTMENTS.map((d, i) => ({
     "media-design": "Photography, video, graphics — everything you see.",
     coordination: "The glue. Scheduling, logistics, and making plans real.",
     "event-planning": "Designing the sessions, tournaments and socials.",
-    ushering: "On-the-ground crowd flow, check-in, and game-day operations.",
   }[d.slug],
-  memberCount: [38, 29, 44, 31, 35, 27][i],
+  memberCount: [38, 29, 44, 31, 35][i],
 }));
 
 export const demoEvents = [
@@ -232,8 +231,8 @@ export const demoSponsors = [
 export const demoTournaments = [
   {
     _id: "tr-1",
-    name: "ActiveX University League",
-    slug: "activex-university-league",
+    name: "The Comeback Athlete Academy",
+    slug: "comeback-athlete-academy",
     sport: "Football",
     format: "league",
     status: "running",
@@ -242,7 +241,7 @@ export const demoTournaments = [
     maxTeams: 10,
     startsAt: days(-21),
     description:
-      "The flagship competition. Ten faculty teams, a full round-robin, one trophy.",
+      "The flagship programme. Ten faculty squads, a full round-robin, one trophy — and a route back for anyone who stepped away.",
   },
   {
     _id: "tr-2",
@@ -373,7 +372,7 @@ export const demoAnnouncements = [
   {
     _id: "an-1",
     title: "Season 2 kicks off next Saturday",
-    body: "New season, fresh leaderboard. Lifetime XP stays — seasonal XP resets to zero for everyone. Registration for the University League closes Thursday.",
+    body: "New season, fresh leaderboard. Lifetime XP stays — seasonal XP resets to zero for everyone. Registration for the Comeback Athlete Academy closes Thursday.",
     audience: "club",
     pinned: true,
     publishAt: days(-1),
@@ -531,9 +530,9 @@ export const demoApplications = applicantNames.map((name, i) => {
     major: ["Mechatronics", "Marketing", "Software", "Clinical"][i % 4],
     academicYear: ["Freshman", "Sophomore", "Junior", "Senior"][i % 4],
     gender: i % 2 ? "female" : "male",
-    choice1: demoDepartments[i % 6]._id,
-    choice2: demoDepartments[(i + 2) % 6]._id,
-    choice3: demoDepartments[(i + 4) % 6]._id,
+    choice1: demoDepartments[i % demoDepartments.length]._id,
+    choice2: demoDepartments[(i + 2) % demoDepartments.length]._id,
+    choice3: demoDepartments[(i + 4) % demoDepartments.length]._id,
     openToOther: i % 3 !== 0,
     sportBackground: {
       hasPracticed: practised,
@@ -574,7 +573,7 @@ export const demoApplications = applicantNames.map((name, i) => {
     scoreSkills: i % 4 === 3 ? 3 : 0,
     scoreCultureFit: i % 4 === 3 ? 4 : 0,
     overallRating: i % 4 === 3 ? 4 : 0,
-    assignedDepartment: decision === "accepted" ? demoDepartments[i % 6]._id : null,
+    assignedDepartment: decision === "accepted" ? demoDepartments[i % demoDepartments.length]._id : null,
     tags: i % 5 === 0 ? ["strong"] : [],
     comments: [],
     createdAt: days(-(i + 1) * 1.3),
@@ -588,9 +587,9 @@ export const demoMembers = [...demoLeaderboard].map((m, i) => ({
   email: `${m.username}@miuegypt.edu.eg`,
   avatar: "",
   role: i === 0 ? "president" : i === 1 ? "vice_president" : i < 8 ? (i % 3 === 0 ? "head" : "co_head") : "member",
-  department: i < 2 ? null : demoDepartments[i % 6]._id,
-  departmentName: i < 2 ? null : demoDepartments[i % 6].name,
-  departmentColor: i < 2 ? "#FED501" : demoDepartments[i % 6].color,
+  department: i < 2 ? null : demoDepartments[i % demoDepartments.length]._id,
+  departmentName: i < 2 ? null : demoDepartments[i % demoDepartments.length].name,
+  departmentColor: i < 2 ? "#FED501" : demoDepartments[i % demoDepartments.length].color,
   status: "active",
   studentId: `2022/${10000 + i * 53}`,
   phone: "010XXXXXXXX",

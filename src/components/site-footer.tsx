@@ -19,7 +19,7 @@ const COLUMNS = [
     links: [
       { href: "/league", label: "Tournaments" },
       { href: "/leaderboard", label: "Leaderboard" },
-      { href: "/league", label: "University League" },
+      { href: "/league", label: "Comeback Academy" },
     ],
   },
   {

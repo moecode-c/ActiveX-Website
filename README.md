@@ -32,7 +32,7 @@ Logging in, and therefore the dashboard and admin, needs MongoDB.
 npm run seed
 ```
 
-That creates the six departments, the badge set, default XP rules and levels, an
+That creates the departments, the badge set, default XP rules and levels, an
 opening season, and a President account. **The President's password is printed
 once — copy it.**
 

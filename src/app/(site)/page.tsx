@@ -256,7 +256,7 @@ export default async function HomePage() {
         <Reveal>
           <SectionHeading
             index="04"
-            kicker="Six departments"
+            kicker={`${departments.length} departments`}
             title="Find where you fit"
             description="Every department does the same kind of work on the platform. Pick where your skills land."
           />
@@ -349,7 +349,7 @@ export default async function HomePage() {
             </div>
 
             <div className="mx-auto hidden lg:block" style={{ animation: "var(--animate-float)" }}>
-              <Stamp size={320} plate />
+              <Stamp size={320} />
             </div>
           </div>
         </Spotlight>

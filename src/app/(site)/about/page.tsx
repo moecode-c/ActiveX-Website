@@ -64,7 +64,7 @@ export default async function AboutPage() {
             </div>
             <div className="mx-auto hidden lg:block">
               <div style={{ animation: "var(--animate-float)" }}>
-                <Stamp size={280} plate />
+                <Stamp size={280} />
               </div>
             </div>
           </div>

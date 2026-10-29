@@ -228,7 +228,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
             <Input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="ActiveX University League"
+              placeholder="The Comeback Athlete Academy"
             />
           </Field>
 

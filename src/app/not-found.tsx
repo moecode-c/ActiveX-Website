@@ -10,7 +10,7 @@ export default function NotFound() {
         <Logo size={32} />
       </Link>
 
-      <Stamp size={190} plate="dark" />
+      <Stamp size={190} />
 
       <h1 className="mt-10 font-display text-5xl font-extrabold tracking-tight">404</h1>
       <p className="mt-3 max-w-sm text-[var(--text-muted)]">

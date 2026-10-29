@@ -42,7 +42,6 @@ export const DEPARTMENTS = [
   { slug: "media-design", name: "Media & Design", color: "#E07B39", icon: "Camera" },
   { slug: "coordination", name: "Coordination", color: "#4C9F70", icon: "Network" },
   { slug: "event-planning", name: "Event Planning", color: "#203FD7", icon: "CalendarDays" },
-  { slug: "ushering", name: "Ushering", color: "#FF4D6D", icon: "Flag" },
 ] as const;
 
 export type DepartmentSlug = (typeof DEPARTMENTS)[number]["slug"];

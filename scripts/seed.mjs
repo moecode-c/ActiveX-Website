@@ -29,7 +29,6 @@ const DEPARTMENTS = [
   { slug: "media-design", name: "Media & Design", color: "#E07B39", icon: "Camera", description: "Photography, video, graphics — everything you see." },
   { slug: "coordination", name: "Coordination", color: "#4C9F70", icon: "Network", description: "The glue. Scheduling, logistics, and making plans real." },
   { slug: "event-planning", name: "Event Planning", color: "#203FD7", icon: "CalendarDays", description: "Designing the sessions, tournaments and socials." },
-  { slug: "ushering", name: "Ushering", color: "#FF4D6D", icon: "Flag", description: "On-the-ground crowd flow, check-in, and game-day operations." },
 ];
 
 const BADGES = [

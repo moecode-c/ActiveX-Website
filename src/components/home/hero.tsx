@@ -135,7 +135,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
               transition={{ delay: 0.25, duration: 1, ease: [0.16, 1, 0.3, 1] }}
             >
               <div style={{ animation: reduced ? undefined : "var(--animate-float)" }}>
-                <Stamp size={400} plate />
+                <Stamp size={400} />
               </div>
             </motion.div>
           </div>
