@@ -144,12 +144,12 @@ export function AdminNav({
         </button>
       </div>
 
-      <div className="mx-3 mb-4 border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
+      <div className="mx-3 mb-4 border-2 border-[var(--border)] bg-[var(--bg-subtle)] p-3">
         <div className="flex items-center gap-2.5">
           <Avatar name={user.name} src={user.avatar} size={34} ring="#FED501" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-[11px] text-[var(--text-muted)]">
+            <p className="truncate font-display text-lg leading-none">{user.name}</p>
+            <p className="ax-label mt-1.5 truncate text-[9px] text-[var(--text-muted)]">
               {ROLE_LABEL[user.role]}
               {user.departmentName ? ` · ${user.departmentName}` : ""}
             </p>
@@ -160,9 +160,10 @@ export function AdminNav({
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
         {sections.map((section) => (
           <div key={section.title}>
-            <p className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              {section.title}
-            </p>
+            <div className="mb-2 flex items-center gap-2.5 px-2.5">
+              <p className="ax-label text-[9px] text-[var(--text-muted)]">{section.title}</p>
+              <span aria-hidden className="h-0.5 flex-1 bg-[var(--border-soft)]" />
+            </div>
             <ul className="space-y-0.5">
               {section.items.map((item) => {
                 const active =
@@ -174,17 +175,22 @@ export function AdminNav({
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={cn("relative flex items-center gap-2.5  px-2.5 py-2 text-sm font-medium transition-colors",
+                      className={cn(
+                        "relative flex items-center gap-2.5 px-2.5 py-2 font-condensed text-sm font-semibold transition-colors",
                         active
                           ? "bg-ax-blue text-white"
                           : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]",
                       )}
                     >
+                      {active && (
+                        <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-ax-yellow" />
+                      )}
                       <item.icon className="size-4 shrink-0" />
                       <span className="flex-1 truncate">{item.label}</span>
                       {count > 0 && (
                         <span
-                          className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                          className={cn(
+                            "ax-label px-1.5 py-0.5 text-[10px] tabular-nums",
                             active ? "bg-white/25" : "bg-ax-yellow text-ax-ink",
                           )}
                         >
@@ -200,7 +206,7 @@ export function AdminNav({
         ))}
       </nav>
 
-      <div className="border-t border-[var(--border)] p-3">
+      <div className="border-t-2 border-[var(--border)] p-3">
         <Link
           href="/" className="flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
         >
@@ -228,10 +234,11 @@ export function AdminNav({
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg)]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-[var(--border)] bg-[var(--bg)]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
         <button
           onClick={() => setMobileOpen(true)}
-          aria-label="Open menu" className="inline-flex size-9 items-center justify-center border border-[var(--border)]"
+          aria-label="Open menu"
+          className="ax-cut-sm inline-flex size-9 items-center justify-center border-2 border-[var(--border)]"
         >
           <Menu className="size-4" />
         </button>
@@ -247,7 +254,7 @@ export function AdminNav({
       </div>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)] lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r-2 border-[var(--border)] bg-[var(--bg-elevated)] lg:flex">
         {body}
       </aside>
 
@@ -262,7 +269,7 @@ export function AdminNav({
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
-              className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "-100%" }}
+              className="absolute inset-y-0 left-0 flex w-72 flex-col border-r-2 border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}

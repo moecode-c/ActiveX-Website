@@ -223,7 +223,7 @@ export function MembersTable({
       ) : (
         <TableWrap>
           <table className="w-full">
-            <thead className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+            <thead className="border-b-2 border-[var(--border)] bg-[var(--bg-subtle)]">
               <tr>
                 <Th>Member</Th>
                 <Th className="hidden sm:table-cell">Role</Th>
@@ -241,7 +241,7 @@ export function MembersTable({
                   <tr
                     key={m._id}
                     onClick={() => setSelected(m)}
-                    className="cursor-pointer border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
+                    className="cursor-pointer border-b-2 border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
                   >
                     <Td>
                       <span className="flex items-center gap-2.5">
@@ -277,7 +277,7 @@ export function MembersTable({
                         {m.streakWeeks}
                       </span>
                     </Td>
-                    <Td className="text-right font-display font-bold tabular-nums">
+                    <Td className="text-right ax-figure">
                       {compactNumber(m.xpSeason)}
                     </Td>
                     <Td className="hidden xl:table-cell">
@@ -357,16 +357,16 @@ function MemberDrawer({
             onClick={onClose}
           />
           <motion.aside
-            className="relative flex h-full w-full max-w-lg flex-col border-l border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "100%" }}
+            className="relative flex h-full w-full max-w-lg flex-col border-l-2 border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-5">
+            <div className="flex items-start justify-between gap-4 border-b-2 border-[var(--border)] p-5">
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={member.name} src={member.avatar} size={48} ring={level.color} />
                 <div className="min-w-0">
-                  <h2 className="truncate font-display text-lg font-bold">{member.name}</h2>
+                  <h2 className="truncate font-display text-lg">{member.name}</h2>
                   <p className="truncate text-xs text-[var(--text-muted)]">
                     {ROLE_LABEL[member.role as Role]}
                     {member.departmentName ? ` · ${member.departmentName}` : ""}
@@ -389,20 +389,21 @@ function MemberDrawer({
                     <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
                       Level
                     </p>
-                    <p className="font-display text-xl font-extrabold" style={{ color: level.color }}>
+                    <p className="font-display text-xl" style={{ color: level.color }}>
                       {level.name}
                     </p>
                   </div>
                   <p className="text-right text-sm tabular-nums">
-                    <span className="font-display text-lg font-bold">
+                    <span className="font-display text-lg">
                       {member.xpLifetime.toLocaleString()}
                     </span>
                     <span className="block text-[11px] text-[var(--text-muted)]">lifetime XP</span>
                   </p>
                 </div>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                <div className="mt-3 h-2.5 border-2 border-[var(--border)] bg-[var(--bg-subtle)]">
                   <div
-                    className="h-full rounded-full transition-[width] duration-700" style={{ width: `${progress}%`, background: level.color }}
+                    className="h-full transition-[width] duration-700"
+                    style={{ width: `${progress}%`, background: level.color }}
                   />
                 </div>
                 {next && (
@@ -420,7 +421,7 @@ function MemberDrawer({
                   { label: "Volunteer", value: `${member.volunteerHours}h` },
                 ].map((s) => (
                   <div key={s.label} className="bg-[var(--bg-subtle)] p-3 text-center">
-                    <p className="font-display text-lg font-bold tabular-nums">{s.value}</p>
+                    <p className="ax-figure text-lg">{s.value}</p>
                     <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                       {s.label}
                     </p>
@@ -557,8 +558,8 @@ function MemberDrawer({
         onClose={() => setTempPassword(null)}
         title="Temporary password" description="Copy this and send it to them yourself — ActiveX has no email service." size="sm"
       >
-        <div className="flex items-center justify-between gap-3 border border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
-          <code className="font-display text-lg font-bold tracking-wider">{tempPassword}</code>
+        <div className="flex items-center justify-between gap-3 border-2 border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
+          <code className="font-display text-lg tracking-wider">{tempPassword}</code>
           <button
             onClick={() => {
               navigator.clipboard?.writeText(tempPassword ?? "");
@@ -737,8 +738,8 @@ function AddMemberModal({
         }}
         title="Account created" description="Copy the temporary password and send it to them." size="sm"
       >
-        <div className="flex items-center justify-between gap-3 border border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
-          <code className="font-display text-lg font-bold tracking-wider">{password}</code>
+        <div className="flex items-center justify-between gap-3 border-2 border-dashed border-ax-blue-300 bg-ax-blue-50 p-4 dark:bg-ax-ink-700">
+          <code className="font-display text-lg tracking-wider">{password}</code>
           <button
             onClick={() => {
               navigator.clipboard?.writeText(password ?? "");

@@ -129,14 +129,14 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
                   </div>
                 </div>
 
-                <h3 className="mt-3 font-display text-lg font-bold">{s.name}</h3>
+                <h3 className="mt-3 font-display text-lg">{s.name}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
                   {s.description || "No description."}
                 </p>
 
                 {s.offerCode && (
-                  <p className="mt-3 border border-dashed border-ax-yellow-600/40 bg-ax-yellow-50 p-2.5 text-center text-xs dark:bg-ax-ink-700">
-                    <span className="font-display font-bold tracking-wider">{s.offerCode}</span>
+                  <p className="mt-3 border-2 border-dashed border-ax-yellow-600/40 bg-ax-yellow-50 p-2.5 text-center text-xs dark:bg-ax-ink-700">
+                    <span className="font-display tracking-wider">{s.offerCode}</span>
                     {s.membersOnlyOffer && (
                       <span className="mt-0.5 block text-[10px] text-[var(--text-muted)]">
                         Members only
@@ -145,7 +145,7 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
                   </p>
                 )}
 
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
+                <div className="mt-4 flex items-center justify-between border-t-2 border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
                   <span>{s.impressions ?? 0} views</span>
                   <span>{s.clicks ?? 0} clicks</span>
                   {!s.active && <Chip color="#FF4D6D">Inactive</Chip>}

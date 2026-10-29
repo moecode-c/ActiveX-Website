@@ -134,7 +134,8 @@ export function ApplicationsBoard({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setView(view === "board" ? "table" : "board")}
-              className="inline-flex size-9 items-center justify-center border border-[var(--border)] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]" aria-label={view === "board" ? "Switch to table" : "Switch to board"}
+              className="ax-cut-sm inline-flex size-9 items-center justify-center border-2 border-[var(--border)] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+              aria-label={view === "board" ? "Switch to table" : "Switch to board"}
             >
               {view === "board" ? <Rows3 className="size-4" /> : <LayoutGrid className="size-4" />}
             </button>
@@ -174,14 +175,20 @@ export function ApplicationsBoard({
           title="No applications here" description="Try a different filter, or wait for the next submissions to land."
         />
       ) : view === "board" ? (
-        <div className="no-scrollbar grid gap-4 overflow-x-auto lg:grid-cols-4">
-          {APPLICATION_STAGES.map((stage) => {
+        <div className="no-scrollbar grid gap-5 overflow-x-auto lg:grid-cols-4">
+          {APPLICATION_STAGES.map((stage, i) => {
             const items = filtered.filter((a) => a.stage === stage);
             return (
               <div key={stage} className="min-w-64">
-                <div className="mb-3 flex items-center justify-between px-1">
-                  <h3 className="text-sm font-bold">{APPLICATION_STAGE_LABEL[stage]}</h3>
-                  <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--text-muted)]">
+                {/* the stage is a numbered heading, as on the public sections */}
+                <div className="mb-4 flex items-end gap-2.5 border-b-2 border-[var(--border)] pb-2">
+                  <span className="ax-figure text-xl text-ax-yellow-600">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="min-w-0 flex-1 truncate font-display text-xl leading-none">
+                    {APPLICATION_STAGE_LABEL[stage]}
+                  </h3>
+                  <span className="ax-figure text-xl text-[var(--text-muted)]">
                     {items.length}
                   </span>
                 </div>
@@ -195,7 +202,7 @@ export function ApplicationsBoard({
                     />
                   ))}
                   {!items.length && (
-                    <div className="border border-dashed border-[var(--border)] p-5 text-center text-xs text-[var(--text-muted)]">
+                    <div className="ax-label border-2 border-dashed border-[var(--border-soft)] p-5 text-center text-[9px] text-[var(--text-muted)]">
                       Empty
                     </div>
                   )}
@@ -207,7 +214,7 @@ export function ApplicationsBoard({
       ) : (
         <TableWrap>
           <table className="w-full">
-            <thead className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+            <thead className="border-b-2 border-[var(--border)] bg-[var(--bg-subtle)]">
               <tr>
                 <Th>Applicant</Th>
                 <Th className="hidden md:table-cell">Choice</Th>
@@ -225,14 +232,16 @@ export function ApplicationsBoard({
                   <tr
                     key={a._id}
                     onClick={() => setSelected(a)}
-                    className="cursor-pointer border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
+                    className="cursor-pointer border-b-2 border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
                   >
                     <Td>
                       <span className="flex items-center gap-2.5">
                         <Avatar name={a.name} size={32} />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold">{a.name}</span>
-                          <span className="block truncate text-[11px] text-[var(--text-muted)]">
+                          <span className="block truncate font-condensed text-base font-semibold leading-tight">
+                            {a.name}
+                          </span>
+                          <span className="ax-label mt-1 block truncate text-[9px] text-[var(--text-muted)]">
                             {a.reference} · {a.studentId}
                           </span>
                         </span>
@@ -259,8 +268,8 @@ export function ApplicationsBoard({
                     </Td>
                     <Td>
                       {a.overallRating ? (
-                        <span className="flex items-center gap-1 text-sm font-semibold tabular-nums">
-                          <Star className="size-3.5 fill-ax-yellow text-ax-yellow" />
+                        <span className="ax-figure flex items-center gap-1.5 text-lg">
+                          <Star className="size-3.5 fill-ax-yellow text-ax-yellow-600" />
                           {a.overallRating}
                         </span>
                       ) : (
@@ -312,16 +321,22 @@ function ApplicantCard({
       className="w-full text-left" whileHover={{ y: -2 }}
       transition={{ duration: 0.2 }}
     >
-      <Card className="p-3.5 transition-shadow hover:shadow-[var(--shadow-ax-lg)]">
+      <Card className="relative overflow-hidden p-3.5 pl-5 transition-shadow hover:shadow-[5px_5px_0_0_var(--edge)]">
+        {/* the decision reads off the rail, not a dot */}
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-2"
+          style={{ background: d.color }}
+          title={d.label}
+        />
         <div className="flex items-start gap-2.5">
           <Avatar name={app.name} size={34} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{app.name}</p>
-            <p className="truncate text-[11px] text-[var(--text-muted)]">
+            <p className="truncate font-display text-lg leading-none">{app.name}</p>
+            <p className="ax-label mt-1.5 truncate text-[9px] text-[var(--text-muted)]">
               {app.faculty || app.studentId}
             </p>
           </div>
-          <Chip color={d.color} dot className="shrink-0" />
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -339,18 +354,20 @@ function ApplicantCard({
           ))}
         </div>
 
-        <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5 text-[11px] text-[var(--text-muted)]">
-          <span>{relativeTime(app.createdAt)}</span>
-          <span className="flex items-center gap-2">
+        <div className="mt-3 flex items-center justify-between border-t-2 border-[var(--border)] pt-2.5">
+          <span className="ax-label text-[9px] text-[var(--text-muted)]">
+            {relativeTime(app.createdAt)}
+          </span>
+          <span className="flex items-center gap-3">
             {Boolean(app.comments?.length) && (
-              <span className="flex items-center gap-0.5">
+              <span className="ax-figure flex items-center gap-1 text-sm text-[var(--text-muted)]">
                 <MessageSquare className="size-3" />
                 {app.comments.length}
               </span>
             )}
             {Boolean(app.overallRating) && (
-              <span className="flex items-center gap-0.5 font-semibold text-[var(--text)]">
-                <Star className="size-3 fill-ax-yellow text-ax-yellow" />
+              <span className="ax-figure flex items-center gap-1 text-base">
+                <Star className="size-3 fill-ax-yellow text-ax-yellow-600" />
                 {app.overallRating}
               </span>
             )}
@@ -447,17 +464,17 @@ function ApplicantDrawer({
             onClick={onClose}
           />
           <motion.aside
-            className="relative flex h-full w-full max-w-2xl flex-col border-l border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "100%" }}
+            className="relative flex h-full w-full max-w-2xl flex-col border-l-2 border-[var(--border)] bg-[var(--bg-elevated)]" initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-5">
+            <div className="flex items-start justify-between gap-4 border-b-2 border-[var(--border)] p-5">
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={app.name} size={48} />
                 <div className="min-w-0">
-                  <h2 className="truncate font-display text-lg font-bold">{app.name}</h2>
+                  <h2 className="truncate font-display text-lg">{app.name}</h2>
                   <p className="truncate text-xs text-[var(--text-muted)]">
                     {app.reference} · applied {relativeTime(app.createdAt)}
                   </p>
@@ -471,7 +488,7 @@ function ApplicantDrawer({
               </button>
             </div>
 
-            <div className="border-b border-[var(--border)] px-5 py-3">
+            <div className="border-b-2 border-[var(--border)] px-5 py-3">
               <Tabs
                 tabs={[
                   { key: "application", label: "Application" },
@@ -643,7 +660,7 @@ function ApplicantDrawer({
                       <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
                         Overall rating
                       </p>
-                      <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-extrabold">
+                      <p className="mt-1 flex items-center gap-1.5 font-display text-2xl">
                         <Star className="size-5 fill-ax-yellow text-ax-yellow" />
                         {avg}
                       </p>
@@ -815,7 +832,7 @@ function ApplicantDrawer({
             </div>
 
             {/* Decision bar */}
-            <div className="border-t border-[var(--border)] p-4">
+            <div className="border-t-2 border-[var(--border)] p-4">
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-xs text-[var(--text-muted)]">Current decision</span>
                 <Chip color={DECISION_STYLE[app.decision].color} dot>

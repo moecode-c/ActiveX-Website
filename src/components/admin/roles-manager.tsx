@@ -10,10 +10,12 @@ import {
   Chip,
   Field,
   Input,
+  PanelHead,
   Select,
   Tabs,
   Textarea,
 } from "@/components/ui";
+import { HazardRule } from "@/components/kinetic";
 import { ConfirmDialog, Modal, useToast } from "@/components/ui/overlays";
 import { DangerNote } from "@/components/admin/shell";
 import {
@@ -69,138 +71,187 @@ function OrgChart({
   const vps = active.filter((m) => m.role === "vice_president");
 
   return (
-    <div className="space-y-8">
-      {/* Leadership */}
-      <div>
-        <div className="flex flex-wrap justify-center gap-4">
-          {presidents.map((p) => (
-            <Card key={p._id} className="w-56 p-5 text-center">
-              <Avatar name={p.name} src={p.avatar} size={56} ring="#FED501" className="mx-auto" />
-              <p className="mt-3 font-display font-bold">{p.name}</p>
-              <Chip color="#FED501" className="mx-auto mt-2">
-                <Crown className="size-3" />
-                President
-              </Chip>
-            </Card>
-          ))}
-          {!presidents.length && (
-            <Card className="w-56 border-dashed p-5 text-center text-sm text-[var(--text-muted)]">
-              No President assigned
-            </Card>
-          )}
+    <div className="space-y-9">
+      {/* ── Club-wide leadership, on ink ─────────────────── */}
+      <div className="relative overflow-hidden border-2 border-[var(--border)] bg-ax-ink text-white shadow-[3px_3px_0_0_var(--edge)]">
+        <div aria-hidden className="ax-stripes-diagonal absolute inset-0 text-white/[0.05]" />
+
+        <div className="relative p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="ax-label text-[10px] text-ax-yellow">Club-wide</span>
+            <span aria-hidden className="h-0.5 flex-1 bg-white/20" />
+            <span className="ax-label text-[10px] text-white/50">No department</span>
+          </div>
+
+          <div className="mt-6 grid gap-7 lg:grid-cols-[auto_1fr] lg:gap-10">
+            <div>
+              <p className="ax-label flex items-center gap-1.5 text-[9px] text-white/50">
+                <Crown className="size-3 text-ax-yellow" />
+                President · one only
+              </p>
+              {presidents.length ? (
+                presidents.map((p) => (
+                  <div key={p._id} className="mt-3.5 flex items-center gap-3.5">
+                    <Avatar name={p.name} src={p.avatar} size={54} ring="#FED501" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-3xl leading-none">
+                        {p.name}
+                      </span>
+                      <span className="ax-label mt-2 block truncate text-[9px] text-white/55">
+                        {p.email}
+                      </span>
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="ax-label mt-3.5 inline-block border-2 border-dashed border-white/25 px-4 py-3 text-[9px] text-white/55">
+                  No President assigned
+                </p>
+              )}
+            </div>
+
+            <div className="min-w-0">
+              <p className="ax-label flex items-center gap-1.5 text-[9px] text-white/50">
+                <Star className="size-3 text-ax-blue-300" />
+                Vice Presidents · {vps.length}
+              </p>
+              {vps.length ? (
+                <div className="mt-3.5 flex flex-wrap gap-2.5">
+                  {vps.map((v) => (
+                    <span
+                      key={v._id}
+                      className="flex items-center gap-2.5 border-2 border-white/25 py-1.5 pl-1.5 pr-3.5"
+                    >
+                      <Avatar name={v.name} src={v.avatar} size={30} />
+                      <span className="font-condensed text-base font-semibold">{v.name}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="ax-label mt-3.5 text-[9px] text-white/40">None yet</p>
+              )}
+            </div>
+          </div>
         </div>
 
-        {Boolean(vps.length) && (
-          <>
-            <div className="mx-auto my-4 h-6 w-px bg-[var(--border)]" />
-            <div className="flex flex-wrap justify-center gap-3">
-              {vps.map((v) => (
-                <Card key={v._id} className="w-48 p-4 text-center">
-                  <Avatar name={v.name} src={v.avatar} size={44} ring="#203FD7" className="mx-auto" />
-                  <p className="mt-2.5 truncate text-sm font-semibold">{v.name}</p>
-                  <Chip color="#203FD7" className="mx-auto mt-1.5">
-                    <Star className="size-3" />
-                    Vice President
-                  </Chip>
-                </Card>
-              ))}
-            </div>
-          </>
-        )}
+        <HazardRule height={6} />
       </div>
 
-      <div className="mx-auto h-6 w-px bg-[var(--border)]" />
+      {/* ── Departments, as an editorial list ────────────── */}
+      <div>
+        <PanelHead
+          title="Departments"
+          action={
+            <span className="ax-label shrink-0 text-[10px] text-[var(--text-muted)]">
+              {departments.length} · one Head each
+            </span>
+          }
+        />
 
-      {/* Departments */}
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {departments.map((d) => {
-          const own = active.filter((m) => m.department === d._id);
-          const head = own.find((m) => m.role === "head");
-          const coHeads = own.filter((m) => m.role === "co_head");
-          const plain = own.filter((m) => m.role === "member");
+        <div className="border-t-2 border-[var(--border)]">
+          {departments.map((d, i) => {
+            const own = active.filter((m) => m.department === d._id);
+            const head = own.find((m) => m.role === "head");
+            const coHeads = own.filter((m) => m.role === "co_head");
+            const plain = own.filter((m) => m.role === "member");
 
-          return (
-            <Card key={d._id} className="overflow-hidden">
+            return (
               <div
-                className="flex items-center justify-between px-4 py-3" style={{ background: `color-mix(in srgb, ${d.color} 12%, transparent)` }}
+                key={d._id}
+                className="group relative overflow-hidden border-b-2 border-[var(--border)]"
               >
-                <span className="flex items-center gap-2">
-                  <span className="size-2.5 rounded-full" style={{ background: d.color }} />
-                  <span className="font-display text-sm font-bold">{d.name}</span>
-                </span>
-                <span className="text-xs tabular-nums text-[var(--text-muted)]">
-                  {own.length} members
-                </span>
-              </div>
+                {/* the department colour runs down the edge, then washes across */}
+                <span aria-hidden className="absolute inset-y-0 left-0 w-2" style={{ background: d.color }} />
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-0 transition-[width] duration-300 ease-out group-hover:w-full"
+                  style={{ background: d.color, opacity: 0.1 }}
+                />
 
-              <div className="space-y-4 p-4">
-                <div>
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                    Head · one only
-                  </p>
-                  {head ? (
-                    <div className="flex items-center gap-2.5 bg-[var(--bg-subtle)] p-2.5">
-                      <Avatar name={head.name} src={head.avatar} size={32} ring={d.color} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">{head.name}</span>
-                        <span className="text-[11px] text-[var(--text-muted)]">{head.email}</span>
-                      </span>
-                    </div>
-                  ) : (
-                    <p className="border border-dashed border-[var(--border)] p-2.5 text-center text-xs text-[var(--text-muted)]">
-                      No Head assigned
-                    </p>
-                  )}
-                </div>
+                <div className="relative flex flex-col gap-5 py-5 pl-6 pr-2 lg:flex-row lg:items-center lg:gap-7">
+                  <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
+                    <span
+                      className="ax-figure w-11 shrink-0 text-3xl sm:text-4xl"
+                      style={{ color: d.color }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
 
-                <div>
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                    Co-Heads · {coHeads.length}
-                  </p>
-                  {coHeads.length ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {coHeads.map((c) => (
-                        <span
-                          key={c._id}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] py-0.5 pl-0.5 pr-2.5"
-                        >
-                          <Avatar name={c.name} src={c.avatar} size={20} />
-                          <span className="text-xs font-medium">{c.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-[var(--text-muted)]">None yet.</p>
-                  )}
-                </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-2xl leading-none sm:text-3xl">{d.name}</h3>
 
-                {Boolean(plain.length) && (
-                  <div>
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Members · {plain.length}
-                    </p>
-                    <div className="flex -space-x-2">
-                      {plain.slice(0, 10).map((m) => (
-                        <Avatar
-                          key={m._id}
-                          name={m.name}
-                          src={m.avatar}
-                          size={26}
-                          className="ring-2 ring-[var(--bg-elevated)]"
-                        />
-                      ))}
-                      {plain.length > 10 && (
-                        <span className="flex size-[26px] items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[10px] font-bold ring-2 ring-[var(--bg-elevated)]">
-                          +{plain.length - 10}
-                        </span>
+                      {head ? (
+                        <div className="mt-3.5 flex items-center gap-2.5">
+                          <Avatar name={head.name} src={head.avatar} size={30} ring={d.color} />
+                          <span className="min-w-0">
+                            <span className="ax-label block text-[9px] text-[var(--text-muted)]">
+                              Head
+                            </span>
+                            <span className="block truncate font-condensed text-base font-semibold leading-tight">
+                              {head.name}
+                            </span>
+                          </span>
+                        </div>
+                      ) : (
+                        <p className="ax-label mt-3.5 inline-block border-2 border-dashed border-[var(--border-soft)] px-3 py-2 text-[9px] text-[var(--text-muted)]">
+                          No Head assigned
+                        </p>
                       )}
                     </div>
                   </div>
-                )}
+
+                  <div className="min-w-0 lg:w-60">
+                    <p className="ax-label text-[9px] text-[var(--text-muted)]">
+                      Co-Heads · {coHeads.length}
+                    </p>
+                    {coHeads.length ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {coHeads.map((c) => (
+                          <span
+                            key={c._id}
+                            className="flex items-center gap-1.5 border-2 border-[var(--border)] bg-[var(--bg-elevated)] py-0.5 pl-0.5 pr-2"
+                          >
+                            <Avatar name={c.name} src={c.avatar} size={18} />
+                            <span className="font-condensed text-xs font-semibold">{c.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="ax-label mt-2 text-[9px] text-[var(--text-muted)]">None yet</p>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-5">
+                    {Boolean(plain.length) && (
+                      <div className="flex">
+                        {plain.slice(0, 8).map((m) => (
+                          <Avatar
+                            key={m._id}
+                            name={m.name}
+                            src={m.avatar}
+                            size={26}
+                            className="-ml-2 first:ml-0"
+                          />
+                        ))}
+                        {plain.length > 8 && (
+                          <span className="ax-label -ml-2 flex size-[26px] items-center justify-center border-2 border-[var(--border)] bg-[var(--bg-subtle)] text-[8px]">
+                            +{plain.length - 8}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <div className="text-right">
+                      <span className="ax-figure block text-3xl">{own.length}</span>
+                      <span className="ax-label block text-[9px] text-[var(--text-muted)]">
+                        members
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </Card>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -246,7 +297,7 @@ function AssignPanel({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
       <Card className="p-5">
-        <h2 className="font-display font-bold">Assign a role</h2>
+        <h2 className="font-display">Assign a role</h2>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           Roles are exclusive — one person holds exactly one. Assigning replaces whatever they held
           before.
@@ -322,7 +373,7 @@ function AssignPanel({
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-display font-bold">What each role can do</h2>
+        <h2 className="font-display">What each role can do</h2>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           Departments all have the same capabilities — only the role level changes what&apos;s
           available.
@@ -401,7 +452,7 @@ function RoleCard({
   items: string[];
 }) {
   return (
-    <div className="border border-[var(--border)] p-4">
+    <div className="border-2 border-[var(--border)] p-4">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-2">
           <span
@@ -409,7 +460,7 @@ function RoleCard({
           >
             <Icon className="size-4" />
           </span>
-          <span className="font-display text-sm font-bold">{name}</span>
+          <span className="font-display text-sm">{name}</span>
         </span>
         <Chip>{scope}</Chip>
       </div>
@@ -479,7 +530,7 @@ function DepartmentsPanel({
               <div className="flex items-start justify-between gap-2">
                 <span className="flex items-center gap-2">
                   <span className="size-3 rounded-full" style={{ background: d.color }} />
-                  <span className="font-display font-bold">{d.name}</span>
+                  <span className="font-display">{d.name}</span>
                 </span>
                 <div className="flex gap-1">
                   <button
@@ -501,7 +552,7 @@ function DepartmentsPanel({
               <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
                 {d.description || "No description yet."}
               </p>
-              <p className="mt-4 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
+              <p className="mt-4 border-t-2 border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
                 {count} active {count === 1 ? "member" : "members"}
               </p>
             </Card>
@@ -547,7 +598,7 @@ function DepartmentsPanel({
             <input
               type="color" value={form.color}
               onChange={(e) => setForm({ ...form, color: e.target.value })}
-              className="size-10 cursor-pointer border border-[var(--border)] bg-transparent"
+              className="size-10 cursor-pointer border-2 border-[var(--border)] bg-transparent"
             />
             <Input value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
           </div>

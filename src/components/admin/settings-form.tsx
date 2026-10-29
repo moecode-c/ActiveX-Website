@@ -52,7 +52,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="p-5">
-        <h2 className="font-display font-bold">Club identity</h2>
+        <h2 className="font-display">Club identity</h2>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           Shown across the public site and in page titles.
         </p>
@@ -91,7 +91,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
 
       <div className="space-y-6">
         <Card className="p-5">
-          <h2 className="font-display font-bold">Brand assets</h2>
+          <h2 className="font-display">Brand assets</h2>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Paste hosted URLs for the real logo files. Until then the site uses the built-in
             placeholder marks.
@@ -115,7 +115,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display font-bold">Social links</h2>
+          <h2 className="font-display">Social links</h2>
           <div className="mt-5">
             <Field label="Instagram">
               <Input
@@ -142,7 +142,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
         </Card>
 
         <Card className="p-5">
-          <h2 className="flex items-center gap-2 font-display font-bold">
+          <h2 className="flex items-center gap-2 font-display">
             <Wrench className="size-4" />
             Maintenance
           </h2>

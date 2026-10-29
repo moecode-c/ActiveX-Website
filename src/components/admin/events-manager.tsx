@@ -217,7 +217,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
       ) : (
         <TableWrap>
           <table className="w-full">
-            <thead className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+            <thead className="border-b-2 border-[var(--border)] bg-[var(--bg-subtle)]">
               <tr>
                 <Th>Event</Th>
                 <Th className="hidden sm:table-cell">Type</Th>
@@ -233,12 +233,12 @@ export function EventsManager({ events }: { events: EventVM[] }) {
                 return (
                   <tr
                     key={e._id}
-                    className="border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
+                    className="border-b-2 border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
                   >
                     <Td>
                       <span className="flex items-center gap-3">
                         <span className="flex size-10 shrink-0 flex-col items-center justify-center bg-[var(--bg-subtle)]">
-                          <span className="font-display text-sm font-bold leading-none">
+                          <span className="font-display text-sm leading-none">
                             {new Date(e.startsAt).getDate()}
                           </span>
                           <span className="text-[9px] uppercase text-[var(--text-muted)]">
@@ -558,7 +558,7 @@ function GalleryEditor({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
-                alt="" className="aspect-square w-full border border-[var(--border)] object-cover"
+                alt="" className="aspect-square w-full border-2 border-[var(--border)] object-cover"
               />
               <button
                 type="button" onClick={() => onChange(gallery.filter((_, j) => j !== i))}

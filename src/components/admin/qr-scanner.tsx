@@ -120,7 +120,7 @@ export function QrScanner({ eventId }: { eventId: string }) {
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center text-white">
             <Camera className="size-10 opacity-60" />
             <div>
-              <p className="font-display font-bold">Scanner idle</p>
+              <p className="font-display">Scanner idle</p>
               <p className="mt-1 max-w-64 text-sm text-white/60">
                 {supported
                   ? "Point the camera at a member's QR code."
@@ -170,7 +170,7 @@ export function QrScanner({ eventId }: { eventId: string }) {
                 <XCircle className="size-14" />
               )}
               <div>
-                <p className="font-display text-2xl font-extrabold">
+                <p className="font-display text-2xl">
                   {feedback.name ?? feedback.message}
                 </p>
                 {feedback.name && <p className="mt-1 text-white/80">{feedback.message}</p>}
@@ -180,7 +180,7 @@ export function QrScanner({ eventId }: { eventId: string }) {
         </AnimatePresence>
       </div>
 
-      <div className="border-t border-[var(--border)] p-4">
+      <div className="border-t-2 border-[var(--border)] p-4">
         <Field
           label="Or type a member code" hint="Their QR value or username. Works on any browser." className="mb-0"
         >

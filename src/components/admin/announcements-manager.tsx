@@ -132,7 +132,7 @@ export function AnnouncementsManager({
                     )}
                     {a.departmentName && <Chip>{a.departmentName}</Chip>}
                   </div>
-                  <h3 className="mt-2.5 font-display text-lg font-bold">{a.title}</h3>
+                  <h3 className="mt-2.5 font-display text-lg">{a.title}</h3>
                   <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[var(--text-muted)]">
                     {a.body}
                   </p>
@@ -242,7 +242,8 @@ export function AnnouncementsManager({
                           : [...form.departments, d._id],
                       })
                     }
-                    className={cn("rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
+                    className={cn(
+                      "ax-label border-2 px-3 py-2 text-[11px] transition-all active:translate-y-0.5",
                       on
                         ? "border-transparent text-white"
                         : "border-[var(--border)] hover:border-ax-blue-300",
@@ -295,7 +296,7 @@ export function AnnouncementsManager({
         size="sm"
       >
         {readers?.rows.length ? (
-          <ul className="max-h-96 divide-y divide-[var(--border)] overflow-y-auto">
+          <ul className="max-h-96 divide-y-2 divide-[var(--border)] overflow-y-auto">
             {readers.rows.map((r) => (
               <li key={r._id} className="flex items-center gap-3 py-2.5">
                 <Avatar name={r.user.name} src={r.user.avatar} size={30} />

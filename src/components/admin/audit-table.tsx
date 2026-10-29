@@ -73,7 +73,7 @@ export function AuditTable({ rows }: { rows: AuditRowVM[] }) {
       ) : (
         <TableWrap>
           <table className="w-full">
-            <thead className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+            <thead className="border-b-2 border-[var(--border)] bg-[var(--bg-subtle)]">
               <tr>
                 <Th className="w-44">When</Th>
                 <Th className="w-44">Who</Th>
@@ -87,7 +87,7 @@ export function AuditTable({ rows }: { rows: AuditRowVM[] }) {
                 return (
                   <tr
                     key={r._id ?? i}
-                    className="border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
+                    className="border-b-2 border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
                   >
                     <Td>
                       <span className="block text-sm">{formatDate(r.createdAt)}</span>

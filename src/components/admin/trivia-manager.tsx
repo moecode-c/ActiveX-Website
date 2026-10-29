@@ -181,7 +181,7 @@ export function TriviaManager({ quizzes }: { quizzes: QuizVM[] }) {
                   </div>
                 </div>
 
-                <h3 className="mt-3 font-display text-lg font-bold">{q.title}</h3>
+                <h3 className="mt-3 font-display text-lg">{q.title}</h3>
                 <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--text-muted)]">
                   {q.description || "No description."}
                 </p>
@@ -399,9 +399,9 @@ function QuizEditor({
       </div>
 
       {/* Questions */}
-      <div className="mt-6 border-t border-[var(--border)] pt-5">
+      <div className="mt-6 border-t-2 border-[var(--border)] pt-5">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-display font-bold">Questions ({form.questions.length})</h3>
+          <h3 className="font-display">Questions ({form.questions.length})</h3>
           <Button
             variant="outline" size="sm" icon={<Plus className="size-3.5" />}
             onClick={() => setForm({ ...form, questions: [...form.questions, { ...EMPTY_QUESTION }] })}

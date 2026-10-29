@@ -166,7 +166,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
                 </div>
               </div>
 
-              <h3 className="mt-3 font-display text-lg font-bold">{t.name}</h3>
+              <h3 className="mt-3 font-display text-lg">{t.name}</h3>
               <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[var(--text-muted)]">
                 {t.description || "No description."}
               </p>
@@ -332,14 +332,15 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
                           : [...form.tiebreakers, t.key],
                       })
                     }
-                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
+                    className={cn(
+                      "ax-label flex items-center gap-1.5 border-2 px-3 py-2 text-[11px] transition-all active:translate-y-0.5",
                       on
                         ? "border-ax-blue bg-ax-blue text-white"
                         : "border-[var(--border)] hover:border-ax-blue-300",
                     )}
                   >
                     {on && (
-                      <span className="flex size-4 items-center justify-center rounded-full bg-white/25 text-[10px] font-bold">
+                      <span className="ax-figure flex size-4 items-center justify-center bg-white/25 text-[10px]">
                         {idx + 1}
                       </span>
                     )}
@@ -545,7 +546,7 @@ function TournamentWorkspace({
                   {data.teams.map((t) => (
                     <div
                       key={t._id}
-                      className="flex items-center gap-3 border border-[var(--border)] p-3"
+                      className="flex items-center gap-3 border-2 border-[var(--border)] p-3"
                     >
                       <span
                         className="size-3 shrink-0 rounded-full" style={{ background: t.color ?? "#203FD7" }}
@@ -596,7 +597,7 @@ function TournamentWorkspace({
                 <button
                   key={m._id}
                   onClick={() => openResult(m)}
-                  className="flex w-full items-center gap-3 border border-[var(--border)] p-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
+                  className="flex w-full items-center gap-3 border-2 border-[var(--border)] p-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
                 >
                   <span className="w-24 shrink-0 text-[11px] text-[var(--text-muted)]">
                     {m.roundLabel || `Round ${m.round}`}
@@ -605,7 +606,7 @@ function TournamentWorkspace({
                     {m.homeTeam?.name ?? "TBD"}
                   </span>
                   <span
-                    className={cn("shrink-0  px-2.5 py-1 font-display text-sm font-bold tabular-nums",
+                    className={cn("shrink-0 px-2.5 py-1 ax-figure text-sm",
                       m.status === "finished"
                         ? "bg-ax-blue text-white"
                         : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
@@ -628,7 +629,7 @@ function TournamentWorkspace({
             )}
 
             {Boolean(data.teams.length) && tournament.status !== "finished" && (
-              <div className="mt-6 border-t border-[var(--border)] pt-5">
+              <div className="mt-6 border-t-2 border-[var(--border)] pt-5">
                 <p className="mb-2.5 text-sm font-medium">Crown the champion</p>
                 <div className="flex gap-2">
                   <Select
@@ -696,7 +697,7 @@ function TournamentWorkspace({
               type="number" min={0}
               value={result.homeScore}
               onChange={(e) => setResult({ ...result, homeScore: Number(e.target.value) })}
-              className="w-20 text-center font-display text-xl font-bold"
+              className="w-20 text-center font-display text-xl"
             />
           </div>
           <span className="pt-7 text-xl text-[var(--text-muted)]">–</span>
@@ -708,7 +709,7 @@ function TournamentWorkspace({
               type="number" min={0}
               value={result.awayScore}
               onChange={(e) => setResult({ ...result, awayScore: Number(e.target.value) })}
-              className="w-20 text-center font-display text-xl font-bold"
+              className="w-20 text-center font-display text-xl"
             />
           </div>
         </div>

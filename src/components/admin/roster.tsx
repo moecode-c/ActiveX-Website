@@ -74,13 +74,13 @@ export function Roster({
             <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
               Checked in
             </p>
-            <p className="mt-1 font-display text-4xl font-extrabold tabular-nums">
+            <p className="mt-1 ax-figure text-4xl">
               {attendance.length}
               <span className="text-xl text-[var(--text-muted)]"> / {registrations.length}</span>
             </p>
           </div>
           <div className="text-right">
-            <p className="font-display text-2xl font-bold tabular-nums">
+            <p className="ax-figure text-2xl">
               {registrations.length
                 ? Math.round((attendance.length / registrations.length) * 100)
                 : 0}
@@ -89,9 +89,10 @@ export function Roster({
             <p className="text-xs text-[var(--text-muted)]">turnout</p>
           </div>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+        <div className="mt-4 h-2.5 border-2 border-[var(--border)] bg-[var(--bg-subtle)]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-ax-blue to-ax-yellow transition-[width] duration-700" style={{
+            className="h-full bg-ax-yellow transition-[width] duration-700"
+            style={{
               width: `${registrations.length ? (attendance.length / registrations.length) * 100 : 0}%`,
             }}
           />
@@ -105,11 +106,11 @@ export function Roster({
             <QRCode value={checkInCode || eventId} size={76} />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-sm font-bold">Event code</h3>
+            <h3 className="font-display text-sm">Event code</h3>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               Members can scan this instead of being scanned.
             </p>
-            <code className="mt-1.5 block font-display text-lg font-bold tracking-wider">
+            <code className="mt-1.5 block font-display text-lg tracking-wider">
               {checkInCode || "—"}
             </code>
           </div>
@@ -124,7 +125,7 @@ export function Roster({
 
       {/* Roster */}
       <Card className="overflow-hidden">
-        <div className="space-y-3 border-b border-[var(--border)] p-4">
+        <div className="space-y-3 border-b-2 border-[var(--border)] p-4">
           <Tabs
             tabs={[
               { key: "pending", label: "Not in yet", count: notYet.length },
@@ -143,7 +144,7 @@ export function Roster({
           </div>
         </div>
 
-        <ul className="max-h-120 divide-y divide-[var(--border)] overflow-y-auto">
+        <ul className="max-h-120 divide-y-2 divide-[var(--border)] overflow-y-auto">
           {tab === "pending" &&
             notYet
               .filter((r) => match(r.user.name))
@@ -207,12 +208,12 @@ export function Roster({
             <p className="text-sm uppercase tracking-wider text-[var(--text-muted)]">
               Scan to check in
             </p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold">{eventTitle}</h2>
+            <h2 className="mt-2 font-display text-2xl">{eventTitle}</h2>
           </div>
           <div className="bg-white p-6">
             <QRCode value={checkInCode || eventId} size={300} />
           </div>
-          <code className="font-display text-3xl font-extrabold tracking-[0.2em]">
+          <code className="font-display text-3xl tracking-[0.2em]">
             {checkInCode || "—"}
           </code>
         </div>
