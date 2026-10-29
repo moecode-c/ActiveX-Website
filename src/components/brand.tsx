@@ -17,15 +17,14 @@ import { CLUB } from "@/lib/constants";
    Two colourways with opposite needs:
    - the monogram is a white A with a yellow bolt and X, so it only
      reads on a dark surface and gets a navy tile;
-   - the stamp is navy and gold, so it only reads on a light surface
-     and gets a white disc wherever the background is dark.
+   - the stamp is a self-contained blue badge, so it needs no backing
+     and is simply masked to a circle.
    ────────────────────────────────────────────────────────────── */
 
 const MARK_SRC = "/brand/activex-mark.png";
-const STAMP_SRC = "/brand/activex-stamp.png";
+const STAMP_SRC = "/brand/activex-stamp.jpg";
 
 const MARK_RATIO = 349 / 269;
-const STAMP_RATIO = 485 / 423;
 
 /**
  * The A-bolt-X monogram.
@@ -109,53 +108,38 @@ export function Logo({
 }
 
 /**
- * The circular "You didn't QUIT. You paused." stamp.
+ * The circular "You didn't QUIT. You paused. — LINE UP AGAIN!!" stamp.
  *
- * `plate` backs it with a white disc so the navy ink stays readable:
- * "dark" does that only in dark mode, for surfaces that follow the theme;
- * true does it always, for panels that are navy in both themes.
+ * The artwork is a solid blue square, so unlike the old ink version it
+ * needs no backing plate to stay readable — it just gets masked to a
+ * circle, which also trims the square's corners off the badge.
  */
 export function Stamp({
   size = 160,
   className,
-  plate = false,
+  ring = false,
 }: {
   size?: number;
   className?: string;
-  plate?: boolean | "dark";
+  /** A thin outline, for the rare surface that is also blue. */
+  ring?: boolean;
 }) {
-  const img = (
-    <Image
-      src={STAMP_SRC}
-      alt={`${CLUB.tagline} ${CLUB.subTagline}`}
-      width={Math.round(size * STAMP_RATIO)}
-      height={size}
-      className="h-auto w-full object-contain"
-    />
-  );
-
-  if (!plate) {
-    return (
-      <span className={cn("inline-block shrink-0", className)} style={{ width: size }}>
-        {img}
-      </span>
-    );
-  }
-
-  // aspect-square keeps the disc a circle: the artwork is wider than it is
-  // tall, so sizing the plate off the image alone gives an ellipse.
   return (
     <span
       className={cn(
-        "inline-flex aspect-square shrink-0 items-center justify-center rounded-full",
-        plate === "dark"
-          ? "dark:bg-ax-paper dark:shadow-[0_0_0_2px_var(--color-ax-ink)]"
-          : "bg-ax-paper shadow-[0_0_0_3px_var(--color-ax-ink)]",
+        "inline-flex aspect-square shrink-0 overflow-hidden rounded-full",
+        ring && "ring-2 ring-ax-paper",
         className,
       )}
       style={{ width: size }}
     >
-      <span className="w-[84%]">{img}</span>
+      <Image
+        src={STAMP_SRC}
+        alt={`${CLUB.tagline} ${CLUB.subTagline}`}
+        width={size}
+        height={size}
+        className="size-full object-cover"
+      />
     </span>
   );
 }
