@@ -5,8 +5,9 @@
  *
  * Creates the departments, the fixed badge set, default settings, an
  * opening season, and a President account you can log in with. Pass --demo to
- * also generate sample members, events, a league and a trivia night so the
- * dashboards have something in them.
+ * also fill it with a club: members, events and attendance going back four
+ * months, a round-robin league and a knockout cup, two trivia nights, and the
+ * sponsors that pay for it.
  *
  * Safe to re-run: existing records are left alone.
  */
@@ -67,6 +68,74 @@ const XP_RULES = {
   trivia_win: 300,
 };
 
+/* ── Demo fixtures ────────────────────────────────────────────── */
+
+const SPONSORS = [
+  { name: "Nile Sports", slug: "nile-sports", tier: "title", description: "Kit and equipment partner for every ActiveX team.", contactName: "Rania Zaki", offerCode: "ACTIVEX20", offerDescription: "20% off all team kit for ActiveX members." },
+  { name: "Hydrate+", slug: "hydrate-plus", tier: "gold", description: "Official hydration partner.", contactName: "Tamer Fouad", offerCode: "AXHYDRATE", offerDescription: "Buy one get one free at the campus kiosk." },
+  { name: "CampusFit Gym", slug: "campusfit", tier: "gold", description: "Training facility partner.", contactName: "Dina Shawky", offerCode: "AXFIT", offerDescription: "Student membership at half price." },
+  { name: "PrintWorks", slug: "printworks", tier: "silver", description: "Banners, signage and merch printing.", contactName: "Hossam Ali", offerCode: "", offerDescription: "" },
+  { name: "Bean & Brew", slug: "bean-brew", tier: "silver", description: "Keeping the board awake since day one.", contactName: "Mona Adly", offerCode: "AXCOFFEE", offerDescription: "Free upsize on any drink." },
+  { name: "MIU Student Union", slug: "miu-student-union", tier: "community", description: "Community partner.", contactName: "Student Union office", offerCode: "", offerDescription: "" },
+];
+
+/** Ten faculty squads for the flagship league, strongest seed first. */
+const LEAGUE_TEAMS = [
+  { name: "Engineering FC", color: "#203FD7" },
+  { name: "Business United", color: "#E07B39" },
+  { name: "CS Spartans", color: "#4C9F70" },
+  { name: "Pharmacy Rovers", color: "#7C5CD6" },
+  { name: "Dentistry Dynamo", color: "#2F8FD8" },
+  { name: "Mass Comm City", color: "#FF4D6D" },
+  { name: "Alsun Athletic", color: "#0B1033" },
+  { name: "Medicine Wanderers", color: "#1F8A70" },
+  { name: "Faculty Select", color: "#B88A00" },
+  { name: "ActiveX Allstars", color: "#FED501" },
+];
+
+const CUP_TEAMS = [
+  { name: "Engineering Eagles", color: "#203FD7" },
+  { name: "Business Ballers", color: "#E07B39" },
+  { name: "CS Dunkers", color: "#4C9F70" },
+  { name: "Pharmacy Pistons", color: "#7C5CD6" },
+  { name: "Dentistry Drillers", color: "#2F8FD8" },
+  { name: "Mass Comm Hoops", color: "#FF4D6D" },
+  { name: "Alsun Arrows", color: "#0B1033" },
+  { name: "Medicine Magic", color: "#1F8A70" },
+];
+
+const TRIVIA_FOOTBALL = [
+  { prompt: "Which country has won the most FIFA World Cups?", options: ["Germany", "Brazil", "Italy", "Argentina"], correctIndex: 1, category: "Football", difficulty: "easy", explanation: "Brazil have five, from 1958 to 2002." },
+  { prompt: "How many players does each side put on the pitch in a standard match?", options: ["9", "10", "11", "12"], correctIndex: 2, category: "Football", difficulty: "easy" },
+  { type: "true_false", prompt: "A goalkeeper may handle the ball outside their own penalty area.", options: ["True", "False"], correctIndex: 1, category: "Football", difficulty: "easy" },
+  { prompt: "Which competition is the top club trophy in African football?", options: ["CAF Champions League", "CAF Confederation Cup", "Arab Club Champions Cup", "African Nations Championship"], correctIndex: 0, category: "Football", difficulty: "medium" },
+  { prompt: "Which Egyptian club has won the CAF Champions League the most times?", options: ["Zamalek", "Al Ahly", "Pyramids FC", "Ismaily"], correctIndex: 1, category: "Football", difficulty: "medium" },
+  { type: "short_text", prompt: "How many minutes does a standard match last, before stoppage time?", correctText: "90", category: "Football", difficulty: "easy" },
+  { prompt: "A yellow card is:", options: ["A dismissal", "A caution", "A penalty", "An offside call"], correctIndex: 1, category: "Football", difficulty: "easy" },
+  { type: "true_false", prompt: "A player can be offside directly from a throw-in.", options: ["True", "False"], correctIndex: 1, category: "Football", difficulty: "hard", explanation: "There is no offside from a throw-in." },
+  { prompt: "Who won the 2022 FIFA World Cup?", options: ["France", "Brazil", "Argentina", "Croatia"], correctIndex: 2, category: "Football", difficulty: "easy" },
+  { prompt: "How many penalties does each side take in a shoot-out before sudden death?", options: ["3", "4", "5", "6"], correctIndex: 2, category: "Football", difficulty: "medium" },
+];
+
+/**
+ * Two of these read their answer off the data above rather than repeating a
+ * number — a count written twice is a count that goes stale.
+ */
+const TRIVIA_MIXED = [
+  { prompt: "ActiveX's motto starts with which three words?", options: ["You didn't quit", "Train like champions", "Never stop moving", "One club, one goal"], correctIndex: 0, category: "Club History", difficulty: "easy" },
+  { type: "short_text", prompt: "How many departments does ActiveX run?", correctText: String(DEPARTMENTS.length), category: "Club History", difficulty: "easy" },
+  { prompt: "Which city hosted the 2024 Summer Olympics?", options: ["Tokyo", "Paris", "Los Angeles", "Rio de Janeiro"], correctIndex: 1, category: "Olympics", difficulty: "easy" },
+  { prompt: "How many rings are on the Olympic flag?", options: ["4", "5", "6", "7"], correctIndex: 1, category: "Olympics", difficulty: "easy" },
+  { type: "true_false", prompt: "The first modern Olympic Games were held in 1896.", options: ["True", "False"], correctIndex: 0, category: "Olympics", difficulty: "medium" },
+  { prompt: "Which sport calls a score of zero \"love\"?", options: ["Squash", "Tennis", "Badminton", "Padel"], correctIndex: 1, category: "General Sports", difficulty: "easy" },
+  { prompt: "A three-point shot in basketball is worth how many points?", options: ["1", "2", "3", "4"], correctIndex: 2, category: "Basketball", difficulty: "easy" },
+  { prompt: "How many volleyball players are on court per side?", options: ["5", "6", "7", "8"], correctIndex: 1, category: "General Sports", difficulty: "medium" },
+  { type: "true_false", prompt: "A marathon is 42.195 kilometres.", options: ["True", "False"], correctIndex: 0, category: "General Sports", difficulty: "medium" },
+  { prompt: "Which of these was NOT on the Paris 2024 programme?", options: ["Breaking", "Padel", "Skateboarding", "Surfing"], correctIndex: 1, category: "Olympics", difficulty: "hard" },
+  { type: "short_text", prompt: "How many weeks in a row does the Iron Streak badge take?", correctText: String(BADGES.find((b) => b.slug === "iron-streak").condition.gte), category: "Club History", difficulty: "medium" },
+  { prompt: "Which of these is a real ActiveX department?", options: ["Logistics", "Media & Design", "Finance", "Operations"], correctIndex: 1, category: "Club History", difficulty: "easy" },
+];
+
 const code = (n = 6) => {
   const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return Array.from({ length: n }, () => a[Math.floor(Math.random() * a.length)]).join("");
@@ -74,6 +143,24 @@ const code = (n = 6) => {
 const slugify = (s) =>
   s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
 const days = (n) => new Date(Date.now() + n * 86400000);
+/** A date at a fixed hour, so a session reads 6 PM whenever you seed. */
+const at = (date, hour, minute = 0) => {
+  const d = new Date(date);
+  d.setHours(hour, minute, 0, 0);
+  return d;
+};
+const oid = () => new mongoose.Types.ObjectId();
+
+/**
+ * One pseudo-random stream with a fixed start: scores, turnout and trivia
+ * answers come out the same on every machine, so a screenshot keeps matching.
+ */
+let rngState = 20260101;
+const rnd = () => ((rngState = (rngState * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const int = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+const pick = (arr) => arr[int(0, arr.length - 1)];
+/** The level a lifetime XP total earns, read off the LEVELS table above. */
+const levelFor = (xp) => [...LEVELS].reverse().find((l) => xp >= l.minXp).key;
 
 async function main() {
   console.log("\n  Connecting to MongoDB…");
@@ -144,7 +231,9 @@ async function main() {
       $setOnInsert: {
         name: seasonName,
         slug: slugify(seasonName),
-        startsAt: new Date(),
+        // The demo history runs months back, and the Trivia Cup only counts
+        // nights that opened inside the active season.
+        startsAt: DEMO ? days(-120) : new Date(),
         endsAt: null,
         active: true,
         archivedLeaderboard: [],
@@ -209,48 +298,79 @@ async function main() {
     if (eventCount === 0) {
       const types = ["training", "match", "workshop", "volunteering", "social"];
       const venues = ["MIU Main Field", "MIU Indoor Court", "Lecture Hall B2", "Student Hub"];
-      const events = Array.from({ length: 10 }, (_, i) => {
-        const title = `${["Football Training", "Basketball Night", "Nutrition Workshop", "Campus Clean-Up", "Season Social"][i % 5]} ${i + 1}`;
-        const startsAt = days(i < 5 ? i + 2 : -(i - 3));
-        startsAt.setHours(18, 0, 0, 0);
-        return {
-          title,
-          slug: `${slugify(title)}-${code(4).toLowerCase()}`,
-          description: "Auto-generated sample event. Edit or delete it from the admin.",
-          type: types[i % types.length],
-          status: "published",
-          startsAt,
-          endsAt: new Date(startsAt.getTime() + 2 * 3600000),
-          venue: venues[i % venues.length],
-          mapUrl: "",
-          capacity: 30 + i * 2,
-          registrationOpensAt: null,
-          registrationClosesAt: null,
-          membersOnly: true,
-          coverImage: "",
-          gallery: [],
-          tags: ["sample"],
-          xpValue: 50,
-          countsForStreak: true,
-          volunteerEvent: types[i % types.length] === "volunteering",
-          checkInCode: code(6),
-          checkInOpensMinutesBefore: 30,
-          recurrenceGroup: "",
-          createdBy: null,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        };
+      const titles = [
+        "Football Training",
+        "Basketball Night",
+        "Nutrition Workshop",
+        "Campus Clean-Up",
+        "Season Social",
+      ];
+
+      const makeEvent = (title, startsAt, i, status) => ({
+        title,
+        slug: `${slugify(title)}-${code(4).toLowerCase()}`,
+        description: "Auto-generated sample event. Edit or delete it from the admin.",
+        type: types[i % types.length],
+        status,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + 2 * 3600000),
+        venue: venues[i % venues.length],
+        mapUrl: "",
+        capacity: 30 + (i % 10) * 2,
+        registrationOpensAt: null,
+        registrationClosesAt: null,
+        membersOnly: true,
+        coverImage: "",
+        gallery: [],
+        tags: ["sample"],
+        xpValue: 50,
+        countsForStreak: true,
+        volunteerEvent: types[i % types.length] === "volunteering",
+        checkInCode: code(6),
+        checkInOpensMinutesBefore: 30,
+        recurrenceGroup: "",
+        createdBy: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       });
-      await col("clubevents").insertMany(events);
-      console.log(`  Demo: ${events.length} events created.`);
+
+      // Five coming up, five from the past few days.
+      const events = Array.from({ length: 10 }, (_, i) =>
+        makeEvent(`${titles[i % 5]} ${i + 1}`, at(days(i < 5 ? i + 2 : -(i - 3)), 18), i, "published"),
+      );
+
+      /*
+       * Then one a week going back four months, so attendance has somewhere to
+       * live: the streak strip reads 7 weeks back, the member heatmap 26, and
+       * the admin XP chart 180 days. With only this week in the database all
+       * three of those render flat.
+       */
+      const history = Array.from({ length: 16 }, (_, i) =>
+        makeEvent(`${titles[i % 5]} — week ${i + 1}`, at(days(-(17 - i) * 7), 18), i, "completed"),
+      );
+
+      await col("clubevents").insertMany([...events, ...history]);
+      console.log(`  Demo: ${events.length + history.length} events created (${history.length} historical).`);
     }
 
     const memberCount = await col("users").countDocuments({ role: "member" });
     if (memberCount === 0) {
+      /*
+       * Forty, not a dozen: the league below fields ten squads, and a squad
+       * with one player credits every goal it scores to the same person.
+       * The first twelve are the board, in the order the leaderboard shows.
+       */
       const names = [
         "Youssef Hassan", "Nour El-Sayed", "Omar Khaled", "Mariam Fathy",
         "Karim Adel", "Salma Ibrahim", "Ahmed Tarek", "Farida Mostafa",
         "Ziad Nabil", "Laila Samir", "Hana Sherif", "Mohamed Essam",
+        "Aya Mahmoud", "Seif El-Din", "Rana Gamal", "Tarek Aboul-Fotouh",
+        "Malak Hany", "Yasmin Reda", "Khaled Mansour", "Dina Ashraf",
+        "Mostafa Lotfy", "Habiba Zaki", "Amr Sobhy", "Jana Kamel",
+        "Marwan Ezzat", "Nada Shalaby", "Bassel Rifaat", "Sara Wahba",
+        "Hossam Galal", "Menna Allah Ayman", "Adham Fawzy", "Reem Bakr",
+        "Sherif Nagy", "Alia Mounir", "Mazen Abdel-Rahman", "Toqa Saleh",
+        "Fady Rizk", "Nourhan Eid", "Kareem Dawoud", "Lina Shoukry",
       ];
       const hash = await bcrypt.hash("activex2026", 10);
       const docs = names.map((name, i) => ({
@@ -273,19 +393,19 @@ async function main() {
         sportBackground: { hasPracticed: i % 2 === 0, sports: i % 2 === 0 ? ["Football"] : [], yearsExperience: i % 5, level: "casual", stillPracticing: false, achievements: "", interestedIn: [] },
         skills: [],
         interests: ["Football"],
-        xpLifetime: 9000 - i * 620,
-        xpSeason: 3200 - i * 210,
-        levelKey: "regular",
+        xpLifetime: 9400 - i * 230,
+        xpSeason: 3400 - i * 80,
+        levelKey: levelFor(9400 - i * 230),
         streakWeeks: Math.max(0, 9 - i),
-        longestStreak: 11 - i,
+        longestStreak: Math.max(1, 12 - i),
         freezeTokens: 1,
         lastQualifyingWeek: "",
-        volunteerHours: 20 - i,
-        attendanceCount: 50 - i * 3,
+        volunteerHours: Math.max(0, 22 - i),
+        attendanceCount: Math.max(4, 40 - i),
         qrCode: `AX-${code(8)}`,
         internalNotes: "",
         referredBy: null,
-        joinedAt: days(-200 + i * 7),
+        joinedAt: days(-320 + i * 7),
         lastLoginAt: null,
         mustChangePassword: false,
         createdAt: new Date(),
@@ -324,6 +444,526 @@ async function main() {
       ]);
       console.log("  Demo: announcement created.");
     }
+
+    /* ── The club in motion ───────────────────────────────────────
+       Everything below hangs off the members and the active season, and
+       every section is guarded on its own collection being empty, so a
+       re-run tops up what is missing without duplicating what is there. */
+
+    const members = await col("users")
+      .find({ email: { $ne: presidentEmail } })
+      .sort({ xpLifetime: -1 })
+      .toArray();
+    const season = await col("seasons").findOne({ active: true });
+    const seasonId = season?._id ?? null;
+    const stamp = () => ({ createdAt: new Date(), updatedAt: new Date() });
+
+    /** Collected as we go, written once at the end. */
+    const ledger = [];
+    const xp = (user, amount, ruleKey, reason, sourceType, sourceId, createdAt) => {
+      ledger.push({
+        user, amount, reason, ruleKey, sourceType, sourceId,
+        season: seasonId, awardedBy: null, createdAt,
+      });
+    };
+
+    /* Registrations, check-ins, and the XP they earned */
+    if (members.length && (await col("registrations").countDocuments()) === 0) {
+      const all = await col("clubevents").find({}).sort({ startsAt: 1 }).toArray();
+      const now = new Date();
+      const registrations = [];
+      const attendances = [];
+
+      for (const [i, ev] of all.entries()) {
+        const past = ev.startsAt < now;
+        // Roughly five in seven sign up, and it is a different five each time.
+        const signedUp = members.filter((_, j) => (i * 3 + j * 5) % 7 < 5).slice(0, ev.capacity);
+
+        for (const [k, m] of signedUp.entries()) {
+          const showedUp = past && (i + k) % 5 !== 0;
+          registrations.push({
+            event: ev._id,
+            user: m._id,
+            status: past ? (showedUp ? "attended" : "no_show") : "registered",
+            waitlistPosition: 0,
+            registeredAt: new Date(ev.startsAt.getTime() - int(2, 9) * 86400000),
+            ...stamp(),
+          });
+          if (!showedUp) continue;
+
+          // Minutes either side of kick-off: early birds, and a few stragglers
+          // the door had to wave through by hand.
+          const offset = int(-12, 22);
+          const checkedInAt = new Date(ev.startsAt.getTime() + offset * 60000);
+          const hours = ev.volunteerEvent ? int(2, 4) : 0;
+          attendances.push({
+            event: ev._id,
+            user: m._id,
+            checkedInAt,
+            method: offset > 15 ? "manual" : "qr_member",
+            checkedInBy: null,
+            overrideReason: "",
+            late: offset > 10,
+            volunteerHours: hours,
+            ...stamp(),
+          });
+          xp(m._id, ev.xpValue, "attend_session", `Checked in: ${ev.title}`, "event", ev._id, checkedInAt);
+          if (hours) {
+            xp(m._id, hours * XP_RULES.volunteer_hour, "volunteer_hour", `${hours} volunteer hours: ${ev.title}`, "event", ev._id, checkedInAt);
+          }
+        }
+      }
+
+      await col("registrations").insertMany(registrations);
+      if (attendances.length) await col("attendances").insertMany(attendances);
+
+      /*
+       * A member record keeps its own running totals, and the dashboard shows
+       * them next to the check-ins themselves — so they have to agree. These
+       * are the only two numbers on the member that the rows above can prove.
+       */
+      const tally = new Map();
+      for (const a of attendances) {
+        const t = tally.get(String(a.user)) ?? { count: 0, hours: 0 };
+        t.count++;
+        t.hours += a.volunteerHours;
+        tally.set(String(a.user), t);
+      }
+      await col("users").bulkWrite(
+        members.map((m) => {
+          const t = tally.get(String(m._id)) ?? { count: 0, hours: 0 };
+          return {
+            updateOne: {
+              filter: { _id: m._id },
+              update: { $set: { attendanceCount: t.count, volunteerHours: t.hours } },
+            },
+          };
+        }),
+      );
+
+      console.log(`  Demo: ${registrations.length} registrations, ${attendances.length} check-ins.`);
+    }
+
+    /* Sponsors */
+    if ((await col("sponsors").countDocuments()) === 0) {
+      await col("sponsors").insertMany(
+        SPONSORS.map((s, i) => ({
+          ...s,
+          logo: "",
+          url: "#",
+          contactPhone: "",
+          contractStart: days(-150),
+          contractEnd: days(215),
+          membersOnlyOffer: Boolean(s.offerCode),
+          impressions: int(400, 2600),
+          clicks: int(20, 180),
+          order: i,
+          active: true,
+          ...stamp(),
+        })),
+      );
+      console.log(`  Demo: ${SPONSORS.length} sponsors created.`);
+    }
+
+    /* The league, the cup, and the bracket still taking entries */
+    if (members.length && (await col("tournaments").countDocuments()) === 0) {
+      const academyId = oid();
+      const cupId = oid();
+      const padelId = oid();
+
+      const tournamentDefaults = {
+        logo: "", coverImage: "", season: seasonId, soloEntry: false,
+        registrationOpensAt: null, registrationClosesAt: null, rosterLockAt: null,
+        pointsWin: 3, pointsDraw: 1, pointsLoss: 0,
+        tiebreakers: ["goal_difference", "goals_for", "head_to_head"],
+        groupCount: 2, advancePerGroup: 2, matchDuration: 60,
+        venues: [], rules: "", seeding: "manual",
+        published: true, champion: null, createdBy: null,
+      };
+
+      await col("tournaments").insertMany([
+        {
+          ...tournamentDefaults,
+          _id: academyId,
+          name: "The Comeback Athlete Academy",
+          slug: "comeback-athlete-academy",
+          sport: "Football",
+          format: "league",
+          status: "running",
+          teamSize: 7,
+          maxTeams: LEAGUE_TEAMS.length,
+          startsAt: days(-21),
+          matchDuration: 70,
+          venues: ["MIU Main Field"],
+          description:
+            "The flagship programme. Ten faculty squads, a full round-robin, one trophy — and a route back for anyone who stepped away.",
+          rules:
+            "Seven a side, two halves of 35 minutes. Three points for a win, one for a draw. Rosters lock the day before matchday one.",
+          ...stamp(),
+        },
+        {
+          ...tournamentDefaults,
+          _id: cupId,
+          name: "Basketball Knockout Cup",
+          slug: "basketball-knockout-cup",
+          sport: "Basketball",
+          format: "knockout",
+          status: "running",
+          teamSize: 5,
+          maxTeams: CUP_TEAMS.length,
+          startsAt: days(-10),
+          matchDuration: 40,
+          venues: ["MIU Indoor Court"],
+          description: "Eight teams, single elimination, decided in one weekend.",
+          rules: "Four quarters of ten minutes. A tie goes to a three-minute overtime.",
+          ...stamp(),
+        },
+        {
+          ...tournamentDefaults,
+          _id: padelId,
+          name: "Padel Doubles Open",
+          slug: "padel-doubles-open",
+          sport: "Padel",
+          format: "knockout",
+          status: "registration",
+          teamSize: 2,
+          maxTeams: 16,
+          startsAt: days(18),
+          registrationOpensAt: days(-4),
+          registrationClosesAt: days(12),
+          rosterLockAt: days(14),
+          venues: ["MIU Padel Courts"],
+          description: "Open doubles bracket. Register as a pair.",
+          rules: "Best of three sets, golden point at 40-40.",
+          ...stamp(),
+        },
+      ]);
+
+      const teamDefaults = { logo: "", group: "", eliminated: false };
+      const squad = (t, i, tournament, approved) => ({
+        ...teamDefaults,
+        _id: oid(),
+        tournament,
+        name: t.name,
+        color: t.color,
+        captain: null,
+        players: [],
+        approved,
+        seed: i + 1,
+        ...stamp(),
+      });
+
+      const leagueTeams = LEAGUE_TEAMS.map((t, i) => squad(t, i, academyId, true));
+      const cupTeams = CUP_TEAMS.map((t, i) => squad(t, i, cupId, true));
+
+      /*
+       * The demo club has a dozen members and the academy has ten squads, so
+       * everyone gets exactly one shirt and some squads field a single player.
+       * Thin, but honest: the goals below are only ever credited to a player
+       * who is actually on the team that scored.
+       */
+      for (const teams of [leagueTeams, cupTeams]) {
+        members.forEach((m, j) => {
+          const t = teams[j % teams.length];
+          t.players.push(m._id);
+          if (!t.captain) t.captain = m._id;
+        });
+      }
+
+      /* Entries waiting on the board, named after the pair that entered. */
+      const padelTeams = Array.from({ length: Math.min(5, Math.floor(members.length / 2)) }, (_, i) => {
+        const pair = [members[i * 2], members[i * 2 + 1]];
+        return {
+          ...teamDefaults,
+          _id: oid(),
+          tournament: padelId,
+          name: pair.map((m) => m.name.split(" ").pop()).join(" & "),
+          color: "#4C9F70",
+          captain: pair[0]._id,
+          players: pair.map((m) => m._id),
+          approved: false,
+          seed: 0,
+          ...stamp(),
+        };
+      });
+
+      const playersOf = new Map([...leagueTeams, ...cupTeams].map((t) => [String(t._id), t.players]));
+      const nameOf = new Map([...leagueTeams, ...cupTeams].map((t) => [String(t._id), t.name]));
+      const matchDefaults = {
+        group: "", nextMatch: null, nextSlot: 0, events: [], mvp: null,
+        mvpVotingOpen: false, mvpVotingClosesAt: null, notes: "", photos: [],
+      };
+      const matches = [];
+
+      const creditWin = (teamId, label, matchId, when) => {
+        for (const p of playersOf.get(String(teamId)) ?? []) {
+          xp(p, XP_RULES.match_win, "match_win", `Won ${label}`, "match", matchId, when);
+        }
+      };
+
+      /** Goals and the odd assist, credited to the scoring side's own players. */
+      const goalEvents = (teamId, goals) => {
+        const roster = playersOf.get(String(teamId));
+        const out = [];
+        for (let g = 0; g < goals; g++) {
+          const minute = int(1, 70);
+          out.push({ _id: oid(), minute, type: "goal", player: pick(roster), team: teamId, note: "" });
+          if (roster.length > 1 && rnd() < 0.45) {
+            out.push({ _id: oid(), minute, type: "assist", player: pick(roster), team: teamId, note: "" });
+          }
+        }
+        return out;
+      };
+
+      /*
+       * Circle method: nine matchdays in which every squad meets every other
+       * one once. Seven are played, the last two are still to come — which is
+       * what "running" has to mean for the standings to be worth reading.
+       */
+      const strength = new Map(leagueTeams.map((t, i) => [String(t._id), leagueTeams.length - i]));
+      const rotation = leagueTeams.map((t) => t._id);
+
+      for (let r = 0; r < rotation.length - 1; r++) {
+        const played = r < 7;
+        const scheduledAt = played ? at(days(-21 + r * 3), 19) : at(days(4 + (r - 7) * 7), 19);
+
+        for (let i = 0; i < rotation.length / 2; i++) {
+          const home = rotation[i];
+          const away = rotation[rotation.length - 1 - i];
+          const favoured = strength.get(String(home)) > strength.get(String(away));
+          const homeScore = played ? int(0, 2) + (favoured ? 1 : 0) : null;
+          const awayScore = played ? int(0, 2) + (favoured ? 0 : 1) : null;
+          const winner = !played || homeScore === awayScore ? null : homeScore > awayScore ? home : away;
+          const matchId = oid();
+          const label = `${nameOf.get(String(home))} vs ${nameOf.get(String(away))}`;
+
+          matches.push({
+            ...matchDefaults,
+            _id: matchId,
+            tournament: academyId,
+            round: r + 1,
+            roundLabel: `Matchday ${r + 1}`,
+            bracketSlot: i + 1,
+            homeTeam: home,
+            awayTeam: away,
+            homeScore,
+            awayScore,
+            winner,
+            scheduledAt,
+            venue: "MIU Main Field",
+            status: played ? "finished" : "scheduled",
+            events: played ? [...goalEvents(home, homeScore), ...goalEvents(away, awayScore)] : [],
+            mvp: winner ? pick(playersOf.get(String(winner))) : null,
+            ...stamp(),
+          });
+
+          if (winner) creditWin(winner, label, matchId, scheduledAt);
+        }
+
+        // Rotate everything but the first squad — that is the whole trick.
+        rotation.splice(1, 0, rotation.pop());
+      }
+
+      /* The cup: quarters and semis played, the final still to come. */
+      const finalId = oid();
+      const semiIds = [oid(), oid()];
+      const cupScore = () => {
+        const w = int(58, 78);
+        return [w, w - int(3, 16)];
+      };
+      const cupMatch = (id, round, roundLabel, slot, home, away, when, extra) => {
+        const [w, l] = cupScore();
+        away.eliminated = true;
+        const label = `${home.name} vs ${away.name}`;
+        matches.push({
+          ...matchDefaults,
+          _id: id,
+          tournament: cupId,
+          round,
+          roundLabel,
+          bracketSlot: slot,
+          homeTeam: home._id,
+          awayTeam: away._id,
+          homeScore: w,
+          awayScore: l,
+          winner: home._id,
+          scheduledAt: when,
+          venue: "MIU Indoor Court",
+          status: "finished",
+          mvp: pick(home.players),
+          ...extra,
+          ...stamp(),
+        });
+        creditWin(home._id, label, id, when);
+        return home;
+      };
+
+      // Higher seed goes through, so the bracket reads the way a seeded
+      // bracket should: 1v8, 4v5, 3v6, 2v7.
+      const quarterWinners = [[0, 7], [3, 4], [2, 5], [1, 6]].map(([a, b], i) =>
+        cupMatch(
+          oid(), 1, "Quarter-final", i + 1, cupTeams[a], cupTeams[b],
+          at(days(-10), 17 + i),
+          { nextMatch: semiIds[Math.floor(i / 2)], nextSlot: i % 2 },
+        ),
+      );
+
+      const finalists = [[0, 1], [2, 3]].map(([a, b], i) =>
+        cupMatch(
+          semiIds[i], 2, "Semi-final", i + 1, quarterWinners[a], quarterWinners[b],
+          at(days(-6), 18 + i * 2),
+          { nextMatch: finalId, nextSlot: i },
+        ),
+      );
+
+      matches.push({
+        ...matchDefaults,
+        _id: finalId,
+        tournament: cupId,
+        round: 3,
+        roundLabel: "Final",
+        bracketSlot: 1,
+        homeTeam: finalists[0]._id,
+        awayTeam: finalists[1]._id,
+        homeScore: null,
+        awayScore: null,
+        winner: null,
+        scheduledAt: at(days(3), 19),
+        venue: "MIU Indoor Court",
+        status: "scheduled",
+        ...stamp(),
+      });
+
+      await col("teams").insertMany([...leagueTeams, ...cupTeams, ...padelTeams]);
+      await col("matches").insertMany(matches);
+      console.log(
+        `  Demo: 3 tournaments, ${leagueTeams.length + cupTeams.length + padelTeams.length} teams, ${matches.length} matches.`,
+      );
+    }
+
+    /* Trivia: one night closed and published, one on the way */
+    if (members.length && (await col("quizzes").countDocuments()) === 0) {
+      /** Fill in the defaults the question subdocument expects. */
+      const questions = (qs) =>
+        qs.map((q) => ({
+          _id: oid(),
+          type: "multiple_choice",
+          image: "",
+          options: [],
+          correctIndex: 0,
+          correctText: "",
+          points: 100,
+          category: "",
+          difficulty: "medium",
+          explanation: "",
+          ...q,
+        }));
+
+      const quizDefaults = {
+        coverImage: "", season: seasonId, timeLimitSeconds: 600, attemptsAllowed: 1,
+        shuffleQuestions: true, shuffleOptions: true, speedBonus: true,
+        showAnswersAfterClose: true,
+        xpParticipate: XP_RULES.trivia_participate,
+        xpWin: XP_RULES.trivia_win,
+        createdBy: null,
+      };
+
+      const night3 = {
+        ...quizDefaults,
+        _id: oid(),
+        title: "Trivia Night #3",
+        slug: "trivia-night-3",
+        description: "Football special.",
+        opensAt: at(days(-7), 20),
+        closesAt: at(days(-7), 23),
+        questions: questions(TRIVIA_FOOTBALL),
+        status: "published",
+        resultsPublishedAt: at(days(-6), 12),
+        ...stamp(),
+      };
+
+      const night4 = {
+        ...quizDefaults,
+        _id: oid(),
+        title: "Trivia Night #4",
+        slug: "trivia-night-4",
+        description: "Club history, the Olympics, and a few curveballs.",
+        opensAt: at(days(1), 20),
+        closesAt: at(days(1), 23),
+        questions: questions(TRIVIA_MIXED),
+        status: "scheduled",
+        resultsPublishedAt: null,
+        ...stamp(),
+      };
+
+      await col("quizzes").insertMany([night3, night4]);
+
+      /*
+       * Night #3 is closed and its results are out, so it needs played
+       * attempts or the leaderboard it promises is empty. Members who are
+       * higher up the club leaderboard get more of them right, which is what
+       * makes the scoreboard read like a scoreboard.
+       */
+      const attempts = members.slice(0, 22).map((m, j) => {
+        const answers = {};
+        let correctCount = 0;
+        let score = 0;
+        // Two in ten questions for the weakest player, nine in ten for the
+        // strongest — a spread, so the board has a top and a bottom.
+        const skill = 9 - (j % 8);
+
+        night3.questions.forEach((q, k) => {
+          const right = (j * 7 + k * 3) % 10 < skill;
+          answers[String(q._id)] =
+            q.type === "short_text"
+              ? right ? q.correctText : "no idea"
+              : right ? q.correctIndex : (q.correctIndex + 1) % q.options.length;
+          if (right) {
+            correctCount++;
+            score += q.points;
+          }
+        });
+
+        const timeTakenSeconds = int(170, 560);
+        // Finishing early is worth up to a fifth of what you scored.
+        score += Math.round(
+          (score * (night3.timeLimitSeconds - timeTakenSeconds)) / night3.timeLimitSeconds / 5,
+        );
+        const submittedAt = new Date(night3.opensAt.getTime() + int(4, 160) * 60000);
+
+        return {
+          quiz: night3._id,
+          user: m._id,
+          startedAt: new Date(submittedAt.getTime() - timeTakenSeconds * 1000),
+          submittedAt,
+          answers,
+          questionOrder: night3.questions.map((q) => String(q._id)),
+          correctCount,
+          score,
+          timeTakenSeconds,
+          scored: true,
+          ...stamp(),
+        };
+      });
+
+      await col("quizattempts").insertMany(attempts);
+
+      for (const a of attempts) {
+        xp(a.user, night3.xpParticipate, "trivia_participate", `${night3.title}: played`, "quiz", night3._id, a.submittedAt);
+      }
+      const champion = [...attempts].sort(
+        (a, b) => b.score - a.score || a.timeTakenSeconds - b.timeTakenSeconds,
+      )[0];
+      xp(champion.user, night3.xpWin, "trivia_win", `${night3.title}: topped the board`, "quiz", night3._id, night3.resultsPublishedAt);
+
+      console.log(`  Demo: 2 trivia nights, ${attempts.length} attempts on the closed one.`);
+    }
+
+    /* The XP every one of those actions earned */
+    if (ledger.length && (await col("xpledgers").countDocuments()) === 0) {
+      await col("xpledgers").insertMany(ledger);
+      console.log(`  Demo: ${ledger.length} XP ledger entries.`);
+    }
   }
 
   console.log("\n  Done.\n");
@@ -344,7 +984,7 @@ async function main() {
 
   if (!DEMO) {
     console.log("  Tip: run `node --env-file=.env.local scripts/seed.mjs --demo`");
-    console.log("       to also create sample members, events and announcements.\n");
+    console.log("       to also fill it with a demo club: members, events, a league and trivia.\n");
   }
 
   await mongoose.disconnect();

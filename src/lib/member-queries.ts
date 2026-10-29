@@ -140,7 +140,13 @@ export async function getDashboard(userId: string): Promise<DashboardVM> {
     rank,
     attendance,
   ] = await Promise.all([
-    Registration.find({ user: userId, status: { $in: ["registered", "waitlisted", "attended"] } })
+    // "no_show" belongs here too: leaving it out hid every missed session, so
+    // the activities page had a Missed row style it could never reach and a
+    // turnout figure that was always 100%.
+    Registration.find({
+      user: userId,
+      status: { $in: ["registered", "waitlisted", "attended", "no_show"] },
+    })
       .populate("event")
       .sort({ registeredAt: -1 })
       .limit(50)
