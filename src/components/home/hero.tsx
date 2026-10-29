@@ -105,7 +105,7 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
             transition={{ delay: 0.3, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           >
             <div style={{ animation: reduced ? undefined : "var(--animate-float)" }}>
-              <Stamp size={380} className="drop-shadow-2xl" />
+              <Stamp size={400} plate="dark" className="drop-shadow-2xl" />
             </div>
             <div
               className="absolute inset-0 -z-10 blur-3xl"

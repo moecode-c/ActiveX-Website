@@ -96,11 +96,27 @@ board publishes results afterwards. There are no websockets.
 
 ---
 
+## Brand assets
+
+The real marks live in `public/brand/`:
+
+| File | What it is | Where it works |
+|---|---|---|
+| `activex-mark.png` | The A-bolt-X monogram — white A, yellow bolt and X | Dark surfaces only. `<BoltMark>` puts it on a navy tile by default. |
+| `activex-stamp.png` | The circular "You didn't QUIT. You paused." seal, navy and gold | Light surfaces. `<Stamp plate>` backs it with a white disc on dark panels. |
+
+Both were cropped to their artwork bounds, and the favicon and PWA icons were
+generated from the monogram, by:
+
+```bash
+node scripts/crop-brand.mjs
+```
+
+Re-run that if you replace either file. It is idempotent — cropping an already
+cropped image changes nothing.
+
 ## Still to swap in
 
-- **Logo files** — the marks in `src/components/brand.tsx` are placeholders.
-  Replace `BoltMark` and `Stamp` with the real SVGs, or set the URLs in
-  admin → Settings.
 - **Photos** for events and the club story.
 - **Cloudflare R2** credentials if you want uploads rather than pasted image URLs.
 - **Turnstile** keys to turn on bot protection for the application form.

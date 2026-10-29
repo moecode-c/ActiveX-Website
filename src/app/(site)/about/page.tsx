@@ -64,11 +64,8 @@ export default async function AboutPage() {
               </Link>
             </div>
             <div className="mx-auto hidden lg:block">
-              <div
-                className="rounded-full bg-white/95 p-6"
-                style={{ animation: "var(--animate-float)" }}
-              >
-                <Stamp size={260} />
+              <div style={{ animation: "var(--animate-float)" }}>
+                <Stamp size={280} plate />
               </div>
             </div>
           </div>

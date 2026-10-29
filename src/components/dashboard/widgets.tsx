@@ -298,7 +298,7 @@ export function StreakWidget({ data }: { data: DashboardVM }) {
 
       {broken ? (
         <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-xl bg-[var(--bg-subtle)] p-4 text-center">
-          <Stamp size={92} className="opacity-90" />
+          <Stamp size={104} plate="dark" />
           <p className="mt-3 font-display text-sm font-bold">
             You didn&apos;t QUIT. You paused.
           </p>

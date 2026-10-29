@@ -16,9 +16,11 @@
 | `--ax-slate` | `#6B7490` | Secondary text, borders |
 
 Logos: A⚡X lightning monogram + circular distressed stamp
-(*"You didn't QUIT. You paused. — LineUpAgain"*).
-Real asset files arrive later; the build uses placeholders routed through a single
-asset folder + design tokens so the swap is trivial.
+(*"You didn't QUIT. You paused. — LineUpAgain"*), both in `public/brand/`.
+
+The monogram is a white A with a yellow bolt and X, so it only reads on a dark
+surface and is given a navy tile. The stamp is navy and gold, so it only reads
+on a light surface and is given a white disc wherever the background is dark.
 
 Voice: comeback energy. Momentum. "Line up again."
 
@@ -367,7 +369,7 @@ everything · WCAG AA contrast · mobile-first PWA.
 
 ## 16. Open items
 
-- Real logo files (SVG / transparent PNG): monogram, stamp, white-mono version
+- ~~Real logo files~~ — in `public/brand/`, wired into the header, hero, stamp panels and app icons
 - Club photos, board names and photos, founding year, mission copy
 - The actual sports ActiveX plays (the form ships with a sensible default list)
 - Badge icon art

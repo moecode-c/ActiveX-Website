@@ -50,7 +50,7 @@ export function SiteHeader({
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="transition-transform hover:scale-[1.03]">
-          <Logo size={28} />
+          <Logo size={28} priority />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

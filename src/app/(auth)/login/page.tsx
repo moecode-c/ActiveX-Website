@@ -65,11 +65,8 @@ export default async function LoginPage({
         />
         <div className="ax-grid-bg absolute inset-0 opacity-10" />
         <div className="relative px-12 text-center text-white">
-          <div
-            className="mx-auto w-fit rounded-full bg-white/95 p-6"
-            style={{ animation: "var(--animate-float)" }}
-          >
-            <Stamp size={260} />
+          <div className="mx-auto w-fit" style={{ animation: "var(--animate-float)" }}>
+            <Stamp size={280} plate />
           </div>
           <h2 className="mt-10 font-display text-3xl font-extrabold">{CLUB.tagline}</h2>
           <p className="mt-3 text-white/70">

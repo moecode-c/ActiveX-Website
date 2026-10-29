@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { CLUB } from "@/lib/constants";
 
@@ -10,51 +11,72 @@ import { CLUB } from "@/lib/constants";
    every consumer imports from here, so nothing else needs editing.
    ────────────────────────────────────────────────────────────── */
 
+/* ──────────────────────────────────────────────────────────────
+   The real ActiveX marks, cropped to their artwork bounds.
+
+   Two colourways with opposite needs:
+   - the monogram is a white A with a yellow bolt and X, so it only
+     reads on a dark surface and gets a navy tile;
+   - the stamp is navy and gold, so it only reads on a light surface
+     and gets a white disc wherever the background is dark.
+   ────────────────────────────────────────────────────────────── */
+
+const MARK_SRC = "/brand/activex-mark.png";
+const STAMP_SRC = "/brand/activex-stamp.png";
+
+const MARK_RATIO = 349 / 269;
+const STAMP_RATIO = 485 / 423;
+
+/**
+ * The A-bolt-X monogram.
+ * `plate` puts it on the navy tile it needs to be legible; pass false only
+ * when the surface behind it is already dark.
+ */
 export function BoltMark({
   size = 32,
   className,
-  animated = false,
+  plate = true,
+  priority = false,
 }: {
   size?: number;
   className?: string;
-  animated?: boolean;
+  plate?: boolean;
+  priority?: boolean;
 }) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      width={size}
+  const img = (
+    <Image
+      src={MARK_SRC}
+      alt=""
+      width={Math.round(size * MARK_RATIO)}
       height={size}
-      className={cn("shrink-0", className)}
-      aria-hidden="true"
+      priority={priority}
+      className="h-full w-auto object-contain"
+      style={{ height: plate ? size * 0.62 : size }}
+    />
+  );
+
+  if (!plate) {
+    return (
+      <span className={cn("inline-flex shrink-0 items-center", className)} style={{ height: size }}>
+        {img}
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center overflow-hidden bg-ax-ink",
+        className,
+      )}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.26,
+      }}
     >
-      <defs>
-        <linearGradient id="ax-bolt-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FED501" />
-          <stop offset="100%" stopColor="#FFB800" />
-        </linearGradient>
-      </defs>
-      {/* A */}
-      <path
-        d="M6 54 L20 10 L30 10 L44 54 L34 54 L31 44 L19 44 L16 54 Z M21.5 36 L28.5 36 L25 24 Z"
-        fill="currentColor"
-      />
-      {/* X */}
-      <path
-        d="M38 10 L46 10 L52 22 L58 10 L64 10 L55 28 L64 46 L56 46 L50 34 L44 46 L36 46 L45 28 Z"
-        fill="currentColor"
-        opacity={0.92}
-        transform="translate(-6 4) scale(0.92)"
-      />
-      {/* Lightning bolt */}
-      <path
-        d="M34 4 L18 34 L28 34 L22 60 L44 28 L33 28 L41 4 Z"
-        fill="url(#ax-bolt-grad)"
-        stroke="#FED501"
-        strokeWidth={animated ? 1.5 : 0}
-        strokeDasharray={animated ? 1200 : undefined}
-        style={animated ? { animation: "var(--animate-bolt-draw)" } : undefined}
-      />
-    </svg>
+      {img}
+    </span>
   );
 }
 
@@ -62,19 +84,21 @@ export function Logo({
   size = 30,
   showText = true,
   className,
-  animated = false,
+  plate = true,
+  priority = false,
 }: {
   size?: number;
   showText?: boolean;
   className?: string;
-  animated?: boolean;
+  plate?: boolean;
+  priority?: boolean;
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <BoltMark size={size} animated={animated} className="text-ax-blue dark:text-white" />
+      <BoltMark size={size} plate={plate} priority={priority} />
       {showText && (
         <span
-          className="font-display font-extrabold tracking-tight leading-none"
+          className="font-display font-extrabold leading-none tracking-tight"
           style={{ fontSize: size * 0.72 }}
         >
           Active<span className="text-ax-yellow">X</span>
@@ -85,123 +109,52 @@ export function Logo({
 }
 
 /**
- * Each character is placed and rotated individually rather than flowed along a
- * <textPath>, so the orientation is explicit instead of depending on how the
- * renderer walks the arc.
+ * The circular "You didn't QUIT. You paused." stamp.
  *
- * `place` is "top" (letters upright, heads pointing outward) or "bottom"
- * (letters upright, heads pointing toward the centre), both reading left to
- * right.
+ * `plate` backs it with a white disc so the navy ink stays readable:
+ * "dark" does that only in dark mode, for surfaces that follow the theme;
+ * true does it always, for panels that are navy in both themes.
  */
-const round = (n: number) => Math.round(n * 1000) / 1000;
-
-function ArcText({
-  text,
-  radius,
-  place,
-  fontSize = 13.5,
-  spread = 150,
-  fill = "#203FD7",
-}: {
-  text: string;
-  radius: number;
-  place: "top" | "bottom";
-  fontSize?: number;
-  spread?: number;
-  fill?: string;
-}) {
-  const chars = [...text];
-  const step = chars.length > 1 ? spread / (chars.length - 1) : 0;
-  // Screen parametrisation: P(a) = (100 + r·cos a, 100 + r·sin a), y grows down,
-  // so 270° is the top of the circle and 90° is the bottom.
-  const centre = place === "top" ? 270 : 90;
-  const start = place === "top" ? centre - spread / 2 : centre + spread / 2;
-
-  return (
-    <g
-      fill={fill}
-      fontSize={fontSize}
-      fontWeight={700}
-      style={{ fontFamily: "var(--font-display), sans-serif" }}
-    >
-      {chars.map((ch, i) => {
-        const angle = place === "top" ? start + i * step : start - i * step;
-        const rad = (angle * Math.PI) / 180;
-        // Rounded so the server and the browser serialise the same string —
-        // raw trig output differs in the last digit and breaks hydration.
-        const x = round(100 + radius * Math.cos(rad));
-        const y = round(100 + radius * Math.sin(rad));
-        const rotation = round(place === "top" ? angle + 90 : angle - 90);
-        return (
-          <text
-            key={`${ch}-${i}`}
-            x={x}
-            y={y}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            transform={`rotate(${rotation} ${x} ${y})`}
-          >
-            {ch === " " ? " " : ch}
-          </text>
-        );
-      })}
-    </g>
-  );
-}
-
-/** The circular "You didn't QUIT. You paused." stamp. */
 export function Stamp({
   size = 160,
   className,
+  plate = false,
 }: {
   size?: number;
   className?: string;
+  plate?: boolean | "dark";
 }) {
-  return (
-    <svg
-      viewBox="0 0 200 200"
-      width={size}
+  const img = (
+    <Image
+      src={STAMP_SRC}
+      alt={`${CLUB.tagline} ${CLUB.subTagline}`}
+      width={Math.round(size * STAMP_RATIO)}
       height={size}
-      className={cn("shrink-0", className)}
-      role="img"
-      aria-label={`${CLUB.tagline} ${CLUB.subTagline}`}
-    >
-      <circle cx="100" cy="100" r="94" fill="none" stroke="#203FD7" strokeWidth="3" />
-      <circle cx="100" cy="100" r="88" fill="none" stroke="#203FD7" strokeWidth="1.2" />
-      <circle
-        cx="100"
-        cy="100"
-        r="82"
-        fill="none"
-        stroke="#203FD7"
-        strokeWidth="5"
-        strokeDasharray="5 4"
-      />
-      <circle cx="100" cy="100" r="56" fill="none" stroke="#203FD7" strokeWidth="2" />
-
-      <ArcText text={CLUB.tagline} radius={70} place="top" spread={168} />
-      <ArcText text={CLUB.subTagline} radius={69} place="bottom" spread={86} />
-
-      <g transform="translate(70 70) scale(0.82)">
-        <BoltMarkRaw />
-      </g>
-    </svg>
+      className="h-auto w-full object-contain"
+    />
   );
-}
 
-function BoltMarkRaw() {
+  if (!plate) {
+    return (
+      <span className={cn("inline-block shrink-0", className)} style={{ width: size }}>
+        {img}
+      </span>
+    );
+  }
+
   return (
-    <>
-      <path
-        d="M0 56 L13 14 L23 14 L36 56 L27 56 L24 47 L13 47 L10 56 Z M15 40 L22 40 L18.5 29 Z"
-        fill="#203FD7"
-      />
-      <path
-        d="M30 14 L38 14 L44 25 L50 14 L58 14 L49 31 L58 48 L50 48 L44 37 L38 48 L30 48 L39 31 Z"
-        fill="#203FD7"
-      />
-      <path d="M31 6 L17 34 L26 34 L21 62 L42 30 L32 30 L39 6 Z" fill="#FED501" />
-    </>
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full",
+        plate === "dark"
+          ? "dark:bg-white dark:p-[7%] dark:shadow-[var(--shadow-ax-lg)]"
+          : "bg-white p-[7%] shadow-[var(--shadow-ax-lg)]",
+        className,
+      )}
+      style={{ width: size }}
+    >
+      {img}
+    </span>
   );
 }
 
