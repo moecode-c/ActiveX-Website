@@ -1,0 +1,286 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Award,
+  BarChart3,
+  CalendarDays,
+  ExternalLink,
+  FileText,
+  Gauge,
+  Handshake,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  QrCode,
+  ScrollText,
+  Settings as SettingsIcon,
+  Shield,
+  Trophy,
+  Users,
+  Brain,
+  X,
+} from "lucide-react";
+import { Logo } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Avatar, Chip } from "@/components/ui";
+import { logout } from "@/app/actions/auth";
+import { cn } from "@/lib/utils";
+import { ROLE_LABEL, ROLE_PERMISSIONS, type Permission, type Role } from "@/lib/constants";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  permission: Permission;
+  badge?: number;
+}
+
+const SECTIONS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Club",
+    items: [
+      { href: "/admin", label: "Overview", icon: LayoutDashboard, permission: "members.view" },
+      {
+        href: "/admin/applications",
+        label: "Applications",
+        icon: FileText,
+        permission: "applications.view",
+      },
+      { href: "/admin/members", label: "Members", icon: Users, permission: "members.view" },
+      {
+        href: "/admin/roles",
+        label: "Roles & Departments",
+        icon: Shield,
+        permission: "roles.assign_head",
+      },
+    ],
+  },
+  {
+    title: "Operations",
+    items: [
+      { href: "/admin/events", label: "Events", icon: CalendarDays, permission: "events.manage" },
+      {
+        href: "/admin/attendance",
+        label: "Attendance",
+        icon: QrCode,
+        permission: "attendance.scan",
+      },
+      {
+        href: "/admin/announcements",
+        label: "Announcements",
+        icon: Megaphone,
+        permission: "announcements.manage",
+      },
+    ],
+  },
+  {
+    title: "Competition",
+    items: [
+      {
+        href: "/admin/tournaments",
+        label: "Tournaments",
+        icon: Trophy,
+        permission: "tournaments.manage",
+      },
+      { href: "/admin/trivia", label: "Trivia", icon: Brain, permission: "trivia.manage" },
+      {
+        href: "/admin/gamification",
+        label: "Gamification",
+        icon: Award,
+        permission: "xp.award",
+      },
+    ],
+  },
+  {
+    title: "Club business",
+    items: [
+      { href: "/admin/sponsors", label: "Sponsors", icon: Handshake, permission: "sponsors.manage" },
+      { href: "/admin/analytics", label: "Analytics", icon: BarChart3, permission: "analytics.view" },
+      { href: "/admin/audit", label: "Audit log", icon: ScrollText, permission: "audit.view" },
+      {
+        href: "/admin/settings",
+        label: "Settings",
+        icon: SettingsIcon,
+        permission: "settings.manage",
+      },
+    ],
+  },
+];
+
+export function AdminNav({
+  user,
+  pendingApplications,
+}: {
+  user: { name: string; role: Role; avatar?: string; departmentName?: string | null };
+  pendingApplications: number;
+}) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  React.useEffect(() => setMobileOpen(false), [pathname]);
+
+  const allowed = ROLE_PERMISSIONS[user.role] ?? [];
+  const sections = SECTIONS.map((s) => ({
+    ...s,
+    items: s.items.filter((i) => allowed.includes(i.permission)),
+  })).filter((s) => s.items.length);
+
+  const body = (
+    <>
+      <div className="flex items-center justify-between px-5 py-5">
+        <Link href="/admin">
+          <Logo size={26} />
+        </Link>
+        <button
+          onClick={() => setMobileOpen(false)}
+          className="rounded-lg p-1.5 text-[var(--text-muted)] lg:hidden"
+          aria-label="Close menu"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+
+      <div className="mx-3 mb-4 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
+        <div className="flex items-center gap-2.5">
+          <Avatar name={user.name} src={user.avatar} size={34} ring="#FED501" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <p className="truncate text-[11px] text-[var(--text-muted)]">
+              {ROLE_LABEL[user.role]}
+              {user.departmentName ? ` · ${user.departmentName}` : ""}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+        {sections.map((section) => (
+          <div key={section.title}>
+            <p className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              {section.title}
+            </p>
+            <ul className="space-y-0.5">
+              {section.items.map((item) => {
+                const active =
+                  item.href === "/admin"
+                    ? pathname === "/admin"
+                    : pathname.startsWith(item.href);
+                const count = item.href === "/admin/applications" ? pendingApplications : 0;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-ax-blue text-white"
+                          : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]",
+                      )}
+                    >
+                      <item.icon className="size-4 shrink-0" />
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {count > 0 && (
+                        <span
+                          className={cn(
+                            "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                            active ? "bg-white/25" : "bg-ax-yellow text-ax-ink",
+                          )}
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-[var(--border)] p-3">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+        >
+          <ExternalLink className="size-4" />
+          View public site
+        </Link>
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+        >
+          <Gauge className="size-4" />
+          My dashboard
+        </Link>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+          >
+            <LogOut className="size-4" />
+            Log out
+          </button>
+        </form>
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile top bar */}
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg)]/90 px-4 py-3 backdrop-blur-xl lg:hidden">
+        <button
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open menu"
+          className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--border)]"
+        >
+          <Menu className="size-4" />
+        </button>
+        <Logo size={24} />
+        <div className="flex items-center gap-2">
+          {pendingApplications > 0 && (
+            <Chip color="#FED501" dot>
+              {pendingApplications}
+            </Chip>
+          )}
+          <ThemeToggle />
+        </div>
+      </div>
+
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)] lg:flex">
+        {body}
+      </aside>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-100 lg:hidden">
+            <motion.div
+              className="absolute inset-0 bg-ax-ink/55 backdrop-blur-sm"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)]"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {body}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
