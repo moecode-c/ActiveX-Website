@@ -527,6 +527,8 @@ const sportsPool = [
 export const demoApplications = applicantNames.map((name, i) => {
   const practised = sportsPool[i].length > 0;
   const decision = i < 8 ? "pending" : i < 10 ? "accepted" : "rejected";
+  // One of the two accepted applicants came in as a delegate.
+  const acceptedAsDelegate = i === 9;
   return {
     _id: `app-${i + 1}`,
     reference: `AX-${String(100000 + i * 7919).slice(0, 6)}`,
@@ -542,6 +544,7 @@ export const demoApplications = applicantNames.map((name, i) => {
     choice2: demoDepartments[(i + 2) % demoDepartments.length]._id,
     choice3: demoDepartments[(i + 4) % demoDepartments.length]._id,
     openToOther: i % 3 !== 0,
+    openToDelegate: i % 4 !== 0,
     sportBackground: {
       hasPracticed: practised,
       sports: sportsPool[i],
@@ -581,23 +584,45 @@ export const demoApplications = applicantNames.map((name, i) => {
     scoreSkills: i % 4 === 3 ? 3 : 0,
     scoreCultureFit: i % 4 === 3 ? 4 : 0,
     overallRating: i % 4 === 3 ? 4 : 0,
-    assignedDepartment: decision === "accepted" ? demoDepartments[i % demoDepartments.length]._id : null,
+    assignedDepartment:
+      decision === "accepted" && !acceptedAsDelegate
+        ? demoDepartments[i % demoDepartments.length]._id
+        : null,
+    acceptedAs: decision === "accepted" ? (acceptedAsDelegate ? "delegate" : "department") : null,
     tags: i % 5 === 0 ? ["strong"] : [],
     comments: [],
     createdAt: days(-(i + 1) * 1.3),
   };
 });
 
-export const demoMembers = [...demoLeaderboard].map((m, i) => ({
+export const demoMembers = [...demoLeaderboard].map((m, i) => {
+  // Delegates hold no club post and no department, so the track decides
+  // before the index-based role pattern gets a say.
+  const delegate = m.track === "delegate";
+  const clubWide = i < 2;
+  return {
   _id: m._id,
   name: m.name,
   username: m.username,
   email: `${m.username}@miuegypt.edu.eg`,
   avatar: "",
-  role: i === 0 ? "president" : i === 1 ? "vice_president" : i < 8 ? (i % 3 === 0 ? "head" : "co_head") : "member",
-  department: i < 2 ? null : demoDepartments[i % demoDepartments.length]._id,
-  departmentName: i < 2 ? null : demoDepartments[i % demoDepartments.length].name,
-  departmentColor: i < 2 ? "#FED501" : demoDepartments[i % demoDepartments.length].color,
+  role: delegate
+    ? "member"
+    : i === 0
+      ? "president"
+      : i === 1
+        ? "vice_president"
+        : i < 8
+          ? (i % 3 === 0 ? "head" : "co_head")
+          : "member",
+  membership: delegate ? "delegate" : "department",
+  department: clubWide || delegate ? null : demoDepartments[i % demoDepartments.length]._id,
+  departmentName: clubWide || delegate ? null : demoDepartments[i % demoDepartments.length].name,
+  departmentColor: delegate
+    ? DELEGATE.color
+    : clubWide
+      ? "#FED501"
+      : demoDepartments[i % demoDepartments.length].color,
   status: "active",
   studentId: `2022/${10000 + i * 53}`,
   phone: "010XXXXXXXX",
@@ -608,7 +633,8 @@ export const demoMembers = [...demoLeaderboard].map((m, i) => ({
   volunteerHours: 30 - i * 2,
   joinedAt: days(-200 + i * 7),
   qrCode: `AX-DEMO-${i + 1}`,
-}));
+  };
+});
 
 export const demoAuditLog = [
   { action: "application.accepted", actorName: "Mohammed Essam", summary: "accepted — Rana Hossam", createdAt: days(-0.2) },

@@ -15,6 +15,7 @@ import {
 } from "@/models";
 import * as demo from "@/lib/demo";
 import { plain } from "@/lib/queries";
+import { DELEGATE, isDelegateTrack, type MembershipTrack } from "@/lib/constants";
 import type { AnnouncementVM, EventVM, QuizVM, TournamentVM } from "@/lib/types";
 
 async function db() {
@@ -44,6 +45,8 @@ export interface ApplicationRowVM {
   choice2: string | null;
   choice3: string | null;
   openToOther: boolean;
+  /** They said they'd join without a department rather than not at all. */
+  openToDelegate: boolean;
   sportBackground: {
     hasPracticed: boolean;
     sports: string[];
@@ -74,6 +77,8 @@ export interface ApplicationRowVM {
   scoreCultureFit: number;
   overallRating: number;
   assignedDepartment: string | null;
+  /** Which track they were accepted onto. Null until a decision is made. */
+  acceptedAs: MembershipTrack | null;
   tags: string[];
   comments: { _id?: string; body: string; createdAt: string; author?: { name: string } | string }[];
   createdAt: string;
@@ -127,6 +132,8 @@ export interface MemberRowVM {
   email: string;
   avatar?: string;
   role: string;
+  /** "delegate" members belong to the club without a department. */
+  membership: MembershipTrack;
   department: string | null;
   departmentName: string | null;
   departmentColor?: string;
@@ -153,11 +160,13 @@ export async function getMembers(): Promise<MemberRowVM[]> {
   return plain<MemberRowVM[]>(
     rows.map((u) => {
       const dept = u.department as unknown as { _id?: unknown; name?: string; color?: string } | null;
+      const delegate = isDelegateTrack(u.membership);
       return {
         ...u,
-        department: dept?._id ? String(dept._id) : null,
-        departmentName: dept?.name ?? null,
-        departmentColor: dept?.color ?? "#6B7490",
+        membership: delegate ? "delegate" : "department",
+        department: delegate || !dept?._id ? null : String(dept._id),
+        departmentName: delegate ? null : (dept?.name ?? null),
+        departmentColor: delegate ? DELEGATE.color : (dept?.color ?? "#6B7490"),
       };
     }),
   );

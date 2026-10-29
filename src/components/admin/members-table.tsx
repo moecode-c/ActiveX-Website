@@ -43,17 +43,23 @@ import {
   recomputeMemberStats,
   resetMemberPassword,
   setMemberStatus,
+  setMembershipTrack,
 } from "@/app/actions/members";
 import {
   DEFAULT_LEVELS,
+  DELEGATE,
   ROLE_LABEL,
   ROLES,
+  isDelegateTrack,
   levelFor,
   type Role,
 } from "@/lib/constants";
 import { compactNumber, formatDate } from "@/lib/utils";
 import type { MemberRowVM } from "@/lib/admin-queries";
 import type { DepartmentVM } from "@/lib/types";
+
+/** Select value standing in for the delegate track rather than a department. */
+const AS_DELEGATE = "__delegate";
 
 const STATUS_COLOR: Record<string, string> = {
   active: "#4C9F70",
@@ -127,7 +133,7 @@ export function MembersTable({
           m.email,
           m.studentId,
           ROLE_LABEL[m.role as Role] ?? m.role,
-          m.departmentName ?? "",
+          m.departmentName ?? (isDelegateTrack(m.membership) ? DELEGATE.singular : ""),
           m.status,
           m.xpLifetime,
           m.xpSeason,
@@ -262,6 +268,8 @@ export function MembersTable({
                     <Td className="hidden md:table-cell">
                       {m.departmentName ? (
                         <Chip color={m.departmentColor}>{m.departmentName}</Chip>
+                      ) : isDelegateTrack(m.membership) ? (
+                        <Chip color={DELEGATE.color}>{DELEGATE.singular}</Chip>
                       ) : (
                         <span className="text-xs text-[var(--text-muted)]">Club-wide</span>
                       )}
@@ -500,12 +508,26 @@ function MemberDrawer({
                   <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Management
                   </h3>
-                  <Field label="Department">
+                  <Field
+                    label="Where they belong" hint={
+                      isDelegateTrack(member.membership)
+                        ? `A delegate keeps their XP, badges and streak — moving them into a department only changes where they work.`
+                        : undefined
+                    }
+                  >
                     <Select
-                      value={member.department ?? ""}
+                      value={
+                        isDelegateTrack(member.membership)
+                          ? AS_DELEGATE
+                          : (member.department ?? "")
+                      }
                       disabled={member.role === "president" || member.role === "vice_president"}
                       onChange={(e) =>
-                        run(() => moveMemberToDepartment(member._id, e.target.value))
+                        run(() =>
+                          e.target.value === AS_DELEGATE
+                            ? setMembershipTrack(member._id, "delegate")
+                            : moveMemberToDepartment(member._id, e.target.value),
+                        )
                       }
                     >
                       <option value="">Club-wide (no department)</option>
@@ -514,6 +536,7 @@ function MemberDrawer({
                           {d.name}
                         </option>
                       ))}
+                      <option value={AS_DELEGATE}>{DELEGATE.singular} — no department</option>
                     </Select>
                   </Field>
 
@@ -645,7 +668,12 @@ function AddMemberModal({
 
   function submit() {
     startTransition(async () => {
-      const res = await createMemberManually(form);
+      const asDelegate = form.departmentId === AS_DELEGATE;
+      const res = await createMemberManually({
+        ...form,
+        departmentId: asDelegate ? "" : form.departmentId,
+        membership: asDelegate ? "delegate" : "department",
+      });
       if (res.ok) {
         toast(res.message ?? "Added.", "success");
         if (res.password) setPassword(res.password);
@@ -709,10 +737,12 @@ function AddMemberModal({
             </Select>
           </Field>
           <Field
-            label="Department" className="sm:col-span-2" hint={
+            label="Where they belong" className="sm:col-span-2" hint={
               form.role === "president" || form.role === "vice_president"
                 ? "Presidents and Vice Presidents are club-wide — no department."
-                : undefined
+                : form.departmentId === AS_DELEGATE
+                  ? DELEGATE.description
+                  : undefined
             }
           >
             <Select
@@ -725,6 +755,10 @@ function AddMemberModal({
                   {d.name}
                 </option>
               ))}
+              {/* A delegate holds no club post, so only Members can be one. */}
+              {form.role === "member" && (
+                <option value={AS_DELEGATE}>{DELEGATE.singular} — no department</option>
+              )}
             </Select>
           </Field>
         </div>

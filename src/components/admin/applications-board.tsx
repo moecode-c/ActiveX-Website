@@ -47,11 +47,15 @@ import {
   APPLICATION_STAGES,
   APPLICATION_STAGE_LABEL,
   SPORT_LEVELS,
+  DELEGATE,
   type ApplicationStage,
 } from "@/lib/constants";
 import { cn, formatDate, relativeTime } from "@/lib/utils";
 import type { ApplicationRowVM } from "@/lib/admin-queries";
 import type { DepartmentVM } from "@/lib/types";
+
+/** Select value standing in for "no department — accept them as a delegate". */
+const AS_DELEGATE = "__delegate";
 
 const DECISION_STYLE: Record<string, { color: string; label: string; icon: React.ElementType }> = {
   pending: { color: "#FED501", label: "Pending", icon: Pause },
@@ -424,12 +428,17 @@ function ApplicantDrawer({
       scoreCommitment: app.scoreCommitment ?? 0,
       scoreSkills: app.scoreSkills ?? 0,
       scoreCultureFit: app.scoreCultureFit ?? 0,
-      assignedDepartment: app.assignedDepartment ?? app.choice1 ?? "",
+      assignedDepartment:
+        app.acceptedAs === "delegate"
+          ? AS_DELEGATE
+          : (app.assignedDepartment ?? app.choice1 ?? ""),
       tags: app.tags ?? [],
     });
   }, [app]);
 
   if (!app) return null;
+
+  const acceptAsDelegate = review.assignedDepartment === AS_DELEGATE;
 
   const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>) =>
     startTransition(async () => {
@@ -702,7 +711,7 @@ function ApplicantDrawer({
                         onChange={(e) => setReview({ ...review, interviewAt: e.target.value })}
                       />
                     </Field>
-                    <Field label="Department to assign">
+                    <Field label="Where they land">
                       <Select
                         value={review.assignedDepartment}
                         onChange={(e) =>
@@ -716,6 +725,10 @@ function ApplicantDrawer({
                             {d._id === app.choice1 ? " (their 1st choice)" : ""}
                           </option>
                         ))}
+                        <option value={AS_DELEGATE}>
+                          {DELEGATE.singular} — no department
+                          {app.openToDelegate === false ? " (they opted out)" : ""}
+                        </option>
                       </Select>
                     </Field>
                   </div>
@@ -770,7 +783,11 @@ function ApplicantDrawer({
                           ...review,
                           reviewer: review.reviewer || null,
                           interviewAt: review.interviewAt || null,
-                          assignedDepartment: review.assignedDepartment || null,
+                          // The delegate track is not a department, so it is
+                          // stored as the absence of one.
+                          assignedDepartment: acceptAsDelegate
+                            ? null
+                            : review.assignedDepartment || null,
                         }),
                       )
                     }
@@ -863,16 +880,21 @@ function ApplicantDrawer({
                         app._id,
                         "accepted",
                         "",
-                        review.assignedDepartment || app.choice1 || undefined,
+                        acceptAsDelegate
+                          ? undefined
+                          : review.assignedDepartment || app.choice1 || undefined,
+                        acceptAsDelegate ? "delegate" : "department",
                       ),
                     )
                   }
                 >
-                  Accept
+                  Accept{acceptAsDelegate ? " as delegate" : ""}
                 </Button>
               </div>
               <p className="mt-2.5 text-center text-[11px] text-[var(--text-muted)]">
-                Accepting activates their account with the password they chose when applying.
+                {acceptAsDelegate
+                  ? "They join the club with full access to its resources, and no department."
+                  : "Accepting activates their account with the password they chose when applying."}
               </p>
             </div>
           </motion.aside>
