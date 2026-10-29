@@ -554,6 +554,11 @@ function ApplicantDrawer({
                         ? "Open to a different department."
                         : "Only wants their listed choices."}
                     </p>
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      {app.openToDelegate
+                        ? `Would join as a ${DELEGATE.singular.toLowerCase()} if no department has room.`
+                        : "Would rather not join without a department."}
+                    </p>
                   </Section>
 
                   <Section title="Sport background" icon={Dumbbell}>

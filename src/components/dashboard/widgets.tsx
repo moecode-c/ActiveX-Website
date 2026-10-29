@@ -24,7 +24,13 @@ import { Countdown, Counter } from "@/components/motion";
 import { Flame, LevelRing, Stamp } from "@/components/brand";
 import { markAnnouncementRead } from "@/app/actions/content";
 import { checkInWithEventCode } from "@/app/actions/events";
-import { EVENT_TYPES, RARITY_COLOR, type Rarity } from "@/lib/constants";
+import {
+  DELEGATE,
+  EVENT_TYPES,
+  RARITY_COLOR,
+  isDelegateTrack,
+  type Rarity,
+} from "@/lib/constants";
 import { cn, compactNumber, formatDate, formatTime, relativeTime } from "@/lib/utils";
 import type { DashboardVM } from "@/lib/member-queries";
 
@@ -119,7 +125,8 @@ export function HeroStrip({ data }: { data: DashboardVM }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-3">
                 <span className="ax-label text-[10px] text-ax-yellow">
-                  {member.departmentName ?? "Club-wide"}
+                  {member.departmentName ??
+                    (isDelegateTrack(member.membership) ? DELEGATE.singular : "Club-wide")}
                 </span>
                 <span aria-hidden className="h-0.5 flex-1 bg-white/20" />
               </div>
