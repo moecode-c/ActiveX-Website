@@ -109,6 +109,22 @@ export function Hero({ signedIn }: { signedIn: boolean }) {
                   </Button>
                 </Link>
               </motion.div>
+
+              {/* ── Slogan ─────────────────────────────────── */}
+              <motion.div
+                initial={reduced ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.78, duration: 0.6 }}
+                className="mt-12 max-w-xl border-t-2 border-white/20 pt-6"
+              >
+                <p className="font-display text-2xl leading-[0.95] sm:text-3xl">
+                  <span className="text-ax-yellow">You didn&apos;t quit.</span>{" "}
+                  <span className="text-ax-paper">You paused.</span>
+                </p>
+                <p className="ax-label mt-3 text-[12px] text-white/55">
+                  #{CLUB.subTagline}
+                </p>
+              </motion.div>
             </div>
 
             {/* ── Stamp ──────────────────────────────────── */}
