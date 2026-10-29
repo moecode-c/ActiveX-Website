@@ -14,6 +14,20 @@ import { cn } from "@/lib/utils";
 
 /* ── Reveal on scroll ──────────────────────────────────────── */
 
+/**
+ * An element that is already above the viewport when it mounts — someone
+ * landed mid-page or jumped to an anchor — never intersects, so the observer
+ * would leave it invisible forever. Checking on mount covers that case.
+ */
+function useAlreadyPassed(ref: React.RefObject<HTMLElement | null>) {
+  const [passed, setPassed] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().bottom <= 0) setPassed(true);
+  }, [ref]);
+  return passed;
+}
+
 export function Reveal({
   children,
   delay = 0,
@@ -30,14 +44,17 @@ export function Reveal({
   const reduced = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once, margin: "-60px" });
+  const passed = useAlreadyPassed(ref);
+  const show = inView || passed;
 
   return (
     <motion.div
       ref={ref}
+      data-reveal=""
       className={className}
       initial={reduced ? false : { opacity: 0, y }}
-      animate={inView ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      animate={show ? { opacity: 1, y: 0 } : undefined}
+      transition={{ duration: passed ? 0 : 0.6, delay: passed ? 0 : delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -65,13 +82,15 @@ export function Stagger({
   const reduced = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
+  const passed = useAlreadyPassed(ref);
   return (
     <motion.div
       ref={ref}
+      data-reveal=""
       className={className}
       variants={staggerParent}
       initial={reduced ? false : "hidden"}
-      animate={inView ? "show" : undefined}
+      animate={inView || passed ? "show" : undefined}
     >
       {children}
     </motion.div>

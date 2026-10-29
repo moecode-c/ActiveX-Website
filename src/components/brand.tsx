@@ -84,17 +84,79 @@ export function Logo({
   );
 }
 
+/**
+ * Each character is placed and rotated individually rather than flowed along a
+ * <textPath>, so the orientation is explicit instead of depending on how the
+ * renderer walks the arc.
+ *
+ * `place` is "top" (letters upright, heads pointing outward) or "bottom"
+ * (letters upright, heads pointing toward the centre), both reading left to
+ * right.
+ */
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+function ArcText({
+  text,
+  radius,
+  place,
+  fontSize = 13.5,
+  spread = 150,
+  fill = "#203FD7",
+}: {
+  text: string;
+  radius: number;
+  place: "top" | "bottom";
+  fontSize?: number;
+  spread?: number;
+  fill?: string;
+}) {
+  const chars = [...text];
+  const step = chars.length > 1 ? spread / (chars.length - 1) : 0;
+  // Screen parametrisation: P(a) = (100 + r·cos a, 100 + r·sin a), y grows down,
+  // so 270° is the top of the circle and 90° is the bottom.
+  const centre = place === "top" ? 270 : 90;
+  const start = place === "top" ? centre - spread / 2 : centre + spread / 2;
+
+  return (
+    <g
+      fill={fill}
+      fontSize={fontSize}
+      fontWeight={700}
+      style={{ fontFamily: "var(--font-display), sans-serif" }}
+    >
+      {chars.map((ch, i) => {
+        const angle = place === "top" ? start + i * step : start - i * step;
+        const rad = (angle * Math.PI) / 180;
+        // Rounded so the server and the browser serialise the same string —
+        // raw trig output differs in the last digit and breaks hydration.
+        const x = round(100 + radius * Math.cos(rad));
+        const y = round(100 + radius * Math.sin(rad));
+        const rotation = round(place === "top" ? angle + 90 : angle - 90);
+        return (
+          <text
+            key={`${ch}-${i}`}
+            x={x}
+            y={y}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            transform={`rotate(${rotation} ${x} ${y})`}
+          >
+            {ch === " " ? " " : ch}
+          </text>
+        );
+      })}
+    </g>
+  );
+}
+
 /** The circular "You didn't QUIT. You paused." stamp. */
 export function Stamp({
   size = 160,
   className,
-  spin = false,
 }: {
   size?: number;
   className?: string;
-  spin?: boolean;
 }) {
-  const id = React.useId().replace(/:/g, "");
   return (
     <svg
       viewBox="0 0 200 200"
@@ -104,58 +166,23 @@ export function Stamp({
       role="img"
       aria-label={`${CLUB.tagline} ${CLUB.subTagline}`}
     >
-      <defs>
-        <path
-          id={`${id}-top`}
-          d="M 100,100 m -74,0 a 74,74 0 1,1 148,0"
-          fill="none"
-        />
-        <path
-          id={`${id}-bottom`}
-          d="M 100,100 m -62,0 a 62,62 0 1,0 124,0"
-          fill="none"
-        />
-      </defs>
+      <circle cx="100" cy="100" r="94" fill="none" stroke="#203FD7" strokeWidth="3" />
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#203FD7" strokeWidth="1.2" />
+      <circle
+        cx="100"
+        cy="100"
+        r="82"
+        fill="none"
+        stroke="#203FD7"
+        strokeWidth="5"
+        strokeDasharray="5 4"
+      />
+      <circle cx="100" cy="100" r="56" fill="none" stroke="#203FD7" strokeWidth="2" />
 
-      <g className={spin ? "origin-center" : undefined}>
-        <circle cx="100" cy="100" r="94" fill="none" stroke="#203FD7" strokeWidth="3" />
-        <circle cx="100" cy="100" r="88" fill="none" stroke="#203FD7" strokeWidth="1.2" />
-        <circle
-          cx="100"
-          cy="100"
-          r="82"
-          fill="none"
-          stroke="#203FD7"
-          strokeWidth="5"
-          strokeDasharray="5 4"
-        />
-        <circle cx="100" cy="100" r="56" fill="none" stroke="#203FD7" strokeWidth="2" />
+      <ArcText text={CLUB.tagline} radius={70} place="top" spread={168} />
+      <ArcText text={CLUB.subTagline} radius={69} place="bottom" spread={86} />
 
-        <text
-          fill="#203FD7"
-          fontSize="13.5"
-          fontWeight="700"
-          letterSpacing="0.5"
-          style={{ fontFamily: "var(--font-display), sans-serif" }}
-        >
-          <textPath href={`#${id}-top`} startOffset="50%" textAnchor="middle">
-            {CLUB.tagline}
-          </textPath>
-        </text>
-        <text
-          fill="#203FD7"
-          fontSize="13.5"
-          fontWeight="700"
-          letterSpacing="1"
-          style={{ fontFamily: "var(--font-display), sans-serif" }}
-        >
-          <textPath href={`#${id}-bottom`} startOffset="50%" textAnchor="middle">
-            {CLUB.subTagline}
-          </textPath>
-        </text>
-      </g>
-
-      <g transform="translate(68 66) scale(1.0)">
+      <g transform="translate(70 70) scale(0.82)">
         <BoltMarkRaw />
       </g>
     </svg>

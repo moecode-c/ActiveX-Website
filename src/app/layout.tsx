@@ -48,6 +48,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Scroll reveals start hidden and are animated in by script. Without
+            JavaScript — including for crawlers — show everything instead. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
       </head>
       <body className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}>
         <ToastProvider>{children}</ToastProvider>
