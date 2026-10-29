@@ -3,11 +3,11 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "react-qr-code";
-import { Check, Clock, Maximize2, Search, UserCheck, X } from "lucide-react";
+import { Check, Clock, Maximize2, Search, UserCheck } from "lucide-react";
 import { Avatar, Button, Card, Chip, Field, Input, Tabs, Textarea } from "@/components/ui";
 import { Modal, useToast } from "@/components/ui/overlays";
 import { manualCheckIn } from "@/app/actions/events";
-import { cn, formatTime } from "@/lib/utils";
+import { formatTime } from "@/lib/utils";
 
 interface RosterPerson {
   _id: string;

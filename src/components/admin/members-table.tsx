@@ -51,7 +51,7 @@ import {
   levelFor,
   type Role,
 } from "@/lib/constants";
-import { cn, compactNumber, formatDate } from "@/lib/utils";
+import { compactNumber, formatDate } from "@/lib/utils";
 import type { MemberRowVM } from "@/lib/admin-queries";
 import type { DepartmentVM } from "@/lib/types";
 

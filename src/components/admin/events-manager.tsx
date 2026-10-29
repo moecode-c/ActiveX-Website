@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import {
   Button,
-  Card,
   Checkbox,
   Chip,
   EmptyState,
@@ -34,7 +33,7 @@ import {
 import { ConfirmDialog, Modal, useToast } from "@/components/ui/overlays";
 import { deleteEvent, saveEvent, setEventStatus, type EventInput } from "@/app/actions/events";
 import { EVENT_TYPES } from "@/lib/constants";
-import { cn, formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import type { EventVM } from "@/lib/types";
 
 const STATUS_COLOR: Record<string, string> = {

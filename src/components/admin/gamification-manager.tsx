@@ -3,9 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import * as Icons from "lucide-react";
-import { RotateCcw, Save, Sparkles, Trophy, Zap } from "lucide-react";
+import { RotateCcw, Save, Trophy, Zap } from "lucide-react";
 import {
-  Avatar,
   Button,
   Card,
   Chip,
@@ -30,7 +29,7 @@ import {
   type Rarity,
   type XpRuleKey,
 } from "@/lib/constants";
-import { cn, compactNumber } from "@/lib/utils";
+import { compactNumber } from "@/lib/utils";
 import type { BadgeVM } from "@/lib/types";
 import type { MemberRowVM } from "@/lib/admin-queries";
 

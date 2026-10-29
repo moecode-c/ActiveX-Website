@@ -41,7 +41,6 @@ export function QrScanner({ eventId }: { eventId: string }) {
   React.useEffect(() => {
     setSupported(typeof window !== "undefined" && "BarcodeDetector" in window);
     return () => stopCamera();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function stopCamera() {
