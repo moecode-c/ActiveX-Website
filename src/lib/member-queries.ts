@@ -24,7 +24,7 @@ import {
   levelFor,
   type MembershipTrack,
 } from "@/lib/constants";
-import { weekKey } from "@/lib/utils";
+import { ageTurningToday, isBirthdayToday, weekKey } from "@/lib/utils";
 import type { AnnouncementVM, BadgeVM, EventVM, QuizVM } from "@/lib/types";
 
 async function db() {
@@ -59,6 +59,10 @@ export interface MemberProfileVM {
   interests: string[];
   joinedAt: string;
   rank: number;
+  /** True only on the day itself — the dashboard throws them a party. */
+  birthdayToday: boolean;
+  /** The age they reach today, when the birth year is on file. */
+  turningAge: number | null;
 }
 
 export interface DashboardVM {
@@ -83,6 +87,8 @@ function demoDashboard(): DashboardVM {
     membership: "department",
     departmentName: null,
     departmentColor: "#FED501",
+    birthdayToday: false,
+    turningAge: null,
     joinedAt: new Date(Date.now() - 300 * 86400000).toISOString(),
   } as unknown as MemberProfileVM;
 
@@ -256,6 +262,8 @@ export async function getDashboard(userId: string): Promise<DashboardVM> {
       interests: user.interests ?? [],
       joinedAt: user.joinedAt,
       rank: rank + 1,
+      birthdayToday: isBirthdayToday(user.dateOfBirth),
+      turningAge: isBirthdayToday(user.dateOfBirth) ? ageTurningToday(user.dateOfBirth) : null,
     },
     level: levelFor(user.xpLifetime, DEFAULT_LEVELS),
     nextEvent,

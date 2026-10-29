@@ -11,6 +11,7 @@ import {
   Recommended,
   StreakWidget,
 } from "@/components/dashboard/widgets";
+import { BirthdayOverlay } from "@/components/dashboard/birthday";
 import { Reveal } from "@/components/motion";
 import { requireAuth } from "@/lib/auth";
 import { getDashboard } from "@/lib/member-queries";
@@ -24,6 +25,14 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      {data.member.birthdayToday && (
+        <BirthdayOverlay
+          userId={data.member._id}
+          name={data.member.name}
+          turningAge={data.member.turningAge}
+        />
+      )}
+
       <Reveal>
         <HeroStrip data={data} />
       </Reveal>

@@ -114,3 +114,51 @@ export function shuffle<T>(arr: T[], seed?: number): T[] {
 export function plural(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+/* ── Birthdays ────────────────────────────────────────────────
+   A birthday is a calendar date, not an instant. The form submits a plain
+   "YYYY-MM-DD", which parses to midnight UTC, so the UTC parts of the stored
+   value are the day the member actually typed. "Today" is read from the
+   club's own clock, the same way every other date in the app is. */
+
+function isLeapYear(year: number) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+/** Month (0-11) and day of the month, as entered. */
+export function birthdayParts(dob: Date | string | null | undefined) {
+  if (!dob) return null;
+  const d = typeof dob === "string" ? new Date(dob) : dob;
+  if (Number.isNaN(d.getTime())) return null;
+  return { month: d.getUTCMonth(), day: d.getUTCDate(), year: d.getUTCFullYear() };
+}
+
+/**
+ * Whether today is the member's birthday. Someone born on 29 February is
+ * celebrated on the 28th in a common year rather than skipped for three years
+ * at a time.
+ */
+export function isBirthdayToday(
+  dob: Date | string | null | undefined,
+  today: Date = new Date(),
+): boolean {
+  const parts = birthdayParts(dob);
+  if (!parts) return false;
+
+  const bornOnLeapDay = parts.month === 1 && parts.day === 29;
+  if (bornOnLeapDay && !isLeapYear(today.getFullYear())) {
+    return today.getMonth() === 1 && today.getDate() === 28;
+  }
+  return today.getMonth() === parts.month && today.getDate() === parts.day;
+}
+
+/** The age they reach today, or null when the birth year is not known. */
+export function ageTurningToday(
+  dob: Date | string | null | undefined,
+  today: Date = new Date(),
+): number | null {
+  const parts = birthdayParts(dob);
+  if (!parts || !parts.year) return null;
+  const age = today.getFullYear() - parts.year;
+  return age > 0 && age < 120 ? age : null;
+}
