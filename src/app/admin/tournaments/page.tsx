@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { TournamentsManager } from "@/components/admin/tournaments-manager";
 import { requirePermission } from "@/lib/auth";
 import { getAdminTournaments } from "@/lib/admin-queries";
 import { hasDB } from "@/lib/db";
 
+export const metadata: Metadata = { title: "Tournaments" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminTournamentsPage() {

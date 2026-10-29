@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { TriviaManager } from "@/components/admin/trivia-manager";
 import { Card } from "@/components/ui";
@@ -5,6 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { getAdminQuizzes } from "@/lib/admin-queries";
 import { hasDB } from "@/lib/db";
 
+export const metadata: Metadata = { title: "Trivia" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminTriviaPage() {

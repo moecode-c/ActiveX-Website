@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -18,6 +19,7 @@ import { hasDB } from "@/lib/db";
 import { formatDate, formatTime, relativeTime } from "@/lib/utils";
 import { ROLE_LABEL } from "@/lib/constants";
 
+export const metadata: Metadata = { title: "Board overview" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {

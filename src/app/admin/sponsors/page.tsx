@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { SponsorsManager } from "@/components/admin/sponsors-manager";
 import { requirePermission } from "@/lib/auth";
 import { getAdminSponsors } from "@/lib/admin-queries";
 import { hasDB } from "@/lib/db";
 
+export const metadata: Metadata = { title: "Sponsors" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminSponsorsPage() {

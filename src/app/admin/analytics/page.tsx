@@ -1,4 +1,5 @@
-import { CheckCircle2, Flame, TrendingUp, UserCheck, Users } from "lucide-react";
+import type { Metadata } from "next";
+import { CheckCircle2, Flame, UserCheck, Users } from "lucide-react";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import {
   AttendanceTrendChart,
@@ -11,6 +12,7 @@ import { requirePermission } from "@/lib/auth";
 import { getAnalytics } from "@/lib/admin-queries";
 import { hasDB } from "@/lib/db";
 
+export const metadata: Metadata = { title: "Analytics" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminAnalyticsPage() {

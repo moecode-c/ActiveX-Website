@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { RolesManager } from "@/components/admin/roles-manager";
 import { requirePermission } from "@/lib/auth";
@@ -5,6 +6,7 @@ import { getMembers } from "@/lib/admin-queries";
 import { getDepartments } from "@/lib/queries";
 import { hasDB } from "@/lib/db";
 
+export const metadata: Metadata = { title: "Roles & departments" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminRolesPage() {

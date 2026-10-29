@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { AnnouncementsManager } from "@/components/admin/announcements-manager";
 import { requirePermission } from "@/lib/auth";
@@ -5,6 +6,7 @@ import { getAdminAnnouncements } from "@/lib/admin-queries";
 import { getDepartments } from "@/lib/queries";
 import { hasDB } from "@/lib/db";
 
+export const metadata: Metadata = { title: "Announcements" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminAnnouncementsPage() {

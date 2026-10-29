@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { GamificationManager } from "@/components/admin/gamification-manager";
 import { requirePermission } from "@/lib/auth";
@@ -7,6 +8,7 @@ import { hasDB } from "@/lib/db";
 import { roleHas } from "@/lib/constants";
 import type { BadgeVM } from "@/lib/types";
 
+export const metadata: Metadata = { title: "Gamification" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminGamificationPage() {

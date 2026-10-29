@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, QrCode, Users } from "lucide-react";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
@@ -8,6 +9,7 @@ import { hasDB } from "@/lib/db";
 import { EVENT_TYPES } from "@/lib/constants";
 import { formatDate, formatTime } from "@/lib/utils";
 
+export const metadata: Metadata = { title: "Attendance" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminAttendancePage() {

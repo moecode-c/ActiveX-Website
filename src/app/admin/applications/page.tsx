@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CheckCircle2, Clock, FileText, UserCheck, XCircle } from "lucide-react";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { ApplicationsBoard } from "@/components/admin/applications-board";
@@ -9,6 +10,7 @@ import { getDepartments, getSettings } from "@/lib/queries";
 import { hasDB } from "@/lib/db";
 import { isLeadership } from "@/lib/constants";
 
+export const metadata: Metadata = { title: "Applications" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminApplicationsPage() {

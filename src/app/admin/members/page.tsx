@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { MembersTable } from "@/components/admin/members-table";
 import { requirePermission } from "@/lib/auth";
@@ -6,6 +7,7 @@ import { getDepartments } from "@/lib/queries";
 import { hasDB } from "@/lib/db";
 import { roleHas } from "@/lib/constants";
 
+export const metadata: Metadata = { title: "Members" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminMembersPage() {
