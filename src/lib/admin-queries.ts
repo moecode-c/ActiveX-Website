@@ -4,7 +4,6 @@ import {
   Application,
   Attendance,
   AuditLog,
-  Badge,
   ClubEvent,
   Department,
   Quiz,
@@ -287,13 +286,6 @@ export async function getAdminSponsors() {
   return plain<Record<string, unknown>[]>(
     await Sponsor.find().sort({ order: 1, createdAt: 1 }).lean(),
   );
-}
-
-/* ── Badges ────────────────────────────────────────────────── */
-
-export async function getAdminBadges() {
-  if (!(await db())) return demo.demoBadges;
-  return plain<Record<string, unknown>[]>(await Badge.find().sort({ order: 1 }).lean());
 }
 
 /* ── Audit ─────────────────────────────────────────────────── */

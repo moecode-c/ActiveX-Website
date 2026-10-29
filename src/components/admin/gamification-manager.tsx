@@ -3,25 +3,29 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import * as Icons from "lucide-react";
-import { RotateCcw, Save, Trophy, Zap } from "lucide-react";
+import { Pencil, Plus, RotateCcw, Save, Trash2, Trophy, Zap } from "lucide-react";
 import {
   Button,
   Card,
+  Checkbox,
   Chip,
   Field,
   Input,
   PanelHead,
   Select,
   Tabs,
+  Textarea,
 } from "@/components/ui";
 import { ConfirmDialog, Modal, useToast } from "@/components/ui/overlays";
 import { DangerNote } from "@/components/admin/shell";
 import { LevelRing } from "@/components/brand";
-import { saveXpRules } from "@/app/actions/content";
+import { deleteBadge, saveBadge, saveXpRules } from "@/app/actions/content";
 import { createSeason, toggleBadge } from "@/app/actions/members";
 import {
+  BADGE_METRICS,
   DEFAULT_LEVELS,
   DEFAULT_XP_RULES,
+  RARITIES,
   RARITY_COLOR,
   XP_RULE_KEYS,
   XP_RULE_LABEL,
@@ -29,7 +33,7 @@ import {
   type Rarity,
   type XpRuleKey,
 } from "@/lib/constants";
-import { compactNumber } from "@/lib/utils";
+import { cn, compactNumber } from "@/lib/utils";
 import type { BadgeVM } from "@/lib/types";
 import type { MemberRowVM } from "@/lib/admin-queries";
 
@@ -45,6 +49,7 @@ export function GamificationManager({
   badges,
   members,
   canEditRules,
+  canManageBadges,
   canManageSeasons,
   activeSeason,
 }: {
@@ -53,6 +58,7 @@ export function GamificationManager({
   badges: BadgeVM[];
   members: MemberRowVM[];
   canEditRules: boolean;
+  canManageBadges: boolean;
   canManageSeasons: boolean;
   activeSeason: { name: string; startsAt: string } | null;
 }) {
@@ -78,7 +84,9 @@ export function GamificationManager({
       {tab === "levels" && (
         <LevelsEditor xpRules={xpRules} levels={levels} canEdit={canEditRules} />
       )}
-      {tab === "badges" && <BadgesPanel badges={badges} members={members} />}
+      {tab === "badges" && (
+        <BadgesPanel badges={badges} members={members} canManage={canManageBadges} />
+      )}
       {tab === "seasons" && <SeasonsPanel activeSeason={activeSeason} />}
     </>
   );
@@ -302,19 +310,99 @@ function LevelsEditor({
 
 /* ── Badges ────────────────────────────────────────────────── */
 
-function BadgesPanel({ badges, members }: { badges: BadgeVM[]; members: MemberRowVM[] }) {
+interface BadgeForm {
+  name: string;
+  description: string;
+  icon: string;
+  rarity: Rarity;
+  /** Earned by hitting a number, rather than handed out by the board. */
+  auto: boolean;
+  metric: string;
+  gte: number;
+}
+
+const EMPTY_BADGE: BadgeForm = {
+  name: "",
+  description: "",
+  icon: "Award",
+  rarity: "common",
+  auto: false,
+  metric: BADGE_METRICS[0].key,
+  gte: 5,
+};
+
+/** A starting shelf to click through — any Lucide name still works typed in. */
+const ICON_SUGGESTIONS = [
+  "Award", "Trophy", "Medal", "Crown", "Star", "Sparkles", "Flame", "Zap",
+  "Target", "Rocket", "Heart", "HeartHandshake", "Users", "Dumbbell", "Timer",
+  "Sunrise", "Moon", "Brain", "ShieldCheck", "CalendarCheck", "RotateCcw", "Mountain",
+];
+
+function BadgesPanel({
+  badges,
+  members,
+  canManage,
+}: {
+  badges: BadgeVM[];
+  members: MemberRowVM[];
+  canManage: boolean;
+}) {
   const router = useRouter();
   const { toast } = useToast();
   const [pending, startTransition] = React.useTransition();
   const [awarding, setAwarding] = React.useState<BadgeVM | null>(null);
   const [memberId, setMemberId] = React.useState("");
+  const [editor, setEditor] = React.useState<{ open: boolean; id?: string }>({ open: false });
+  const [form, setForm] = React.useState<BadgeForm>(EMPTY_BADGE);
+  const [deleting, setDeleting] = React.useState<BadgeVM | null>(null);
+
+  const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>) =>
+    startTransition(async () => {
+      const res = await fn();
+      if (res.ok) {
+        toast(res.message ?? "Done.", "success");
+        setEditor({ open: false });
+        setDeleting(null);
+        router.refresh();
+      } else toast(res.error ?? "Something went wrong.", "error");
+    });
+
+  const openEditor = (b?: BadgeVM) => {
+    setForm(
+      b
+        ? {
+            name: b.name,
+            description: b.description,
+            icon: b.icon,
+            rarity: b.rarity,
+            auto: Boolean(b.condition),
+            metric: b.condition?.metric ?? EMPTY_BADGE.metric,
+            gte: b.condition?.gte ?? EMPTY_BADGE.gte,
+          }
+        : EMPTY_BADGE,
+    );
+    setEditor({ open: true, id: b?._id });
+  };
 
   return (
     <>
-      <DangerNote>
-        Badge definitions are fixed and shipped with the platform — you can award or revoke them,
-        but not create or edit them.
-      </DangerNote>
+      {canManage ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-xl text-sm text-[var(--text-muted)]">
+            The badges members chase. Give one a condition and it is awarded on its own the next
+            time that member&apos;s activity is checked; leave it off and it stays yours to hand
+            out.
+          </p>
+          <Button variant="spark" icon={<Plus className="size-4" />} onClick={() => openEditor()}>
+            New badge
+          </Button>
+        </div>
+      ) : (
+        <DangerNote>
+          You can award or revoke badges. Creating, editing and deleting them is the President and
+          Vice President&apos;s call.
+        </DangerNote>
+      )}
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {badges.map((b) => {
@@ -333,19 +421,43 @@ function BadgesPanel({ badges, members }: { badges: BadgeVM[]; members: MemberRo
                 >
                   <LucideIcon name={b.icon} className="size-5" />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="font-display text-sm">{b.name}</p>
-                  <Chip color={color} className="mt-1 capitalize">
-                    {b.rarity}
-                  </Chip>
+                  <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <Chip color={color} className="capitalize">
+                      {b.rarity}
+                    </Chip>
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      {b.holders ?? 0} held
+                    </span>
+                  </span>
                 </div>
+
+                {canManage && (
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      onClick={() => openEditor(b)}
+                      title={`Edit ${b.name}`}
+                      className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                    >
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button
+                      onClick={() => setDeleting(b)}
+                      title={`Delete ${b.name}`}
+                      className="p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <p className="relative mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
                 {b.description}
               </p>
 
-              <div className="relative mt-3 flex items-center justify-between border-t-2 border-[var(--border)] pt-3">
+              <div className="relative mt-3 flex items-center justify-between gap-2 border-t-2 border-[var(--border)] pt-3">
                 <span className="text-[11px] text-[var(--text-muted)]">
                   {b.condition
                     ? `Auto at ${b.condition.metric.replace(/_/g, " ")} ≥ ${b.condition.gte}`
@@ -406,6 +518,156 @@ function BadgesPanel({ badges, members }: { badges: BadgeVM[]; members: MemberRo
           </Select>
         </Field>
       </Modal>
+
+      <Modal
+        open={editor.open}
+        onClose={() => setEditor({ open: false })}
+        title={editor.id ? `Edit ${form.name}` : "New badge"}
+        description="Members see the name, the icon and the description — write the description as the thing they have to do."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditor({ open: false })}>
+              Cancel
+            </Button>
+            <Button
+              variant="spark" loading={pending}
+              disabled={!form.name.trim() || !form.description.trim()}
+              onClick={() =>
+                run(() =>
+                  saveBadge({
+                    id: editor.id,
+                    name: form.name,
+                    description: form.description,
+                    icon: form.icon,
+                    rarity: form.rarity,
+                    condition: form.auto ? { metric: form.metric, gte: form.gte } : null,
+                  }),
+                )
+              }
+            >
+              Save badge
+            </Button>
+          </>
+        }
+      >
+        <div className="grid gap-x-5 sm:grid-cols-2">
+          <Field label="Name" required>
+            <Input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Iron Streak"
+            />
+          </Field>
+          <Field label="Rarity" required hint="Sets the colour, and the shine on legendary.">
+            <Select
+              value={form.rarity}
+              onChange={(e) => setForm({ ...form, rarity: e.target.value as Rarity })}
+            >
+              {RARITIES.map((r) => (
+                <option key={r} value={r} className="capitalize">
+                  {r[0].toUpperCase() + r.slice(1)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Description" required className="sm:col-span-2">
+            <Textarea
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="Held an 8-week participation streak."
+            />
+          </Field>
+
+          <Field
+            label="Icon" className="sm:col-span-2"
+            hint={
+              (Icons as unknown as Record<string, unknown>)[form.icon]
+                ? "Any Lucide icon name works."
+                : `No Lucide icon called "${form.icon}" — the award icon is used instead.`
+            }
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className="flex size-11 shrink-0 items-center justify-center border-2 border-[var(--border)]" style={{
+                  background: `color-mix(in srgb, ${RARITY_COLOR[form.rarity]} 16%, transparent)`,
+                  color: RARITY_COLOR[form.rarity],
+                }}
+              >
+                <LucideIcon name={form.icon} className="size-5" />
+              </span>
+              <Input
+                value={form.icon}
+                onChange={(e) => setForm({ ...form, icon: e.target.value })}
+                placeholder="Flame"
+              />
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {ICON_SUGGESTIONS.map((name) => (
+                <button
+                  key={name}
+                  type="button" title={name}
+                  onClick={() => setForm({ ...form, icon: name })}
+                  className={cn(
+                    "flex size-9 items-center justify-center border-2 transition-colors",
+                    form.icon === name
+                      ? "border-[var(--text)] text-[var(--text)]"
+                      : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]",
+                  )}
+                >
+                  <LucideIcon name={name} className="size-4" />
+                </button>
+              ))}
+            </div>
+          </Field>
+
+          <div className="sm:col-span-2">
+            <Checkbox
+              checked={form.auto}
+              onChange={(e) => setForm({ ...form, auto: e.target.checked })}
+              label="Award it automatically when a member hits a number"
+            />
+          </div>
+
+          {form.auto && (
+            <>
+              <Field label="Measured on" required>
+                <Select
+                  value={form.metric}
+                  onChange={(e) => setForm({ ...form, metric: e.target.value })}
+                >
+                  {BADGE_METRICS.map((m) => (
+                    <option key={m.key} value={m.key}>
+                      {m.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="At least" required hint="The badge lands the first time they reach it.">
+                <Input
+                  type="number" min={1}
+                  value={form.gte}
+                  onChange={(e) => setForm({ ...form, gte: Number(e.target.value) })}
+                />
+              </Field>
+            </>
+          )}
+        </div>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        title={`Delete ${deleting?.name}?`}
+        message={
+          deleting?.holders
+            ? `${deleting.holders} member${deleting.holders === 1 ? " has" : "s have"} earned this. Deleting it takes ${deleting.holders === 1 ? "that award" : "those awards"} off their profile${deleting.holders === 1 ? "" : "s"} too, and that cannot be undone.`
+            : "Nobody holds this one yet, so nothing comes off a profile. It disappears from the badge wall."
+        }
+        confirmLabel="Delete badge" danger
+        loading={pending}
+        onConfirm={() => run(() => deleteBadge(deleting!._id!))}
+      />
     </>
   );
 }

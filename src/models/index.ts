@@ -337,7 +337,7 @@ export type XpLedgerDoc = InferSchemaType<typeof xpLedgerSchema> & { _id: mongoo
 export const XpLedger = model<XpLedgerDoc>("XpLedger", xpLedgerSchema);
 
 /* ═══════════════════════════════════════════════════════════════
-   Badges — definitions seeded, never edited in the admin
+   Badges — seeded with a starting set, then the President and VP's to run
    ═══════════════════════════════════════════════════════════════ */
 
 const badgeSchema = new Schema(

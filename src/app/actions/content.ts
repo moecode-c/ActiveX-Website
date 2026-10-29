@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { connectDB, hasDB } from "@/lib/db";
-import { Announcement, AnnouncementRead, Settings, Sponsor } from "@/models";
+import { Announcement, AnnouncementRead, Badge, Settings, Sponsor, UserBadge } from "@/models";
 import { assertPermission, audit, getSession } from "@/lib/auth";
+import { BADGE_METRICS, RARITIES, type Rarity } from "@/lib/constants";
 import { randomCode, slugify } from "@/lib/utils";
 import type { ActionResult } from "@/app/actions/events";
 
@@ -252,4 +253,115 @@ export async function saveXpRules(
   revalidatePath("/admin/gamification");
   revalidatePath("/leaderboard");
   return { ok: true, message: "XP rules saved. New awards use these values." };
+}
+
+/* ── Badges ────────────────────────────────────────────────── */
+
+export interface BadgeInput {
+  id?: string;
+  name: string;
+  description: string;
+  icon: string;
+  rarity: string;
+  /** null — or left off — means the badge is awarded by hand. */
+  condition?: { metric: string; gte: number } | null;
+}
+
+export async function saveBadge(input: BadgeInput): Promise<ActionResult> {
+  if (!hasDB()) return noDb();
+  const session = await assertPermission("badges.manage");
+
+  const name = input.name.trim();
+  if (!name) return { ok: false, error: "Name the badge." };
+  if (!input.description.trim()) {
+    return { ok: false, error: "Say what it takes to earn it — members read this." };
+  }
+  if (!RARITIES.includes(input.rarity as Rarity)) {
+    return { ok: false, error: "Pick a rarity." };
+  }
+
+  let condition: { metric: string; gte: number } | null = null;
+  if (input.condition) {
+    // A condition on a metric nothing measures would never fire, and the badge
+    // would sit there looking earnable forever.
+    if (!BADGE_METRICS.some((m) => m.key === input.condition!.metric)) {
+      return { ok: false, error: "That metric is not one the platform measures." };
+    }
+    if (!Number.isFinite(input.condition.gte) || input.condition.gte < 1) {
+      return { ok: false, error: "The threshold has to be at least 1." };
+    }
+    condition = { metric: input.condition.metric, gte: Math.round(input.condition.gte) };
+  }
+
+  await connectDB();
+  const doc = {
+    name,
+    description: input.description.trim(),
+    icon: input.icon.trim() || "Award",
+    rarity: input.rarity,
+    condition,
+  };
+
+  if (input.id) {
+    // The slug stays put: grants, the seed and awardBadge() all go by it.
+    const updated = await Badge.findByIdAndUpdate(input.id, doc, { new: true });
+    if (!updated) return { ok: false, error: "Badge not found." };
+  } else {
+    let slug = slugify(name);
+    if (await Badge.exists({ slug })) slug = `${slug}-${randomCode(3).toLowerCase()}`;
+    const last = await Badge.findOne().sort({ order: -1 }).select("order").lean();
+    await Badge.create({ ...doc, slug, order: (last?.order ?? 0) + 1 });
+  }
+
+  await audit({
+    actor: session,
+    action: input.id ? "badge.update" : "badge.create",
+    entityType: "Badge",
+    entityId: input.id,
+    summary: `${input.id ? "Edited" : "Created"} badge ${name}`,
+    after: doc,
+  });
+
+  revalidatePath("/admin/gamification");
+  revalidatePath("/dashboard/progress");
+  revalidatePath("/");
+  return {
+    ok: true,
+    message: condition
+      ? "Badge saved. Members earn it the next time their activity is checked."
+      : "Badge saved.",
+  };
+}
+
+export async function deleteBadge(id: string): Promise<ActionResult> {
+  if (!hasDB()) return noDb();
+  const session = await assertPermission("badges.manage");
+  await connectDB();
+
+  const badge = await Badge.findById(id);
+  if (!badge) return { ok: false, error: "Badge not found." };
+
+  // The grants go with it. Leaving them behind would put rows on member
+  // profiles pointing at a badge that no longer exists.
+  const { deletedCount } = await UserBadge.deleteMany({ badge: badge._id });
+  await badge.deleteOne();
+
+  await audit({
+    actor: session,
+    action: "badge.delete",
+    entityType: "Badge",
+    entityId: id,
+    summary: `Deleted badge ${badge.name}, taking ${deletedCount} award${deletedCount === 1 ? "" : "s"} with it`,
+    before: { slug: badge.slug, name: badge.name, holders: deletedCount },
+  });
+
+  revalidatePath("/admin/gamification");
+  revalidatePath("/dashboard/progress");
+  revalidatePath("/");
+  return {
+    ok: true,
+    message: deletedCount
+      ? `Badge deleted, along with ${deletedCount} award${deletedCount === 1 ? "" : "s"}.`
+      : "Badge deleted.",
+  };
 }

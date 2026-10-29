@@ -70,6 +70,7 @@ export const PERMISSIONS = [
   "members.reset_password",
   "audit.view",
   "xp.rules",
+  "badges.manage",
   "seasons.manage",
   "settings.manage",
 ] as const;
@@ -98,6 +99,9 @@ const VP_EXTRA: Permission[] = [
   "members.suspend",
   "members.reset_password",
   "audit.view",
+  // What a badge is for is a club-wide call, so it stops at the two of them.
+  // Awarding one ("xp.award") stays open to every head.
+  "badges.manage",
 ];
 
 const PRESIDENT_EXTRA: Permission[] = [
@@ -210,7 +214,10 @@ export const XP_RULE_LABEL: Record<XpRuleKey, string> = {
   trivia_win: "Trivia night win",
 };
 
-/* ── Badges (fixed, seeded — not editable in the admin) ───────── */
+/* ── Badges ───────────────────────────────────────────────────
+   The set below is what the seed ships with. The President and Vice
+   President can add to it, edit it and remove from it in the admin, so
+   treat these as the opening line-up rather than the whole catalogue. */
 
 export const RARITIES = ["common", "rare", "epic", "legendary"] as const;
 export type Rarity = (typeof RARITIES)[number];
@@ -221,6 +228,27 @@ export const RARITY_COLOR: Record<Rarity, string> = {
   epic: "#7C5CD6",
   legendary: "#FED501",
 };
+
+/**
+ * What a badge condition can be measured against: exactly the keys
+ * computeMetrics() returns. A condition on anything else would never fire, so
+ * the editor offers only these — and the two nothing measures yet say so
+ * rather than looking like a working trigger.
+ */
+export const BADGE_METRICS = [
+  { key: "attendance_count", label: "Check-ins" },
+  { key: "volunteer_hours", label: "Volunteer hours" },
+  { key: "streak_weeks", label: "Streak weeks — best run" },
+  { key: "team_events", label: "Training and match sessions" },
+  { key: "late_sessions", label: "Sessions starting after 8 PM" },
+  { key: "comebacks", label: "Comebacks — a 30-day gap, then back" },
+  { key: "trivia_wins", label: "Trivia nights scored" },
+  { key: "tournament_wins", label: "Named match MVP — 0 or 1" },
+  { key: "first_checkins", label: "First to check in — not measured yet" },
+  { key: "perfect_months", label: "Perfect months — not measured yet" },
+] as const;
+
+export type BadgeMetric = (typeof BADGE_METRICS)[number]["key"];
 
 export interface BadgeDef {
   slug: string;
