@@ -19,7 +19,13 @@ import {
   XpLedger,
 } from "@/models";
 import * as demo from "@/lib/demo";
-import { DEFAULT_LEVELS, DEFAULT_XP_RULES } from "@/lib/constants";
+import {
+  DEFAULT_LEVELS,
+  DEFAULT_XP_RULES,
+  DELEGATE,
+  isDelegateTrack,
+  type MembershipTrack,
+} from "@/lib/constants";
 import type {
   AdminOverviewVM,
   AnnouncementVM,
@@ -216,13 +222,24 @@ async function withRegistrationCounts(events: unknown[]): Promise<EventVM[]> {
 
 /* ── Leaderboard ───────────────────────────────────────────── */
 
+/**
+ * The board ranks every active member, delegates included — XP is earned the
+ * same way whether or not someone sits in a department. Pass `track: "delegate"`
+ * to narrow it to delegates, who have no department to filter on.
+ */
 export async function getLeaderboard(
-  opts: { scope?: "season" | "lifetime" | "month"; department?: string; limit?: number } = {},
+  opts: {
+    scope?: "season" | "lifetime" | "month";
+    department?: string;
+    track?: MembershipTrack;
+    limit?: number;
+  } = {},
 ): Promise<LeaderVM[]> {
-  const { scope = "season", department, limit = 50 } = opts;
+  const { scope = "season", department, track, limit = 50 } = opts;
 
   if (!(await db())) {
     let rows = [...demo.demoLeaderboard];
+    if (track) rows = rows.filter((r) => (r.track ?? "department") === track);
     if (department) rows = rows.filter((r) => r.department === department);
     if (scope === "lifetime") rows.sort((a, b) => b.xpLifetime - a.xpLifetime);
     return rows.slice(0, limit).map((r, i) => ({ ...r, rank: i + 1 })) as LeaderVM[];
@@ -248,6 +265,7 @@ export async function getLeaderboard(
         name: r.user.name,
         username: r.user.username,
         avatar: r.user.avatar,
+        track: isDelegateTrack(r.user.membership) ? "delegate" : "department",
         xpSeason: r.xp,
         xpLifetime: r.user.xpLifetime,
         streakWeeks: r.user.streakWeeks,
@@ -260,22 +278,30 @@ export async function getLeaderboard(
   const sortField = scope === "lifetime" ? "xpLifetime" : "xpSeason";
   const filter: Record<string, unknown> = { status: "active" };
   if (department) filter.department = department;
+  // Accounts seeded before the delegate track have no `membership` field, so
+  // "department" has to take in the ones where it is missing.
+  if (track === "delegate") filter.membership = "delegate";
+  else if (track === "department") filter.membership = { $ne: "delegate" };
 
   const users = await User.find(filter)
     .sort({ [sortField]: -1 })
     .limit(limit)
     .populate("department", "name color")
-    .select("name username avatar xpSeason xpLifetime streakWeeks attendanceCount department")
+    .select(
+      "name username avatar xpSeason xpLifetime streakWeeks attendanceCount department membership",
+    )
     .lean();
 
   return plain<LeaderVM[]>(
     users.map((u, i) => {
       const dept = u.department as unknown as { name?: string; color?: string } | null;
+      const delegate = isDelegateTrack(u.membership);
       return {
         ...u,
         rank: i + 1,
-        department: dept?.name ?? null,
-        departmentColor: dept?.color ?? "#203FD7",
+        track: delegate ? "delegate" : "department",
+        department: delegate ? null : (dept?.name ?? null),
+        departmentColor: delegate ? DELEGATE.color : (dept?.color ?? "#203FD7"),
         change: 0,
       };
     }),

@@ -8,13 +8,17 @@ import { Avatar, Card, Chip, Tabs, TableWrap, Th, Td, EmptyState } from "@/compo
 import { Flame } from "@/components/brand";
 import { Counter } from "@/components/motion";
 import { cn, compactNumber } from "@/lib/utils";
-import { DEFAULT_LEVELS, levelFor } from "@/lib/constants";
+import { DEFAULT_LEVELS, DELEGATE, isDelegateTrack, levelFor } from "@/lib/constants";
 import type { LeaderRowData } from "@/components/cards";
 
 const PODIUM_ORDER = [1, 0, 2]; // left to right: 2nd, 1st, 3rd
 // Indexed by finishing position, not by the order above: 1st stands tallest.
 const PODIUM_HEIGHT = ["h-32", "h-24", "h-16"];
 const MEDAL = ["#FED501", "#C0C7D6", "#CD7F32"];
+
+// Filter keys that are not a department name.
+const ALL = "all";
+const DELEGATES = "__delegates";
 
 export function Podium({ rows }: { rows: LeaderRowData[] }) {
   const top = rows.slice(0, 3);
@@ -40,8 +44,10 @@ export function Podium({ rows }: { rows: LeaderRowData[] }) {
               ring={MEDAL[idx]}
             />
             <p className="mt-3 line-clamp-1 text-center text-sm font-semibold">{row.name}</p>
-            {row.department && (
-              <span className="mt-0.5 text-[11px] text-[var(--text-muted)]">{row.department}</span>
+            {(row.department || isDelegateTrack(row.track)) && (
+              <span className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                {row.department ?? DELEGATE.singular}
+              </span>
             )}
             <div
               className={cn("mt-3 flex w-full flex-col items-center justify-center  border border-b-0",
@@ -163,6 +169,8 @@ export function LeaderboardTable({
                   <Td className="hidden sm:table-cell">
                     {row.department ? (
                       <Chip color={row.departmentColor}>{row.department}</Chip>
+                    ) : isDelegateTrack(row.track) ? (
+                      <Chip color={DELEGATE.color}>{DELEGATE.singular}</Chip>
                     ) : (
                       <span className="text-xs text-[var(--text-muted)]">Board</span>
                     )}
@@ -201,13 +209,31 @@ export function LeaderboardView({
   currentUserId?: string;
 }) {
   const [scope, setScope] = React.useState("season");
-  const [dept, setDept] = React.useState<string>("all");
+  const [group, setGroup] = React.useState<string>(ALL);
 
   const base = scope === "season" ? season : lifetime;
+
+  /** Departments, plus delegates — who rank here without belonging to one. */
+  const groups = React.useMemo(() => {
+    const all = [
+      { key: ALL, label: "All members", color: null as string | null },
+      ...departments.map((d) => ({ key: d.name, label: d.name, color: d.color })),
+    ];
+    if (base.some((r) => isDelegateTrack(r.track))) {
+      all.push({ key: DELEGATES, label: DELEGATE.name, color: DELEGATE.color });
+    }
+    return all;
+  }, [departments, base]);
+
   const rows = React.useMemo(() => {
-    const filtered = dept === "all" ? base : base.filter((r) => r.department === dept);
+    const filtered =
+      group === ALL
+        ? base
+        : group === DELEGATES
+          ? base.filter((r) => isDelegateTrack(r.track))
+          : base.filter((r) => r.department === group);
     return filtered.map((r, i) => ({ ...r, rank: i + 1 }));
-  }, [base, dept]);
+  }, [base, group]);
 
   return (
     <div className="space-y-6">
@@ -221,32 +247,25 @@ export function LeaderboardView({
           onChange={setScope}
         />
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-          <button
-            onClick={() => setDept("all")}
-            className={cn("ax-label shrink-0 border-2 px-3 py-2 text-[10px] transition-all active:translate-y-0.5",
-              dept === "all"
-                ? "border-ax-ink bg-ax-ink text-ax-paper shadow-[3px_3px_0_0_var(--edge)]"
-                : "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]",
-            )}
-          >
-            All departments
-          </button>
-          {departments.map((d) => (
-            <button
-              key={d.name}
-              onClick={() => setDept(d.name)}
-              className={cn("ax-label shrink-0 border-2 px-3 py-2 text-[10px] transition-all active:translate-y-0.5",
-                dept === d.name
-                  ? "text-white shadow-[3px_3px_0_0_var(--edge)]"
-                  : "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]",
-              )}
-              style={
-                dept === d.name ? { background: d.color, borderColor: d.color } : undefined
-              }
-            >
-              {d.name}
-            </button>
-          ))}
+          {groups.map((g) => {
+            const active = group === g.key;
+            return (
+              <button
+                key={g.key}
+                onClick={() => setGroup(g.key)}
+                className={cn("ax-label shrink-0 border-2 px-3 py-2 text-[10px] transition-all active:translate-y-0.5",
+                  !active
+                    ? "border-[var(--border-soft)] text-[var(--text-muted)] hover:border-[var(--border)] hover:text-[var(--text)]"
+                    : g.color
+                      ? "text-white shadow-[3px_3px_0_0_var(--edge)]"
+                      : "border-ax-ink bg-ax-ink text-ax-paper shadow-[3px_3px_0_0_var(--edge)]",
+                )}
+                style={active && g.color ? { background: g.color, borderColor: g.color } : undefined}
+              >
+                {g.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 

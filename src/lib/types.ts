@@ -6,7 +6,7 @@
  * single stable shape instead of a union.
  */
 
-import type { Rarity } from "@/lib/constants";
+import type { MembershipTrack, Rarity } from "@/lib/constants";
 
 export interface DepartmentVM {
   _id: string;
@@ -59,8 +59,11 @@ export interface LeaderVM {
   name: string;
   username?: string;
   avatar?: string;
+  /** Null for delegates and for the President and Vice President. */
   department?: string | null;
   departmentColor?: string;
+  /** "delegate" means they rank without belonging to a department. */
+  track?: MembershipTrack;
   xpSeason: number;
   xpLifetime?: number;
   streakWeeks?: number;

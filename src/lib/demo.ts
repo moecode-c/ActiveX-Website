@@ -7,7 +7,7 @@
  * script has run, real data takes over and nothing here is used.
  */
 
-import { BADGES, DEPARTMENTS } from "@/lib/constants";
+import { BADGES, DELEGATE, DEPARTMENTS } from "@/lib/constants";
 
 const now = Date.now();
 const days = (n: number) => new Date(now + n * 86400000).toISOString();
@@ -144,20 +144,27 @@ const names = [
   "Laila Samir",
 ];
 
-export const demoLeaderboard = names.map((name, i) => ({
+/** Delegates sit on the board with everyone else and hold no department. */
+const delegateIndices = new Set([3, 6, 9, 11]);
+
+export const demoLeaderboard = names.map((name, i) => {
+  const delegate = delegateIndices.has(i);
+  return {
   _id: `user-${i + 1}`,
   rank: i + 1,
   name,
   username: name.toLowerCase().replace(/\s+/g, "."),
   avatar: "",
-  department: demoDepartments[i % demoDepartments.length].name,
-  departmentColor: demoDepartments[i % demoDepartments.length].color,
+  track: (delegate ? "delegate" : "department") as "delegate" | "department",
+  department: delegate ? null : demoDepartments[i % demoDepartments.length].name,
+  departmentColor: delegate ? DELEGATE.color : demoDepartments[i % demoDepartments.length].color,
   xpSeason: 9400 - i * 640 - (i % 3) * 110,
   xpLifetime: 15200 - i * 810,
   streakWeeks: Math.max(0, 11 - i),
   attendanceCount: 64 - i * 4,
   change: [0, 2, -1, 1, 0, 3, -2, 0, 1, -1, 0, 2][i],
-}));
+  };
+});
 
 export const demoSponsors = [
   {
