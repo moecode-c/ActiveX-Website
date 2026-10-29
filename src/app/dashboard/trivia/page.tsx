@@ -1,7 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brain, Trophy } from "lucide-react";
-import { Avatar, Button, Card, Chip, EmptyState, TableWrap, Td, Th } from "@/components/ui";
+import {
+  Avatar,
+  Button,
+  Card,
+  Chip,
+  EmptyState,
+  PanelHead,
+  TableWrap,
+  Td,
+  Th,
+} from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { Countdown, Reveal } from "@/components/motion";
 import { requireAuth } from "@/lib/auth";
 import { getOpenQuizzes } from "@/lib/queries";
@@ -29,18 +40,15 @@ export default async function DashboardTriviaPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Trivia</h1>
-        <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-          Answer any time inside the window. One attempt each, and finishing faster scores more.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Dashboard"
+        title="Trivia"
+        description="Answer any time inside the window. One attempt each, and finishing faster scores more."
+        className="py-0 pb-7 sm:py-0 sm:pb-8"
+      />
 
       <section>
-        <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold">
-          <Brain className="size-4" />
-          Trivia nights
-        </h2>
+        <PanelHead title="Trivia nights" icon={<Brain className="size-4" />} />
 
         {!quizzes.length ? (
           <EmptyState
@@ -66,7 +74,7 @@ export default async function DashboardTriviaPage() {
                       {published ? "Results out" : isOpen ? "Open now" : "Scheduled"}
                     </Chip>
 
-                    <h3 className="mt-3 font-display text-lg font-bold">{q.title}</h3>
+                    <h3 className="mt-3 font-display text-xl leading-[0.98]">{q.title}</h3>
                     <p className="mt-1.5 flex-1 text-sm text-[var(--text-muted)]">
                       {q.description}
                     </p>
@@ -126,18 +134,16 @@ export default async function DashboardTriviaPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold">
-          <Trophy className="size-4" />
-          Trivia Cup
-        </h2>
-        <p className="mb-4 text-sm text-[var(--text-muted)]">
-          Cumulative scores across every trivia night this season.
-        </p>
+        <PanelHead
+          title="Trivia Cup"
+          icon={<Trophy className="size-4" />}
+          sub="Cumulative scores across every trivia night this season"
+        />
 
         {cup.length ? (
           <TableWrap>
             <table className="w-full">
-              <thead className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+              <thead className="border-b-2 border-[var(--border)] bg-[var(--bg-subtle)]">
                 <tr>
                   <Th className="w-14">#</Th>
                   <Th>Member</Th>
@@ -149,16 +155,17 @@ export default async function DashboardTriviaPage() {
                 {cup.map((row: { rank: number; name: string; avatar: string; total: number; nights: number }) => (
                   <tr
                     key={`${row.rank}-${row.name}`}
-                    className="border-b border-[var(--border)] last:border-0"
+                    className="border-b-2 border-[var(--border)] last:border-0"
                   >
                     <Td>
                       <span
-                        className="flex size-7 items-center justify-center font-display text-xs font-bold" style={{
+                        className="ax-figure flex size-8 items-center justify-center border-2 border-[var(--border)] text-base"
+                        style={{
                           background: medals[row.rank - 1] ?? "var(--bg-subtle)",
                           color: row.rank <= 3 ? "#0B1033" : "var(--text-muted)",
                         }}
                       >
-                        {row.rank}
+                        {String(row.rank).padStart(2, "0")}
                       </span>
                     </Td>
                     <Td>
@@ -168,9 +175,7 @@ export default async function DashboardTriviaPage() {
                       </span>
                     </Td>
                     <Td className="text-center text-sm tabular-nums">{row.nights}</Td>
-                    <Td className="text-right font-display font-bold tabular-nums">
-                      {row.total}
-                    </Td>
+                    <Td className="ax-figure text-right text-xl">{row.total}</Td>
                   </tr>
                 ))}
               </tbody>

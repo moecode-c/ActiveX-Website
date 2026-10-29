@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarCheck2 } from "lucide-react";
-import { Button, Card, Chip, EmptyState, Stat, TableWrap, Td, Th } from "@/components/ui";
+import { Button, Chip, EmptyState, Stat, TableWrap, Td, Th } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/motion";
 import { requireAuth } from "@/lib/auth";
 import { getDashboard } from "@/lib/member-queries";
@@ -29,12 +30,12 @@ export default async function ActivitiesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">My activities</h1>
-        <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-          Everything you have registered for, and how it went.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Dashboard"
+        title="My activities"
+        description="Everything you have registered for, and how it went."
+        className="py-0 pb-7 sm:py-0 sm:pb-8"
+      />
 
       <div className="grid gap-4 sm:grid-cols-4">
         <Stat label="Upcoming" value={upcoming.length} accent="#203FD7" />
@@ -62,7 +63,7 @@ export default async function ActivitiesPage() {
         <Reveal>
           <TableWrap>
             <table className="w-full">
-              <thead className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+              <thead className="border-b-2 border-[var(--border)] bg-[var(--bg-subtle)]">
                 <tr>
                   <Th>Event</Th>
                   <Th className="hidden sm:table-cell">Type</Th>
@@ -78,7 +79,7 @@ export default async function ActivitiesPage() {
                   return (
                     <tr
                       key={e._id}
-                      className="border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
+                      className="border-b-2 border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]"
                     >
                       <Td>
                         <Link

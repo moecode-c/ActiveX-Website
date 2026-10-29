@@ -6,7 +6,8 @@ import {
   SportRadarChart,
   XpOverTimeChart,
 } from "@/components/admin/charts";
-import { Card, Chip, Progress, Stat } from "@/components/ui";
+import { Card, Chip, PanelHead, Progress, Stat } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/motion";
 import { requireAuth } from "@/lib/auth";
 import { getMemberAnalytics, getDashboard } from "@/lib/member-queries";
@@ -26,12 +27,12 @@ export default async function MemberAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">My stats</h1>
-        <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-          How you have actually shown up this season.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Dashboard"
+        title="My stats"
+        description="How you have actually shown up this season."
+        className="py-0 pb-7 sm:py-0 sm:pb-8"
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
@@ -61,20 +62,14 @@ export default async function MemberAnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Reveal>
           <Card className="h-full p-5">
-            <h2 className="font-display font-bold">Attendance</h2>
-            <p className="mb-2 text-xs text-[var(--text-muted)]">
-              Registered versus actually turned up
-            </p>
+            <PanelHead title="Attendance" sub="Registered versus actually turned up" />
             <AttendanceDonut attended={stats.attended} missed={stats.missed} />
           </Card>
         </Reveal>
 
         <Reveal delay={0.05} className="lg:col-span-2">
           <Card className="h-full p-5">
-            <h2 className="font-display font-bold">XP over time</h2>
-            <p className="mb-4 text-xs text-[var(--text-muted)]">
-              Weekly XP across the last 26 weeks
-            </p>
+            <PanelHead title="XP over time" sub="Weekly XP across the last 26 weeks" />
             <XpOverTimeChart data={stats.xpSeries} />
           </Card>
         </Reveal>
@@ -82,17 +77,18 @@ export default async function MemberAnalyticsPage() {
 
       <Reveal delay={0.1}>
         <Card className="p-5">
-          <h2 className="font-display font-bold">Activity heatmap</h2>
-          <p className="mb-4 text-xs text-[var(--text-muted)]">
-            One square per week — darker means more sessions
-          </p>
+          <PanelHead
+            title="Activity heatmap"
+            sub="One square per week — darker means more sessions"
+          />
           <ActivityHeatmap weeks={stats.heatmap} />
-          <div className="mt-4 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+          <div className="ax-label mt-5 flex items-center gap-2 text-[9px] text-[var(--text-muted)]">
             <span>Less</span>
-            {["var(--bg-subtle)", "#DDE3FB", "#4C66E3", "#203FD7"].map((c) => (
+            {["var(--bg-subtle)", "#DCE2FB", "#4C66E3", "#203FD7"].map((c) => (
               <span
                 key={c}
-                className="size-3.5 border border-[var(--border)]" style={{ background: c }}
+                className="size-4 border-2 border-[var(--border)]"
+                style={{ background: c }}
               />
             ))}
             <span>More</span>
@@ -103,8 +99,7 @@ export default async function MemberAnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Reveal delay={0.15}>
           <Card className="h-full p-5">
-            <h2 className="font-display font-bold">What you do</h2>
-            <p className="mb-4 text-xs text-[var(--text-muted)]">Check-ins by activity type</p>
+            <PanelHead title="What you do" sub="Check-ins by activity type" />
             {stats.sportBreakdown.length >= 3 ? (
               <SportRadarChart data={stats.sportBreakdown} />
             ) : (
@@ -117,37 +112,41 @@ export default async function MemberAnalyticsPage() {
 
         <Reveal delay={0.2}>
           <Card className="h-full p-5">
-            <h2 className="font-display font-bold">You vs your department</h2>
-            <p className="mb-5 text-xs text-[var(--text-muted)]">
-              Check-ins compared with the average in {data.member.departmentName ?? "the club"}
-            </p>
+            <PanelHead
+              title="You vs your department"
+              sub={`Check-ins against the average in ${data.member.departmentName ?? "the club"}`}
+            />
 
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
-                <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="font-medium">You</span>
-                  <span className="font-display font-bold tabular-nums">
-                    {stats.vsDepartment.you}
-                  </span>
+                <div className="mb-2 flex items-end justify-between">
+                  <span className="ax-label text-[10px]">You</span>
+                  <span className="ax-figure text-2xl">{stats.vsDepartment.you}</span>
                 </div>
-                <Progress value={(stats.vsDepartment.you / best) * 100} height={12} />
+                <Progress
+                  value={(stats.vsDepartment.you / best) * 100}
+                  height={14}
+                  segments={14}
+                />
               </div>
               <div>
-                <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="text-[var(--text-muted)]">Department average</span>
-                  <span className="font-display font-bold tabular-nums text-[var(--text-muted)]">
+                <div className="mb-2 flex items-end justify-between">
+                  <span className="ax-label text-[10px] text-[var(--text-muted)]">
+                    Department average
+                  </span>
+                  <span className="ax-figure text-2xl text-[var(--text-muted)]">
                     {stats.vsDepartment.average}
                   </span>
                 </div>
                 <Progress
                   value={(stats.vsDepartment.average / best) * 100}
-                  height={12}
-                  barClassName="from-ax-slate-300 to-ax-slate"
+                  height={14}
+                  barClassName="bg-ax-slate"
                 />
               </div>
             </div>
 
-            <p className="mt-5 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+            <p className="mt-6 border-2 border-dashed border-[var(--border-soft)] p-3 text-xs text-[var(--text-muted)]">
               {stats.vsDepartment.you >= stats.vsDepartment.average
                 ? "You're showing up more than most of your department. Keep it going."
                 : "A couple more sessions puts you above your department average."}
@@ -158,20 +157,25 @@ export default async function MemberAnalyticsPage() {
 
       <Reveal delay={0.25}>
         <Card className="p-5">
-          <h2 className="font-display font-bold">XP ledger</h2>
-          <p className="mb-4 text-xs text-[var(--text-muted)]">
-            Every point you have earned, and what it was for
-          </p>
+          <PanelHead title="XP ledger" sub="Every point you have earned, and what it was for" />
           {stats.ledger.length ? (
-            <ul className="max-h-96 divide-y divide-[var(--border)] overflow-y-auto">
+            <ul className="no-scrollbar max-h-96 overflow-y-auto border-t-2 border-[var(--border)]">
               {stats.ledger.map((l, i) => (
-                <li key={i} className="flex items-center gap-3 py-2.5">
-                  <Chip color={l.amount >= 0 ? "#4C9F70" : "#FF4D6D"} dot>
+                <li
+                  key={i}
+                  className="flex items-center gap-3 border-b-2 border-[var(--border)] py-2.5"
+                >
+                  <span
+                    className="ax-figure w-14 shrink-0 text-xl"
+                    style={{ color: l.amount >= 0 ? "#3F9268" : "#FF4D6D" }}
+                  >
                     {l.amount >= 0 ? "+" : ""}
                     {l.amount}
-                  </Chip>
-                  <span className="min-w-0 flex-1 truncate text-sm">{l.reason}</span>
-                  <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
+                  </span>
+                  <span className="min-w-0 flex-1 truncate font-condensed text-base font-semibold">
+                    {l.reason}
+                  </span>
+                  <span className="ax-label shrink-0 text-[9px] text-[var(--text-muted)]">
                     {formatDate(l.createdAt)}
                   </span>
                 </li>

@@ -459,6 +459,43 @@ export function Stat({
   );
 }
 
+/* ── Panel head: SectionHeading at widget scale ────────────── */
+
+/**
+ * The anchor for a panel inside a page: the title in Anton pushed up against
+ * a rule, with the link, count or chip riding on the end of it. Same idea as
+ * SectionHeading, sized for a card rather than a section.
+ */
+export function PanelHead({
+  title,
+  icon,
+  sub,
+  action,
+  className,
+}: {
+  title: string;
+  icon?: React.ReactNode;
+  sub?: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mb-4", className)}>
+      <div className="flex items-center gap-3">
+        {icon && <span className="shrink-0 text-[var(--text-muted)]">{icon}</span>}
+        <h2 className="font-display text-xl leading-none">{title}</h2>
+        <span aria-hidden className="h-0.5 flex-1 bg-[var(--border)]" />
+        {action}
+      </div>
+      {sub && (
+        <p className="ax-label mt-2.5 text-[10px] leading-relaxed text-[var(--text-muted)]">
+          {sub}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /* ── Divider ───────────────────────────────────────────────── */
 
 export function Divider({ label, className }: { label?: string; className?: string }) {

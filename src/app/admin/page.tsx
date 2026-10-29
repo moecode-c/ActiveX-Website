@@ -2,17 +2,16 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
+  ArrowUpRight,
   CalendarDays,
   CheckCircle2,
   FileText,
-  Flame,
-  TrendingUp,
-  Users,
 } from "lucide-react";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { AttendanceTrendChart } from "@/components/admin/charts";
-import { Button, Card, Chip, Stat } from "@/components/ui";
+import { Button, Card, Chip, PanelHead } from "@/components/ui";
 import { Reveal } from "@/components/motion";
+import { Score } from "@/components/kinetic";
 import { getAdminOverview, getAnnouncements, getUpcomingEvents } from "@/lib/queries";
 import { requireBoard } from "@/lib/auth";
 import { hasDB } from "@/lib/db";
@@ -34,6 +33,32 @@ export default async function AdminOverviewPage() {
       !d.lastAnnouncementAt ||
       Date.now() - new Date(d.lastAnnouncementAt).getTime() > 14 * 86400000,
   );
+
+  /* The club's standing, read as a scoreboard rather than a tile grid. */
+  const scoreboard: {
+    label: string;
+    value: number;
+    suffix?: string;
+    sub?: string;
+    color: string;
+  }[] = [
+    { label: "Active members", value: overview.members, color: "#203FD7" },
+    {
+      label: "Pending applications",
+      value: overview.pendingApplications,
+      sub: overview.pendingApplications ? "Waiting on a decision" : "All clear",
+      color: "#FED501",
+    },
+    { label: "Upcoming events", value: overview.upcomingEvents, color: "#2F8FD8" },
+    {
+      label: "Attendance rate",
+      value: overview.attendanceRate,
+      suffix: "%",
+      sub: "Last 8 weeks",
+      color: "#3F9268",
+    },
+    { label: "Active streaks", value: overview.activeStreaks, color: "#FF4D2D" },
+  ];
 
   return (
     <>
@@ -60,72 +85,73 @@ export default async function AdminOverviewPage() {
 
       <DemoBanner hasDb={hasDB()} />
 
-      {/* KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Stat
-          label="Active members" value={overview.members}
-          icon={<Users className="size-4" />}
-          accent="#203FD7"
-        />
-        <Stat
-          label="Pending applications" value={overview.pendingApplications}
-          sub={overview.pendingApplications ? "Waiting on a decision" : "All clear"}
-          icon={<FileText className="size-4" />}
-          accent="#FED501"
-        />
-        <Stat
-          label="Upcoming events" value={overview.upcomingEvents}
-          icon={<CalendarDays className="size-4" />}
-          accent="#2F8FD8"
-        />
-        <Stat
-          label="Attendance rate" value={`${overview.attendanceRate}%`}
-          sub="Last 8 weeks" icon={<TrendingUp className="size-4" />}
-          accent="#4C9F70"
-        />
-        <Stat
-          label="Active streaks" value={overview.activeStreaks}
-          icon={<Flame className="size-4" />}
-          accent="#FF4D2D"
-        />
+      {/* ── Scoreboard ─────────────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-0.5 border-2 border-[var(--border)] bg-[var(--border)] xl:grid-cols-5">
+        {scoreboard.map((s, i) => (
+          <div
+            key={s.label}
+            className={`group relative overflow-hidden bg-[var(--bg-elevated)] px-5 py-7 ${
+              i === scoreboard.length - 1 ? "col-span-2 xl:col-span-1" : ""
+            }`}
+          >
+            <span
+              aria-hidden
+              className="ax-stripes absolute inset-x-0 bottom-0 h-0 opacity-70 transition-[height] duration-300 group-hover:h-full"
+              style={{ color: s.color }}
+            />
+            <p className="ax-figure relative text-4xl sm:text-5xl">
+              <Score to={s.value} suffix={s.suffix ?? ""} />
+            </p>
+            <p className="ax-label relative mt-3 text-[10px] text-[var(--text-muted)]">
+              {s.label}
+            </p>
+            {s.sub && (
+              <p className="ax-label relative mt-1.5 text-[9px] text-[var(--text-muted)]">
+                {s.sub}
+              </p>
+            )}
+          </div>
+        ))}
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         {/* Attendance trend */}
         <Reveal>
-          <Card className="p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="font-display font-bold">Attendance trend</h2>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Share of registrations that actually checked in
-                </p>
-              </div>
-              <Link href="/admin/analytics">
-                <Button variant="ghost" size="sm" icon={<ArrowRight className="size-3.5" />}>
-                  Analytics
-                </Button>
-              </Link>
-            </div>
+          <Card className="h-full p-5">
+            <PanelHead
+              title="Attendance trend"
+              sub="Share of registrations that actually checked in"
+              action={
+                <Link href="/admin/analytics">
+                  <Button variant="ghost" size="sm" icon={<ArrowRight className="size-3.5" />}>
+                    Analytics
+                  </Button>
+                </Link>
+              }
+            />
             <AttendanceTrendChart data={overview.attendanceTrend} />
           </Card>
         </Reveal>
 
         {/* Action queue */}
         <Reveal delay={0.05}>
-          <Card className="p-5">
-            <h2 className="font-display font-bold">Needs your attention</h2>
-            <ul className="mt-4 space-y-2.5">
+          <Card className="h-full p-5">
+            <PanelHead title="Needs your attention" />
+            <ul className="border-t-2 border-[var(--border)]">
               {overview.pendingApplications > 0 && (
                 <QueueItem
-                  href="/admin/applications" tone="warn" title={`${overview.pendingApplications} applications pending`}
+                  index="01"
+                  href="/admin/applications"
+                  title={`${overview.pendingApplications} applications pending`}
                   detail="Review, interview and decide."
                 />
               )}
-              {quiet.map((d) => (
+              {quiet.map((d, i) => (
                 <QueueItem
                   key={d._id}
-                  href="/admin/announcements" tone="warn" title={`${d.name} has gone quiet`}
+                  index={String(i + (overview.pendingApplications > 0 ? 2 : 1)).padStart(2, "0")}
+                  href="/admin/announcements"
+                  title={`${d.name} has gone quiet`}
                   detail={
                     d.lastAnnouncementAt
                       ? `Last announcement ${relativeTime(d.lastAnnouncementAt)}.`
@@ -135,13 +161,20 @@ export default async function AdminOverviewPage() {
               ))}
               {!overview.upcomingEvents && (
                 <QueueItem
-                  href="/admin/events" tone="warn" title="Nothing on the calendar" detail="Members have nothing to register for."
+                  index={String(
+                    quiet.length + (overview.pendingApplications > 0 ? 2 : 1),
+                  ).padStart(2, "0")}
+                  href="/admin/events"
+                  title="Nothing on the calendar"
+                  detail="Members have nothing to register for."
                 />
               )}
               {!overview.pendingApplications && !quiet.length && Boolean(overview.upcomingEvents) && (
-                <li className="flex items-start gap-2.5 bg-emerald-50 p-3 text-sm dark:bg-emerald-950/30">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-                  <span>Everything is handled. Nice.</span>
+                <li className="flex items-start gap-3 border-b-2 border-[var(--border)] py-4">
+                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+                  <span className="font-condensed text-base font-semibold">
+                    Everything is handled. Nice.
+                  </span>
                 </li>
               )}
             </ul>
@@ -149,89 +182,120 @@ export default async function AdminOverviewPage() {
         </Reveal>
       </div>
 
-      {/* Department health */}
-      <Reveal delay={0.1} className="mt-6">
-        <h2 className="mb-3 font-display font-bold">Department health</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {overview.departments.map((d) => {
+      {/* ── Department health, as an editorial list ────────── */}
+      <Reveal delay={0.1} className="mt-8">
+        <PanelHead
+          title="Department health"
+          action={
+            <span className="ax-label shrink-0 text-[10px] text-[var(--text-muted)]">
+              {overview.departments.length} departments
+            </span>
+          }
+        />
+
+        <div className="border-t-2 border-[var(--border)]">
+          {overview.departments.map((d, i) => {
             const stale =
               !d.lastAnnouncementAt ||
               Date.now() - new Date(d.lastAnnouncementAt).getTime() > 14 * 86400000;
             return (
-              <Card key={d._id} className="p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2">
-                    <span className="size-2.5 rounded-full" style={{ background: d.color }} />
-                    <span className="font-display text-sm font-bold">{d.name}</span>
+              <Link key={d._id} href="/admin/announcements" className="group block">
+                <div className="relative flex items-center gap-5 overflow-hidden border-b-2 border-[var(--border)] px-2 py-5 sm:gap-6 sm:px-4">
+                  <span
+                    aria-hidden
+                    className="absolute inset-y-0 left-0 w-0 transition-[width] duration-300 ease-out group-hover:w-full"
+                    style={{ background: d.color, opacity: 0.12 }}
+                  />
+                  <span
+                    className="ax-figure relative w-12 shrink-0 text-3xl sm:text-4xl"
+                    style={{ color: d.color }}
+                  >
+                    {String(i + 1).padStart(2, "0")}
                   </span>
+
+                  <div className="relative min-w-0 flex-1">
+                    <h3 className="font-display text-2xl leading-none">{d.name}</h3>
+                    <p className="ax-label mt-2 text-[9px] text-[var(--text-muted)]">
+                      {d.lastAnnouncementAt
+                        ? `Last announcement ${relativeTime(d.lastAnnouncementAt)}`
+                        : "No announcements yet"}
+                    </p>
+                  </div>
+
                   {stale && (
-                    <Chip color="#E07B39" dot>
+                    <Chip color="#E07B39" dot className="relative shrink-0">
                       Quiet
                     </Chip>
                   )}
-                </div>
-                <div className="mt-3.5 grid grid-cols-2 gap-3">
-                  <div>
-                    <p className="font-display text-xl font-extrabold tabular-nums">
-                      {d.memberCount}
-                    </p>
-                    <p className="text-[11px] text-[var(--text-muted)]">members</p>
-                  </div>
-                  <div>
-                    <p className="font-display text-xl font-extrabold tabular-nums">
+
+                  <span className="relative hidden shrink-0 text-right sm:block">
+                    <span className="ax-figure block text-2xl">{d.memberCount}</span>
+                    <span className="ax-label block text-[9px] text-[var(--text-muted)]">
+                      members
+                    </span>
+                  </span>
+                  <span className="relative hidden shrink-0 text-right sm:block">
+                    <span className="ax-figure block text-2xl">
                       {d.attendanceRate ?? "—"}
                       {d.attendanceRate != null && "%"}
-                    </p>
-                    <p className="text-[11px] text-[var(--text-muted)]">attendance</p>
-                  </div>
+                    </span>
+                    <span className="ax-label block text-[9px] text-[var(--text-muted)]">
+                      attendance
+                    </span>
+                  </span>
+
+                  <ArrowUpRight className="relative size-5 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1" />
                 </div>
-                <p className="mt-3 border-t border-[var(--border)] pt-2.5 text-[11px] text-[var(--text-muted)]">
-                  {d.lastAnnouncementAt
-                    ? `Last announcement ${relativeTime(d.lastAnnouncementAt)}`
-                    : "No announcements yet"}
-                </p>
-              </Card>
+              </Link>
             );
           })}
         </div>
       </Reveal>
 
-      {/* Next up + announcements */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      {/* ── Next up + announcements ────────────────────────── */}
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Reveal delay={0.15}>
-          <Card className="p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display font-bold">Next events</h2>
-              <Link href="/admin/events">
-                <Button variant="ghost" size="sm">
-                  Manage
-                </Button>
-              </Link>
-            </div>
+          <Card className="h-full p-5">
+            <PanelHead
+              title="Next events"
+              action={
+                <Link href="/admin/events">
+                  <Button variant="ghost" size="sm">
+                    Manage
+                  </Button>
+                </Link>
+              }
+            />
             {events.length ? (
-              <ul className="divide-y divide-[var(--border)]">
-                {events.map((e) => (
-                  <li key={e._id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                    <span className="flex size-10 shrink-0 flex-col items-center justify-center bg-[var(--bg-subtle)]">
-                      <span className="font-display text-sm font-bold leading-none">
-                        {new Date(e.startsAt).getDate()}
+              <ul className="border-t-2 border-[var(--border)]">
+                {events.map((e) => {
+                  const date = new Date(e.startsAt);
+                  return (
+                    <li
+                      key={e._id}
+                      className="flex items-center gap-4 border-b-2 border-[var(--border)] py-3"
+                    >
+                      <span className="flex w-10 shrink-0 flex-col items-center">
+                        <span className="ax-figure text-2xl leading-none">{date.getDate()}</span>
+                        <span className="ax-label mt-1 text-[9px] text-[var(--text-muted)]">
+                          {date.toLocaleDateString("en-GB", { month: "short" })}
+                        </span>
                       </span>
-                      <span className="text-[9px] uppercase text-[var(--text-muted)]">
-                        {new Date(e.startsAt).toLocaleDateString("en-GB", { month: "short" })}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-condensed text-base font-semibold leading-tight">
+                          {e.title}
+                        </span>
+                        <span className="ax-label mt-1 block text-[9px] text-[var(--text-muted)]">
+                          {formatTime(e.startsAt)} · {e.venue || "Venue TBA"}
+                        </span>
                       </span>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{e.title}</span>
-                      <span className="text-[11px] text-[var(--text-muted)]">
-                        {formatTime(e.startsAt)} · {e.venue || "Venue TBA"}
+                      <span className="ax-figure shrink-0 text-lg text-[var(--text-muted)]">
+                        {e.registeredCount ?? 0}
+                        {e.capacity ? `/${e.capacity}` : ""}
                       </span>
-                    </span>
-                    <span className="text-right text-xs tabular-nums text-[var(--text-muted)]">
-                      {e.registeredCount ?? 0}
-                      {e.capacity ? `/${e.capacity}` : ""}
-                    </span>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="py-6 text-center text-sm text-[var(--text-muted)]">
@@ -242,28 +306,42 @@ export default async function AdminOverviewPage() {
         </Reveal>
 
         <Reveal delay={0.2}>
-          <Card className="p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display font-bold">Latest announcements</h2>
-              <Link href="/admin/announcements">
-                <Button variant="ghost" size="sm">
-                  Post
-                </Button>
-              </Link>
-            </div>
+          <Card className="h-full p-5">
+            <PanelHead
+              title="Latest announcements"
+              action={
+                <Link href="/admin/announcements">
+                  <Button variant="ghost" size="sm">
+                    Post
+                  </Button>
+                </Link>
+              }
+            />
             {announcements.length ? (
-              <ul className="divide-y divide-[var(--border)]">
-                {announcements.map((a) => (
-                  <li key={a._id} className="py-3 first:pt-0 last:pb-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-semibold">{a.title}</p>
-                      {a.pinned && <Chip color="#FED501">Pinned</Chip>}
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">{a.body}</p>
-                    <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
-                      {formatDate(a.publishAt)}
-                      {a.departmentName ? ` · ${a.departmentName}` : " · Club-wide"}
-                    </p>
+              <ul className="border-t-2 border-[var(--border)]">
+                {announcements.map((a, i) => (
+                  <li
+                    key={a._id}
+                    className="flex gap-4 border-b-2 border-[var(--border)] py-3.5"
+                  >
+                    <span className="ax-figure w-7 shrink-0 text-xl text-[var(--text-muted)]">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="font-condensed text-base font-semibold leading-tight">
+                          {a.title}
+                        </span>
+                        {a.pinned && <Chip color="#D4B000">Pinned</Chip>}
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-xs text-[var(--text-muted)]">
+                        {a.body}
+                      </span>
+                      <span className="ax-label mt-1.5 block text-[9px] text-[var(--text-muted)]">
+                        {formatDate(a.publishAt)}
+                        {a.departmentName ? ` · ${a.departmentName}` : " · Club-wide"}
+                      </span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -279,31 +357,34 @@ export default async function AdminOverviewPage() {
   );
 }
 
+/** A numbered row in the action queue — same editorial shape as the lists. */
 function QueueItem({
+  index,
   href,
   title,
   detail,
-  tone,
 }: {
+  index: string;
   href: string;
   title: string;
   detail: string;
-  tone: "warn" | "info";
 }) {
   return (
-    <li>
-      <Link
-        href={href}
-        className="flex items-start gap-2.5 bg-[var(--bg-subtle)] p-3 text-sm transition-colors hover:bg-ax-blue-50 dark:hover:bg-ax-ink-700"
-      >
-        <AlertCircle
-          className={`mt-0.5 size-4 shrink-0 ${tone === "warn" ? "text-amber-500" : "text-ax-blue"}`}
+    <li className="border-b-2 border-[var(--border)]">
+      <Link href={href} className="group relative flex items-center gap-4 overflow-hidden py-4">
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-0 bg-ax-yellow/15 transition-[width] duration-300 ease-out group-hover:w-full"
         />
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium">{title}</span>
-          <span className="block text-xs text-[var(--text-muted)]">{detail}</span>
+        <span className="ax-figure relative w-7 shrink-0 text-xl text-ax-yellow-600">{index}</span>
+        <span className="relative min-w-0 flex-1">
+          <span className="block font-condensed text-base font-semibold leading-tight">
+            {title}
+          </span>
+          <span className="ax-label mt-1 block text-[9px] text-[var(--text-muted)]">{detail}</span>
         </span>
-        <ArrowRight className="mt-0.5 size-4 shrink-0 text-[var(--text-muted)]" />
+        <AlertCircle className="relative size-4 shrink-0 text-amber-500" />
+        <ArrowRight className="relative size-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-1" />
       </Link>
     </li>
   );

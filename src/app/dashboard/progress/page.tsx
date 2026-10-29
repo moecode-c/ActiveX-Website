@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BadgeCard } from "@/components/cards";
-import { Card, Chip, Progress } from "@/components/ui";
+import { Card, Chip, PanelHead, Progress } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { LevelRing, Flame } from "@/components/brand";
 import { Counter, Reveal } from "@/components/motion";
 import { requireAuth } from "@/lib/auth";
@@ -23,12 +24,12 @@ export default async function ProgressPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Progress</h1>
-        <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-          Your level, streak and every badge — earned and still locked.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Dashboard"
+        title="Progress"
+        description="Your level, streak and every badge — earned and still locked."
+        className="py-0 pb-7 sm:py-0 sm:pb-8"
+      />
 
       {/* Level ladder */}
       <Reveal>
@@ -40,22 +41,17 @@ export default async function ProgressPage() {
               stroke={10}
               color={data.level.level.color}
             >
-              <span
-                className="font-display text-2xl font-extrabold" style={{ color: data.level.level.color }}
-              >
+              <span className="ax-figure text-3xl" style={{ color: data.level.level.color }}>
                 {data.level.progress}%
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                to next
-              </span>
+              <span className="ax-label mt-1 text-[9px] text-[var(--text-muted)]">to next</span>
             </LevelRing>
 
             <div className="min-w-0 flex-1 text-center sm:text-left">
-              <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                Current level
-              </p>
+              <p className="ax-label text-[10px] text-[var(--text-muted)]">Current level</p>
               <h2
-                className="mt-1 font-display text-3xl font-extrabold" style={{ color: data.level.level.color }}
+                className="mt-2 font-display text-5xl leading-[0.9]"
+                style={{ color: data.level.level.color }}
               >
                 {data.level.level.name}
               </h2>
@@ -80,7 +76,8 @@ export default async function ProgressPage() {
               return (
                 <div
                   key={lvl.key}
-                  className="min-w-28 flex-1 border p-3 text-center transition-opacity" style={{
+                  className="min-w-28 flex-1 border-2 p-3 text-center transition-opacity"
+                  style={{
                     borderColor: reached
                       ? `color-mix(in srgb, ${lvl.color} 50%, transparent)`
                       : "var(--border)",
@@ -90,10 +87,10 @@ export default async function ProgressPage() {
                       : undefined,
                   }}
                 >
-                  <p className="font-display text-sm font-bold" style={{ color: lvl.color }}>
+                  <p className="font-display text-lg leading-none" style={{ color: lvl.color }}>
                     {lvl.name}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  <p className="ax-figure mt-1.5 text-xs text-[var(--text-muted)]">
                     {compactNumber(lvl.minXp)} XP
                   </p>
                   {i === data.level.index && (
@@ -111,19 +108,19 @@ export default async function ProgressPage() {
       {/* Streak */}
       <Reveal delay={0.05}>
         <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-display font-bold">
-              <Flame weeks={data.member.streakWeeks} size={22} />
-              Participation streak
-            </h2>
-            <span className="text-sm text-[var(--text-muted)]">
-              Longest: {data.member.longestStreak} weeks
-            </span>
-          </div>
+          <PanelHead
+            title="Participation streak"
+            icon={<Flame weeks={data.member.streakWeeks} size={22} />}
+            action={
+              <span className="ax-label shrink-0 text-[10px] text-[var(--text-muted)]">
+                Longest {data.member.longestStreak} weeks
+              </span>
+            }
+          />
 
-          <p className="mt-4 font-display text-4xl font-extrabold tabular-nums">
+          <p className="ax-figure text-6xl">
             {data.member.streakWeeks}
-            <span className="ml-2 text-lg font-bold text-[var(--text-muted)]">
+            <span className="ax-label ml-2.5 align-top text-[11px] text-[var(--text-muted)]">
               {data.member.streakWeeks === 1 ? "week" : "weeks"}
             </span>
           </p>
@@ -141,22 +138,16 @@ export default async function ProgressPage() {
           )}
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="bg-[var(--bg-subtle)] p-4">
-              <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                Freeze tokens
-              </p>
-              <p className="mt-1 font-display text-2xl font-extrabold">
-                {data.member.freezeTokens}
-              </p>
+            <div className="border-2 border-[var(--border)] bg-[var(--bg-subtle)] p-4">
+              <p className="ax-label text-[10px] text-[var(--text-muted)]">Freeze tokens</p>
+              <p className="ax-figure mt-2 text-4xl">{data.member.freezeTokens}</p>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Earned one per four weeks, max two. Spent automatically to save a streak during a
                 quiet week.
               </p>
             </div>
-            <div className="bg-[var(--bg-subtle)] p-4">
-              <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                How it works
-              </p>
+            <div className="border-2 border-[var(--border)] bg-[var(--bg-subtle)] p-4">
+              <p className="ax-label text-[10px] text-[var(--text-muted)]">How it works</p>
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
                 One qualifying activity a week keeps the streak alive. The week runs Saturday to
                 Friday. Miss one with no freeze banked and it resets — but your lifetime XP and
@@ -169,12 +160,14 @@ export default async function ProgressPage() {
 
       {/* Badges */}
       <Reveal delay={0.1}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold">Badges</h2>
-          <span className="text-sm text-[var(--text-muted)]">
-            {data.badges.length} of {badges.length} unlocked
-          </span>
-        </div>
+        <PanelHead
+          title="Badges"
+          action={
+            <span className="ax-label shrink-0 text-[10px] text-[var(--text-muted)]">
+              {data.badges.length} of {badges.length} unlocked
+            </span>
+          }
+        />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {badges.map((b) => (
             <BadgeCard key={b.slug} badge={b} />
