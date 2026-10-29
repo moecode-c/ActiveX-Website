@@ -12,6 +12,7 @@ import {
   QUIZ_STATUSES,
   SPONSOR_TIERS,
   RARITIES,
+  MEMBERSHIP_TRACKS,
 } from "@/lib/constants";
 
 const eventTypeKeys = EVENT_TYPES.map((t) => t.key);
@@ -72,7 +73,15 @@ const userSchema = new Schema(
 
     // Exactly one role. No dual-holding.
     role: { type: String, enum: ROLES, default: "member", index: true },
-    // Required for head / co_head / member. Null for president / vice_president.
+    // How they belong: inside a department, or as a club-wide delegate.
+    membership: {
+      type: String,
+      enum: MEMBERSHIP_TRACKS,
+      default: "department",
+      index: true,
+    },
+    // Required for head / co_head / member on the department track.
+    // Null for president / vice_president and for every delegate.
     department: { type: objectId, ref: "Department", default: null, index: true },
 
     status: {
@@ -126,6 +135,8 @@ const userSchema = new Schema(
 
 userSchema.index({ role: 1, department: 1 });
 userSchema.index({ xpSeason: -1 });
+// The leaderboard's delegate filter and the delegate roster both read this.
+userSchema.index({ membership: 1, status: 1 });
 
 export type UserDoc = InferSchemaType<typeof userSchema> & { _id: mongoose.Types.ObjectId };
 export const User = model<UserDoc>("User", userSchema);
@@ -167,6 +178,8 @@ const applicationSchema = new Schema(
     choice2: { type: objectId, ref: "Department", default: null },
     choice3: { type: objectId, ref: "Department", default: null },
     openToOther: { type: Boolean, default: true },
+    // "If no department has room, I'd still join as a delegate."
+    openToDelegate: { type: Boolean, default: true },
 
     // Step 3 — sport background
     sportBackground: { type: sportBackgroundSchema, default: () => ({}) },
@@ -203,6 +216,9 @@ const applicationSchema = new Schema(
     scoreCultureFit: { type: Number, default: 0, min: 0, max: 5 },
 
     assignedDepartment: { type: objectId, ref: "Department", default: null },
+    // Which track the board accepted them onto. "delegate" leaves
+    // assignedDepartment null on purpose.
+    acceptedAs: { type: String, enum: MEMBERSHIP_TRACKS, default: "department" },
     tags: { type: [String], default: [] },
     comments: { type: [reviewCommentSchema], default: [] },
   },

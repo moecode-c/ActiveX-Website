@@ -6,7 +6,14 @@ import { Department, User, UserBadge, XpLedger } from "@/models";
 import { assertPermission, audit, generateTempPassword, hashPassword } from "@/lib/auth";
 import { awardXp, grantBadge, revokeBadge, startNewSeason, touchStreak } from "@/lib/gamification";
 import { randomCode, slugify } from "@/lib/utils";
-import { ROLE_LABEL, type Role } from "@/lib/constants";
+import {
+  DELEGATE,
+  MEMBERSHIP_TRACKS,
+  ROLE_LABEL,
+  isDelegateTrack,
+  type MembershipTrack,
+  type Role,
+} from "@/lib/constants";
 import type { ActionResult } from "@/app/actions/events";
 
 function noDb(): ActionResult {
@@ -39,9 +46,21 @@ export async function assignRole(
   if (!user) return { ok: false, error: "Member not found." };
 
   const clubWide = role === "president" || role === "vice_president";
-  const targetDept = clubWide ? null : (departmentId ?? user.department);
+  const onDelegateTrack = isDelegateTrack(user.membership);
 
-  if (!clubWide && !targetDept) {
+  // Giving a delegate a role inside the club moves them onto the department
+  // track: the two cannot be held at once.
+  if (onDelegateTrack && role !== "member" && !departmentId && !clubWide) {
+    return {
+      ok: false,
+      error: `${user.name} is a delegate. Pick a department to move them into before making them a ${ROLE_LABEL[role]}.`,
+    };
+  }
+
+  const staysDelegate = onDelegateTrack && role === "member" && !departmentId;
+  const targetDept = clubWide || staysDelegate ? null : (departmentId ?? user.department);
+
+  if (!clubWide && !staysDelegate && !targetDept) {
     return { ok: false, error: `A ${ROLE_LABEL[role]} must belong to a department.` };
   }
 
@@ -64,6 +83,9 @@ export async function assignRole(
 
   user.role = role;
   user.department = targetDept as never;
+  // Landing in a department is what takes someone off the delegate track.
+  if (targetDept) user.membership = "department" as never;
+  else if (staysDelegate) user.membership = "delegate" as never;
   await user.save();
 
   await audit({
@@ -121,7 +143,10 @@ export async function moveMemberToDepartment(
   }
 
   const before = user.department;
+  const wasDelegate = isDelegateTrack(user.membership);
   user.department = departmentId as never;
+  // Arriving in a department ends the delegate track.
+  user.membership = "department" as never;
   await user.save();
 
   await audit({
@@ -129,14 +154,110 @@ export async function moveMemberToDepartment(
     action: "member.move",
     entityType: "User",
     entityId: userId,
-    summary: `Moved ${user.name} to a different department`,
-    before: { department: String(before) },
-    after: { department: departmentId },
+    summary: wasDelegate
+      ? `Moved ${user.name} from delegate into a department`
+      : `Moved ${user.name} to a different department`,
+    before: { department: String(before), membership: wasDelegate ? "delegate" : "department" },
+    after: { department: departmentId, membership: "department" },
   });
 
   revalidatePath("/admin/members");
   revalidatePath("/admin/roles");
-  return { ok: true, message: `${user.name} moved.` };
+  revalidatePath("/leaderboard");
+  return {
+    ok: true,
+    message: wasDelegate ? `${user.name} is no longer a delegate.` : `${user.name} moved.`,
+  };
+}
+
+/**
+ * Switch a member between the department track and the delegate track.
+ *
+ * A delegate keeps their account, XP, badges, streak and history — the only
+ * thing that changes is that they stop belonging to a department. Because a
+ * Head or Co-Head is a departmental post, anyone holding one drops to Member
+ * on the way across, and the caller is told so.
+ */
+export async function setMembershipTrack(
+  userId: string,
+  track: MembershipTrack,
+  departmentId?: string,
+): Promise<ActionResult> {
+  if (!hasDB()) return noDb();
+  if (!MEMBERSHIP_TRACKS.includes(track)) {
+    return { ok: false, error: "Unknown membership track." };
+  }
+  const session = await assertPermission("members.move");
+  await connectDB();
+
+  const user = await User.findById(userId);
+  if (!user) return { ok: false, error: "Member not found." };
+
+  const from: MembershipTrack = isDelegateTrack(user.membership) ? "delegate" : "department";
+  if (from === track) {
+    return {
+      ok: false,
+      error:
+        track === "delegate"
+          ? `${user.name} is already a delegate.`
+          : `${user.name} is already in a department.`,
+    };
+  }
+
+  if (user.role === "president" || user.role === "vice_president") {
+    return {
+      ok: false,
+      error: `${ROLE_LABEL[user.role as Role]}s lead the whole club — they cannot be delegates.`,
+    };
+  }
+
+  let steppedDown = false;
+
+  if (track === "delegate") {
+    // Heads and Co-Heads run a department, so the post does not travel with them.
+    if (user.role === "head" || user.role === "co_head") {
+      user.role = "member" as never;
+      steppedDown = true;
+    }
+    user.department = null as never;
+    user.membership = "delegate" as never;
+  } else {
+    if (!departmentId) {
+      return { ok: false, error: "Pick the department they are joining." };
+    }
+    const dept = await Department.findById(departmentId).select("name");
+    if (!dept) return { ok: false, error: "That department no longer exists." };
+    user.department = departmentId as never;
+    user.membership = "department" as never;
+  }
+
+  await user.save();
+
+  await audit({
+    actor: session,
+    action: "member.track",
+    entityType: "User",
+    entityId: userId,
+    summary:
+      track === "delegate"
+        ? `${user.name} moved to ${DELEGATE.singular}`
+        : `${user.name} moved from ${DELEGATE.singular} into a department`,
+    before: { membership: from },
+    after: { membership: track },
+  });
+
+  revalidatePath("/admin/members");
+  revalidatePath("/admin/roles");
+  revalidatePath("/leaderboard");
+  revalidatePath("/about");
+
+  return {
+    ok: true,
+    message:
+      track === "delegate"
+        ? `${user.name} is now a delegate${steppedDown ? " — they stepped down to Member first" : ""}.`
+        : `${user.name} is now a department member.`,
+  };
 }
 
 export async function setMemberStatus(userId: string, status: string): Promise<ActionResult> {
@@ -196,10 +317,20 @@ export async function createMemberManually(input: {
   phone: string;
   departmentId: string;
   role: Role;
+  /** Omitted means the department track, which is how most accounts are made. */
+  membership?: MembershipTrack;
 }): Promise<ActionResult & { password?: string }> {
   if (!hasDB()) return noDb();
   const session = await assertPermission("members.move");
   await connectDB();
+
+  const asDelegate = isDelegateTrack(input.membership);
+  if (asDelegate && input.role !== "member") {
+    return { ok: false, error: "Delegates hold no club post — add them as a Member." };
+  }
+  if (!asDelegate && input.role !== "president" && input.role !== "vice_president" && !input.departmentId) {
+    return { ok: false, error: "Pick a department, or add them as a delegate." };
+  }
 
   const email = input.email.trim().toLowerCase();
   if (await User.exists({ email })) {
@@ -216,7 +347,11 @@ export async function createMemberManually(input: {
     email,
     passwordHash: await hashPassword(password),
     role: input.role,
-    department: input.role === "president" || input.role === "vice_president" ? null : input.departmentId,
+    membership: asDelegate ? "delegate" : "department",
+    department:
+      asDelegate || input.role === "president" || input.role === "vice_president"
+        ? null
+        : input.departmentId,
     status: "active",
     studentId: input.studentId,
     phone: input.phone,
@@ -231,11 +366,16 @@ export async function createMemberManually(input: {
     action: "member.create",
     entityType: "User",
     entityId: String(user._id),
-    summary: `Created account for ${input.name}`,
+    summary: `Created account for ${input.name}${asDelegate ? " (delegate)" : ""}`,
   });
 
   revalidatePath("/admin/members");
-  return { ok: true, password, message: `${input.name} added. Share the temporary password.` };
+  revalidatePath("/leaderboard");
+  return {
+    ok: true,
+    password,
+    message: `${input.name} added${asDelegate ? " as a delegate" : ""}. Share the temporary password.`,
+  };
 }
 
 /* ── XP & badges ───────────────────────────────────────────── */

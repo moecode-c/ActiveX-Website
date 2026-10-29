@@ -37,6 +37,8 @@ export const applicationSchema = z.object({
   choice2: z.string().default(""),
   choice3: z.string().default(""),
   openToOther: z.boolean().default(true),
+  /** Join as a delegate — no department — if none of the choices work out. */
+  openToDelegate: z.boolean().default(true),
 
   sportBackground: sportBackgroundSchema,
 

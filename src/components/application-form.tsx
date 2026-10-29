@@ -35,6 +35,7 @@ import {
   SPORTS,
   SPORT_LEVELS,
   CLUB,
+  DELEGATE,
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { DepartmentVM } from "@/lib/types";
@@ -69,6 +70,7 @@ const EMPTY: Draft = {
   choice2: "",
   choice3: "",
   openToOther: true,
+  openToDelegate: true,
   sportBackground: {
     hasPracticed: false,
     sports: [],
@@ -502,12 +504,20 @@ export function ApplicationForm({
                   })}
                 </div>
 
-                <div className="mt-6 bg-[var(--bg-subtle)] p-4">
+                <div className="mt-6 space-y-3 bg-[var(--bg-subtle)] p-4">
                   <Checkbox
                     checked={data.openToOther}
                     onChange={(e) => set("openToOther", e.target.checked)}
                     label="I'd accept a different department if my choices are full"
                   />
+                  <Checkbox
+                    checked={data.openToDelegate}
+                    onChange={(e) => set("openToDelegate", e.target.checked)}
+                    label="I'd join as a delegate if no department has room"
+                  />
+                  <p className="pl-7 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                    {DELEGATE.description}
+                  </p>
                 </div>
               </>
             )}

@@ -10,6 +10,7 @@ import {
   applicationSchema,
   type ApplicationInput,
 } from "@/lib/application-schema";
+import { isDelegateTrack, type MembershipTrack } from "@/lib/constants";
 import type { ActionResult } from "@/app/actions/events";
 
 function noDb(): ActionResult {
@@ -122,6 +123,7 @@ export async function submitApplication(
     choice2: data.choice2 || null,
     choice3: data.choice3 || null,
     openToOther: data.openToOther,
+    openToDelegate: data.openToDelegate,
     sportBackground: data.sportBackground,
     previousExperience: data.previousExperience,
     skills: data.skills,
@@ -199,11 +201,18 @@ export async function addApplicationComment(id: string, body: string): Promise<A
   return { ok: true, message: "Comment added." };
 }
 
+/**
+ * Accepting puts the applicant on one of two tracks. "department" needs a
+ * department to land in; "delegate" deliberately has none — they join the club
+ * itself, keep full access to its resources, and simply carry no departmental
+ * workload. Everything downstream reads User.membership to tell them apart.
+ */
 export async function decideApplication(
   id: string,
   decision: "accepted" | "rejected" | "pending",
   reason = "",
   departmentId?: string,
+  track: MembershipTrack = "department",
 ): Promise<ActionResult> {
   if (!hasDB()) return noDb();
   const session = await assertPermission("applications.decide");
@@ -217,22 +226,28 @@ export async function decideApplication(
   if (!app) return { ok: false, error: "Application not found." };
 
   const previous = app.decision;
+  const asDelegate = isDelegateTrack(track);
 
   app.decision = decision;
   app.decisionReason = reason;
   app.decidedBy = session.sub as never;
   app.decidedAt = (decision === "pending" ? null : new Date()) as never;
-  if (departmentId) app.assignedDepartment = departmentId as never;
+  if (decision === "accepted") app.acceptedAs = track as never;
+  // A delegate holds no department, so an earlier assignment is cleared rather
+  // than left behind to confuse the roster.
+  if (asDelegate && decision === "accepted") app.assignedDepartment = null as never;
+  else if (departmentId) app.assignedDepartment = departmentId as never;
   await app.save();
 
   if (decision === "accepted" && app.user) {
-    const dept = departmentId ?? app.assignedDepartment ?? app.choice1;
-    if (!dept) {
-      return { ok: false, error: "Pick a department before accepting." };
+    const dept = asDelegate ? null : (departmentId ?? app.assignedDepartment ?? app.choice1);
+    if (!asDelegate && !dept) {
+      return { ok: false, error: "Pick a department, or accept them as a delegate." };
     }
     await User.findByIdAndUpdate(app.user, {
       status: "active",
       role: "member",
+      membership: track,
       department: dept,
       joinedAt: new Date(),
     });
@@ -243,8 +258,13 @@ export async function decideApplication(
   }
 
   if (decision !== "accepted" && previous === "accepted" && app.user) {
-    // Reversing an acceptance puts the account back to applicant.
-    await User.findByIdAndUpdate(app.user, { status: "applicant", department: null });
+    // Reversing an acceptance puts the account back to applicant on the
+    // default track, so a re-accept starts from a clean slate.
+    await User.findByIdAndUpdate(app.user, {
+      status: "applicant",
+      department: null,
+      membership: "department",
+    });
   }
 
   await audit({
@@ -263,7 +283,9 @@ export async function decideApplication(
     ok: true,
     message:
       decision === "accepted"
-        ? `${app.name} is in. Their account is active — they log in with the password they chose.`
+        ? asDelegate
+          ? `${app.name} is in as a delegate — full access, no department. They log in with the password they chose.`
+          : `${app.name} is in. Their account is active — they log in with the password they chose.`
         : decision === "rejected"
           ? "Marked as rejected."
           : "Moved back to pending.",
@@ -274,12 +296,13 @@ export async function bulkDecide(
   ids: string[],
   decision: "accepted" | "rejected" | "pending",
   reason = "",
+  track: MembershipTrack = "department",
 ): Promise<ActionResult> {
   if (!hasDB()) return noDb();
   await assertPermission("applications.decide");
   let done = 0;
   for (const id of ids) {
-    const res = await decideApplication(id, decision, reason);
+    const res = await decideApplication(id, decision, reason, undefined, track);
     if (res.ok) done++;
   }
   return { ok: true, message: `${done} of ${ids.length} applications updated.` };

@@ -45,6 +45,53 @@ export const DEPARTMENTS = [
 
 export type DepartmentSlug = (typeof DEPARTMENTS)[number]["slug"];
 
+/* ── Membership tracks ────────────────────────────────────────
+   How someone belongs to the club. Most members sit inside a department;
+   delegates are accepted into the club without one. A delegate is a full
+   member everywhere it counts — they log in, check in, earn XP and rank on
+   the leaderboard — they simply carry no departmental workload. */
+
+export const MEMBERSHIP_TRACKS = ["department", "delegate"] as const;
+export type MembershipTrack = (typeof MEMBERSHIP_TRACKS)[number];
+
+export const MEMBERSHIP_TRACK_LABEL: Record<MembershipTrack, string> = {
+  department: "Department member",
+  delegate: "Delegate",
+};
+
+/** The delegate track described the way a department is, so the two can sit
+ *  side by side in filters, chips and counts without special-casing. */
+export const DELEGATE = {
+  track: "delegate" as const,
+  /** Plural — it labels a group, like a department name does. */
+  name: "Delegates",
+  singular: "Delegate",
+  color: "#2BA6A0",
+  icon: "Ticket",
+  description:
+    "Accepted into ActiveX without a department. Delegates train, compete, attend and earn XP like anyone else.",
+};
+
+/** Members on this track hold no department, and nothing should ask them for one. */
+export function isDelegateTrack(track: string | null | undefined): boolean {
+  return track === "delegate";
+}
+
+/**
+ * Whether a role has to sit inside a department. Delegates are members with
+ * no department, so the department requirement follows the track, not the role
+ * alone: president and VP are club-wide, delegates are department-less.
+ */
+export function requiresDepartment(role: Role, track: MembershipTrack = "department"): boolean {
+  if (isDelegateTrack(track)) return false;
+  return DEPARTMENT_ROLES.includes(role);
+}
+
+/** Leadership and department roles are only open to the department track. */
+export function trackAllowsRole(track: MembershipTrack, role: Role): boolean {
+  return isDelegateTrack(track) ? role === "member" : true;
+}
+
 /* ── Permissions ──────────────────────────────────────────────── */
 
 export const PERMISSIONS = [
