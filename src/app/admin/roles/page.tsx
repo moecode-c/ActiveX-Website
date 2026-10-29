@@ -1,0 +1,24 @@
+import { AdminHeader, DemoBanner } from "@/components/admin/shell";
+import { RolesManager } from "@/components/admin/roles-manager";
+import { requirePermission } from "@/lib/auth";
+import { getMembers } from "@/lib/admin-queries";
+import { getDepartments } from "@/lib/queries";
+import { hasDB } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminRolesPage() {
+  await requirePermission("roles.assign_head");
+  const [members, departments] = await Promise.all([getMembers(), getDepartments()]);
+
+  return (
+    <>
+      <AdminHeader
+        title="Roles & departments"
+        description="One person holds exactly one role. Each department has exactly one Head and any number of Co-Heads."
+      />
+      <DemoBanner hasDb={hasDB()} />
+      <RolesManager members={members} departments={departments} />
+    </>
+  );
+}

@@ -483,3 +483,130 @@ export const demoAttendanceTrend = Array.from({ length: 8 }, (_, i) => ({
   week: `W${i + 1}`,
   rate: 58 + Math.round(Math.sin(i / 1.6) * 14) + i,
 }));
+
+/* ── Applications ─────────────────────────────────────────── */
+
+const applicantNames = [
+  "Aya Mahmoud",
+  "Tarek Saeed",
+  "Jana Wael",
+  "Seif El-Din",
+  "Malak Rami",
+  "Hassan Gamal",
+  "Dina Ashraf",
+  "Marwan Fouad",
+  "Rana Hossam",
+  "Kareem Sobhy",
+  "Nada Yasser",
+  "Bassel Amr",
+];
+
+const stages = ["new", "under_review", "interview_scheduled", "interviewed"] as const;
+const sportsPool = [
+  ["Football"],
+  ["Basketball", "Gym / Fitness"],
+  [],
+  ["Volleyball"],
+  ["Swimming", "Athletics"],
+  ["Padel", "Tennis"],
+  [],
+  ["Football", "Chess"],
+  ["Handball"],
+  ["Gym / Fitness"],
+  ["Table Tennis"],
+  ["Martial Arts"],
+];
+
+export const demoApplications = applicantNames.map((name, i) => {
+  const practised = sportsPool[i].length > 0;
+  const decision = i < 8 ? "pending" : i < 10 ? "accepted" : "rejected";
+  return {
+    _id: `app-${i + 1}`,
+    reference: `AX-${String(100000 + i * 7919).slice(0, 6)}`,
+    name,
+    email: `${name.toLowerCase().replace(/\s+/g, ".")}@miuegypt.edu.eg`,
+    studentId: `2023/${11000 + i * 37}`,
+    phone: `010${String(10000000 + i * 918273).slice(0, 8)}`,
+    faculty: ["Engineering", "Business Administration", "Computer Science", "Pharmacy"][i % 4],
+    major: ["Mechatronics", "Marketing", "Software", "Clinical"][i % 4],
+    academicYear: ["Freshman", "Sophomore", "Junior", "Senior"][i % 4],
+    gender: i % 2 ? "female" : "male",
+    choice1: demoDepartments[i % 6]._id,
+    choice2: demoDepartments[(i + 2) % 6]._id,
+    choice3: demoDepartments[(i + 4) % 6]._id,
+    openToOther: i % 3 !== 0,
+    sportBackground: {
+      hasPracticed: practised,
+      sports: sportsPool[i],
+      yearsExperience: practised ? (i % 7) + 1 : 0,
+      level: practised ? ["casual", "school", "club", "competitive"][i % 4] : "",
+      stillPracticing: practised && i % 2 === 0,
+      achievements: practised && i % 3 === 0 ? "School team captain, 2023 faculty cup winner" : "",
+      interestedIn: practised ? [] : ["Padel", "Basketball"],
+    },
+    previousExperience:
+      i % 3 === 0 ? "Organised the faculty sports day and ran the social media account." : "",
+    skills: [
+      ["Photography", "Graphic design"],
+      ["Public speaking", "Leadership"],
+      ["Excel / data", "Event logistics"],
+      ["Social media", "Copywriting"],
+    ][i % 4],
+    portfolioUrl: i % 4 === 0 ? "https://behance.net/example" : "",
+    cvUrl: "",
+    hoursPerWeek: 4 + (i % 8),
+    availability: ["Sat Evening", "Mon Afternoon", "Wed Evening"],
+    whyActiveX:
+      "I want to be part of something that keeps people moving, and I like that the club tracks progress instead of just attendance.",
+    whyDepartment: "It matches what I already do, and I want to get better at it with a team.",
+    heardFrom: ["Friend", "Instagram", "Club booth on campus"][i % 3],
+    agreedToConduct: true,
+    stage: stages[i % 4],
+    decision,
+    decisionReason: decision === "rejected" ? "Not enough availability this semester." : "",
+    reviewer: null,
+    interviewAt: i % 4 >= 2 ? days(2 + (i % 5)) : null,
+    interviewers: [],
+    interviewNotes:
+      i % 4 === 3 ? "Confident, clear about what they want. Good fit for a people-facing role." : "",
+    scoreCommunication: i % 4 === 3 ? 4 : 0,
+    scoreCommitment: i % 4 === 3 ? 5 : 0,
+    scoreSkills: i % 4 === 3 ? 3 : 0,
+    scoreCultureFit: i % 4 === 3 ? 4 : 0,
+    overallRating: i % 4 === 3 ? 4 : 0,
+    assignedDepartment: decision === "accepted" ? demoDepartments[i % 6]._id : null,
+    tags: i % 5 === 0 ? ["strong"] : [],
+    comments: [],
+    createdAt: days(-(i + 1) * 1.3),
+  };
+});
+
+export const demoMembers = [...demoLeaderboard].map((m, i) => ({
+  _id: m._id,
+  name: m.name,
+  username: m.username,
+  email: `${m.username}@miuegypt.edu.eg`,
+  avatar: "",
+  role: i === 0 ? "president" : i === 1 ? "vice_president" : i < 8 ? (i % 3 === 0 ? "head" : "co_head") : "member",
+  department: i < 2 ? null : demoDepartments[i % 6]._id,
+  departmentName: i < 2 ? null : demoDepartments[i % 6].name,
+  departmentColor: i < 2 ? "#FED501" : demoDepartments[i % 6].color,
+  status: "active",
+  studentId: `2022/${10000 + i * 53}`,
+  phone: "010XXXXXXXX",
+  xpLifetime: m.xpLifetime,
+  xpSeason: m.xpSeason,
+  streakWeeks: m.streakWeeks,
+  attendanceCount: m.attendanceCount,
+  volunteerHours: 30 - i * 2,
+  joinedAt: days(-200 + i * 7),
+  qrCode: `AX-DEMO-${i + 1}`,
+}));
+
+export const demoAuditLog = [
+  { action: "application.accepted", actorName: "Mohammed Essam", summary: "accepted — Rana Hossam", createdAt: days(-0.2) },
+  { action: "event.create", actorName: "Nour El-Sayed", summary: "Created 8 event(s): \"Football Training\"", createdAt: days(-0.9) },
+  { action: "role.assign", actorName: "Mohammed Essam", summary: "Omar Khaled set to Head of PR", createdAt: days(-2.1) },
+  { action: "xp.award", actorName: "Farida Mostafa", summary: "+150 XP to Ziad Nabil — Match win", createdAt: days(-3.4) },
+  { action: "application.rejected", actorName: "Nour El-Sayed", summary: "rejected — Bassel Amr", createdAt: days(-4) },
+];
