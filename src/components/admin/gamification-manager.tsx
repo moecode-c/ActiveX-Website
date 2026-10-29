@@ -11,6 +11,7 @@ import {
   Chip,
   Field,
   Input,
+  PanelHead,
   Select,
   Tabs,
 } from "@/components/ui";
@@ -108,7 +109,7 @@ function RulesEditor({
   return (
     <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
       <Card className="p-5">
-        <h2 className="font-display">What earns XP</h2>
+        <PanelHead title="What earns XP" className="mb-2.5" />
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           These values apply to new awards. Everything already in the ledger keeps the amount it
           was given.
@@ -167,7 +168,7 @@ function RulesEditor({
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-display">How it adds up</h2>
+        <PanelHead title="How it adds up" className="mb-2.5" />
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           A member doing one session a week for a full semester.
         </p>
@@ -233,7 +234,7 @@ function LevelsEditor({
 
   return (
     <Card className="p-5">
-      <h2 className="font-display">Levels</h2>
+      <PanelHead title="Levels" className="mb-2.5" />
       <p className="mt-1 text-sm text-[var(--text-muted)]">
         Lifetime XP decides a member&apos;s level. Crossing a threshold triggers the level-up
         takeover on their dashboard.
@@ -427,7 +428,7 @@ function SeasonsPanel({
     <>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="font-display">Current season</h2>
+          <PanelHead title="Current season" className="mb-2.5" />
           {activeSeason ? (
             <div className="mt-4 bg-[var(--bg-subtle)] p-4">
               <p className="font-display text-xl">{activeSeason.name}</p>
@@ -444,7 +445,7 @@ function SeasonsPanel({
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display">Start a new season</h2>
+          <PanelHead title="Start a new season" className="mb-2.5" />
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Each semester is a season. Starting one archives the current board to the Hall of Fame
             and resets everyone&apos;s seasonal XP to zero.

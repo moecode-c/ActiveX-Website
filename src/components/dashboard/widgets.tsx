@@ -44,7 +44,7 @@ function WidgetLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <Link
       href={href}
-      className="ax-label shrink-0 text-[10px] text-ax-blue hover:underline dark:text-ax-yellow"
+      className="ax-label shrink-0 text-[10px] text-[var(--text)] underline decoration-ax-yellow decoration-2 underline-offset-[3px] transition-[text-decoration-thickness] hover:decoration-[3px]"
     >
       {children}
     </Link>
@@ -295,14 +295,14 @@ export function NextUp({ data }: { data: DashboardVM }) {
             <p className="ax-label mt-1.5 text-[10px] text-[var(--text-muted)]">
               {date.toLocaleDateString("en-GB", { month: "short" })}
             </p>
-            <p className="ax-label mt-2 text-[10px] text-ax-blue dark:text-ax-yellow">
+            <p className="ax-label mt-2 text-[10px] text-[var(--text)]">
               {formatTime(event.startsAt)}
             </p>
           </div>
 
           <div className="min-w-0 flex-1">
             <Link href={`/events/${event.slug}`} className="group block">
-              <h3 className="font-display text-xl leading-[0.95] transition-colors group-hover:text-ax-blue dark:group-hover:text-ax-yellow">
+              <h3 className="font-display text-xl leading-[0.95] group-hover:underline group-hover:decoration-ax-yellow group-hover:decoration-[3px] group-hover:underline-offset-4">
                 {event.title}
               </h3>
             </Link>
@@ -540,7 +540,7 @@ export function Announcements({ data }: { data: DashboardVM }) {
                     <span
                       className={cn(
                         "ax-figure relative w-7 shrink-0 text-xl",
-                        isUnread ? "text-ax-blue dark:text-ax-yellow" : "text-[var(--text-muted)]",
+                        isUnread ? "text-[var(--text)]" : "text-[var(--text-muted)]",
                       )}
                     >
                       {String(i + 1).padStart(2, "0")}
@@ -550,7 +550,7 @@ export function Announcements({ data }: { data: DashboardVM }) {
                         <span className="truncate font-condensed text-base font-semibold leading-tight">
                           {a.title}
                         </span>
-                        {a.pinned && <Icons.Pin className="size-3 shrink-0 text-ax-yellow-600" />}
+                        {a.pinned && <Icons.Pin className="size-3 shrink-0" />}
                         {isUnread && <span aria-hidden className="size-2 shrink-0 bg-ax-yellow" />}
                       </span>
                       <span className="mt-1 line-clamp-2 block text-xs text-[var(--text-muted)]">
@@ -596,7 +596,7 @@ export function Recommended({ data }: { data: DashboardVM }) {
     <Card className="p-5">
       <PanelHead
         title="Recommended for you"
-        icon={<Sparkles className="size-4 text-ax-yellow-600" />}
+        icon={<Sparkles className="size-4" />}
         action={
           <span className="ax-label hidden shrink-0 text-[9px] text-[var(--text-muted)] sm:block">
             From your interests and turnout
@@ -627,7 +627,7 @@ export function Recommended({ data }: { data: DashboardVM }) {
                       {date.toLocaleDateString("en-GB", { month: "short" })}
                     </span>
                   </span>
-                  <p className="min-w-0 flex-1 font-display text-base leading-[0.98] transition-colors group-hover:text-ax-blue dark:group-hover:text-ax-yellow">
+                  <p className="min-w-0 flex-1 font-display text-base leading-[0.98] group-hover:underline group-hover:decoration-ax-yellow group-hover:decoration-[3px] group-hover:underline-offset-4">
                     {e.title}
                   </p>
                 </div>
@@ -660,7 +660,7 @@ export function MiniLeaderboard({ data }: { data: DashboardVM }) {
             <span
               className={cn(
                 "ax-figure w-7 shrink-0 text-2xl group-hover:text-ax-ink",
-                i === 0 ? "text-ax-blue" : "text-[var(--text-muted)]",
+                i === 0 ? "text-[var(--accent)]" : "text-[var(--text-muted)]",
               )}
             >
               {String(l.rank).padStart(2, "0")}
@@ -821,7 +821,7 @@ export function OpenTrivia({ data }: { data: DashboardVM }) {
           <Link key={q._id} href={`/trivia/${q.slug}`} className="group block h-full">
             <div className="h-full transition-all duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[5px_5px_0_0_var(--edge)]">
               <TriviaPanel tone="#7C5CD6" status="Results out" title={q.title}>
-                <p className="ax-label mt-auto flex items-center gap-1.5 pt-4 text-[10px] text-ax-blue dark:text-ax-yellow">
+                <p className="ax-label mt-auto flex items-center gap-1.5 pt-4 text-[10px] text-[var(--text)]">
                   See the leaderboard <ArrowRight className="size-3" />
                 </p>
               </TriviaPanel>

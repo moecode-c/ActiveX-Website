@@ -84,7 +84,7 @@ export default async function ActivitiesPage() {
                       <Td>
                         <Link
                           href={`/events/${e.slug}`}
-                          className="text-sm font-semibold hover:text-ax-blue dark:hover:text-ax-yellow"
+                          className="font-condensed text-base font-semibold hover:underline hover:decoration-ax-yellow hover:decoration-[3px] hover:underline-offset-4"
                         >
                           {e.title}
                         </Link>

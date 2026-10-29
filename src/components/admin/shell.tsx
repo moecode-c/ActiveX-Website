@@ -28,8 +28,10 @@ export function AdminHeader({
     <div className={cn("mb-8 border-b-2 border-[var(--border)] pb-6", className)}>
       <div className="flex items-center gap-3">
         {index ? (
-          /* ax-yellow-600, not ax-yellow — the pure brand yellow fails AA on paper. */
-          <span className="ax-label text-[11px] text-ax-yellow-600">{index}</span>
+          /* A fill, not yellow text: #FED501 is 1.5:1 on paper. */
+          <span className="ax-label bg-ax-yellow px-1.5 py-1 text-[11px] text-ax-ink">
+            {index}
+          </span>
         ) : (
           <span aria-hidden className="h-2 w-8 bg-ax-yellow" />
         )}

@@ -182,7 +182,7 @@ export function ApplicationsBoard({
               <div key={stage} className="min-w-64">
                 {/* the stage is a numbered heading, as on the public sections */}
                 <div className="mb-4 flex items-end gap-2.5 border-b-2 border-[var(--border)] pb-2">
-                  <span className="ax-figure text-xl text-ax-yellow-600">
+                  <span className="ax-figure text-xl text-[var(--text-muted)]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="min-w-0 flex-1 truncate font-display text-xl leading-none">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, QrCode, Users } from "lucide-react";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
-import { Button, Card, Chip, EmptyState, Progress } from "@/components/ui";
+import { Button, Card, Chip, EmptyState, PanelHead, Progress } from "@/components/ui";
 import { requirePermission } from "@/lib/auth";
 import { getAdminEvents } from "@/lib/admin-queries";
 import { hasDB } from "@/lib/db";
@@ -54,7 +54,7 @@ export default async function AdminAttendancePage() {
       )}
 
       <section className="mb-8">
-        <h2 className="mb-3 font-display">Upcoming</h2>
+        <PanelHead title="Upcoming" className="mb-2.5" />
         {upcoming.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map((e) => (
@@ -72,7 +72,7 @@ export default async function AdminAttendancePage() {
 
       {Boolean(recent.length) && (
         <section>
-          <h2 className="mb-3 font-display">Recent</h2>
+          <PanelHead title="Recent" className="mb-2.5" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {recent.map((e) => (
               <EventTile key={e._id} event={e} />

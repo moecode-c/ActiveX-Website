@@ -376,7 +376,9 @@ function QueueItem({
           aria-hidden
           className="absolute inset-y-0 left-0 w-0 bg-ax-yellow/15 transition-[width] duration-300 ease-out group-hover:w-full"
         />
-        <span className="ax-figure relative w-7 shrink-0 text-xl text-ax-yellow-600">{index}</span>
+        <span className="ax-figure relative w-7 shrink-0 text-xl text-[var(--text-muted)]">
+          {index}
+        </span>
         <span className="relative min-w-0 flex-1">
           <span className="block font-condensed text-base font-semibold leading-tight">
             {title}

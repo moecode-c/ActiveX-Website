@@ -5,7 +5,7 @@ import {
   DepartmentBarChart,
   XpOverTimeChart,
 } from "@/components/admin/charts";
-import { Card, Progress, Stat } from "@/components/ui";
+import { Card, PanelHead, Progress, Stat } from "@/components/ui";
 import { Reveal } from "@/components/motion";
 import { requirePermission } from "@/lib/auth";
 import { getAnalytics } from "@/lib/admin-queries";
@@ -68,7 +68,7 @@ export default async function AdminAnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Reveal>
           <Card className="p-5">
-            <h2 className="font-display">Attendance trend</h2>
+            <PanelHead title="Attendance trend" className="mb-2.5" />
             <p className="mb-4 text-xs text-[var(--text-muted)]">
               Share of registrations that checked in
             </p>
@@ -78,7 +78,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.05}>
           <Card className="p-5">
-            <h2 className="font-display">XP awarded over time</h2>
+            <PanelHead title="XP awarded over time" className="mb-2.5" />
             <p className="mb-4 text-xs text-[var(--text-muted)]">Weekly totals across the club</p>
             <XpOverTimeChart data={data.xpSeries} />
           </Card>
@@ -86,7 +86,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.1}>
           <Card className="p-5">
-            <h2 className="font-display">Members per department</h2>
+            <PanelHead title="Members per department" className="mb-2.5" />
             <p className="mb-4 text-xs text-[var(--text-muted)]">
               A lopsided split is worth fixing at the next intake
             </p>
@@ -102,7 +102,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.15}>
           <Card className="p-5">
-            <h2 className="font-display">Event popularity</h2>
+            <PanelHead title="Event popularity" className="mb-2.5" />
             <p className="mb-4 text-xs text-[var(--text-muted)]">
               Registrations on the ten most recent events
             </p>
@@ -112,7 +112,7 @@ export default async function AdminAnalyticsPage() {
 
         <Reveal delay={0.2} className="lg:col-span-2">
           <Card className="p-5">
-            <h2 className="font-display">Recruitment funnel</h2>
+            <PanelHead title="Recruitment funnel" className="mb-2.5" />
             <p className="mb-5 text-xs text-[var(--text-muted)]">
               Where applicants drop off between applying and joining
             </p>

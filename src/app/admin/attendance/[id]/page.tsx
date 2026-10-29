@@ -4,7 +4,7 @@ import { ArrowLeft, CalendarDays, MapPin, Zap } from "lucide-react";
 import { AdminHeader, DemoBanner } from "@/components/admin/shell";
 import { QrScanner } from "@/components/admin/qr-scanner";
 import { Roster } from "@/components/admin/roster";
-import { Card, Chip } from "@/components/ui";
+import { Card, Chip, PanelHead } from "@/components/ui";
 import { requirePermission } from "@/lib/auth";
 import { getEventRoster } from "@/lib/admin-queries";
 import { hasDB } from "@/lib/db";
@@ -79,11 +79,11 @@ export default async function AttendanceDetailPage({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
-          <h2 className="mb-3 font-display">Scanner</h2>
+          <PanelHead title="Scanner" className="mb-2.5" />
           <QrScanner eventId={id} />
         </div>
         <div>
-          <h2 className="mb-3 font-display">Roster</h2>
+          <PanelHead title="Roster" className="mb-2.5" />
           <Roster
             eventId={id}
             eventTitle={event.title}

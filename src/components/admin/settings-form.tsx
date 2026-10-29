@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Save, Wrench } from "lucide-react";
-import { Button, Card, Checkbox, Field, Input, Textarea } from "@/components/ui";
+import { Button, Card, Checkbox, Field, Input, PanelHead, Textarea } from "@/components/ui";
 import { useToast } from "@/components/ui/overlays";
 import { DangerNote } from "@/components/admin/shell";
 import { saveSettings } from "@/app/actions/content";
@@ -52,7 +52,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="p-5">
-        <h2 className="font-display">Club identity</h2>
+        <PanelHead title="Club identity" className="mb-2.5" />
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           Shown across the public site and in page titles.
         </p>
@@ -91,7 +91,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
 
       <div className="space-y-6">
         <Card className="p-5">
-          <h2 className="font-display">Brand assets</h2>
+          <PanelHead title="Brand assets" className="mb-2.5" />
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Paste hosted URLs for the real logo files. Until then the site uses the built-in
             placeholder marks.
@@ -115,7 +115,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display">Social links</h2>
+          <PanelHead title="Social links" className="mb-2.5" />
           <div className="mt-5">
             <Field label="Instagram">
               <Input
@@ -142,10 +142,11 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
         </Card>
 
         <Card className="p-5">
-          <h2 className="flex items-center gap-2 font-display">
-            <Wrench className="size-4" />
-            Maintenance
-          </h2>
+          <PanelHead
+            title="Maintenance"
+            icon={<Wrench className="size-4" />}
+            className="mb-2.5"
+          />
           <DangerNote>
             Maintenance mode hides the public site from visitors. Board members can still sign in.
           </DangerNote>

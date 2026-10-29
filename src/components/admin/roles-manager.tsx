@@ -297,7 +297,7 @@ function AssignPanel({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
       <Card className="p-5">
-        <h2 className="font-display">Assign a role</h2>
+        <PanelHead title="Assign a role" className="mb-2.5" />
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           Roles are exclusive — one person holds exactly one. Assigning replaces whatever they held
           before.
@@ -373,7 +373,7 @@ function AssignPanel({
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-display">What each role can do</h2>
+        <PanelHead title="What each role can do" className="mb-2.5" />
         <p className="mt-1 text-sm text-[var(--text-muted)]">
           Departments all have the same capabilities — only the role level changes what&apos;s
           available.
