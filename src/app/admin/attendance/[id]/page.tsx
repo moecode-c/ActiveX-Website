@@ -1,0 +1,94 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, CalendarDays, MapPin, Zap } from "lucide-react";
+import { AdminHeader, DemoBanner } from "@/components/admin/shell";
+import { QrScanner } from "@/components/admin/qr-scanner";
+import { Roster } from "@/components/admin/roster";
+import { Card, Chip } from "@/components/ui";
+import { requirePermission } from "@/lib/auth";
+import { getEventRoster } from "@/lib/admin-queries";
+import { hasDB } from "@/lib/db";
+import { EVENT_TYPES } from "@/lib/constants";
+import { formatDate, formatTime } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+export default async function AttendanceDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await requirePermission("attendance.scan");
+  const { id } = await params;
+  const data = (await getEventRoster(id)) as {
+    event: {
+      _id: string;
+      title: string;
+      type: string;
+      startsAt: string;
+      venue?: string;
+      xpValue?: number;
+      checkInCode?: string;
+    } | null;
+    registrations: never[];
+    attendance: never[];
+  };
+
+  if (!data?.event) notFound();
+  const { event, registrations, attendance } = data;
+  const meta = EVENT_TYPES.find((t) => t.key === event.type) ?? EVENT_TYPES[0];
+
+  return (
+    <>
+      <Link
+        href="/admin/attendance"
+        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+      >
+        <ArrowLeft className="size-4" /> All events
+      </Link>
+
+      <AdminHeader title={event.title} description="Scan members in, or mark them manually." />
+      <DemoBanner hasDb={hasDB()} />
+
+      <Card className="mb-6 grid grid-cols-2 divide-x divide-y divide-[var(--border)] overflow-hidden sm:grid-cols-4 sm:divide-y-0">
+        {[
+          { icon: CalendarDays, label: "Date", value: formatDate(event.startsAt) },
+          { icon: CalendarDays, label: "Time", value: formatTime(event.startsAt) },
+          { icon: MapPin, label: "Venue", value: event.venue || "TBA" },
+          { icon: Zap, label: "XP per check-in", value: String(event.xpValue ?? 0) },
+        ].map(({ icon: Icon, label, value }) => (
+          <div key={label} className="p-4">
+            <Icon className="size-4 text-[var(--text-muted)]" />
+            <p className="mt-2.5 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              {label}
+            </p>
+            <p className="mt-0.5 truncate text-sm font-semibold">{value}</p>
+          </div>
+        ))}
+      </Card>
+
+      <div className="mb-4">
+        <Chip color={meta.color} dot>
+          {meta.label}
+        </Chip>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div>
+          <h2 className="mb-3 font-display font-bold">Scanner</h2>
+          <QrScanner eventId={id} />
+        </div>
+        <div>
+          <h2 className="mb-3 font-display font-bold">Roster</h2>
+          <Roster
+            eventId={id}
+            eventTitle={event.title}
+            checkInCode={event.checkInCode ?? ""}
+            registrations={registrations}
+            attendance={attendance}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
