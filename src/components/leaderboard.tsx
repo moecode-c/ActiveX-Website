@@ -11,8 +11,9 @@ import { cn, compactNumber } from "@/lib/utils";
 import { DEFAULT_LEVELS, levelFor } from "@/lib/constants";
 import type { LeaderRowData } from "@/components/cards";
 
-const PODIUM_ORDER = [1, 0, 2]; // 2nd, 1st, 3rd
-const PODIUM_HEIGHT = ["h-20", "h-28", "h-16"];
+const PODIUM_ORDER = [1, 0, 2]; // left to right: 2nd, 1st, 3rd
+// Indexed by finishing position, not by the order above: 1st stands tallest.
+const PODIUM_HEIGHT = ["h-32", "h-24", "h-16"];
 const MEDAL = ["#FED501", "#C0C7D6", "#CD7F32"];
 
 export function Podium({ rows }: { rows: LeaderRowData[] }) {
