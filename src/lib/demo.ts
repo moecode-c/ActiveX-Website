@@ -1,0 +1,485 @@
+/**
+ * Demo data.
+ *
+ * The site renders fully before MongoDB is connected. Every query in
+ * `queries.ts` falls back to this when MONGODB_URI is absent, so the design
+ * and flows can be reviewed immediately. Once Atlas is wired up and the seed
+ * script has run, real data takes over and nothing here is used.
+ */
+
+import { BADGES, DEPARTMENTS } from "@/lib/constants";
+
+const now = Date.now();
+const days = (n: number) => new Date(now + n * 86400000).toISOString();
+
+export const demoDepartments = DEPARTMENTS.map((d, i) => ({
+  _id: `dept-${d.slug}`,
+  slug: d.slug,
+  name: d.name,
+  color: d.color,
+  icon: d.icon,
+  order: i,
+  description: {
+    hr: "Recruitment, member care, and keeping the club's people side running.",
+    pr: "Partnerships, sponsors, and how ActiveX talks to the world.",
+    "media-design": "Photography, video, graphics — everything you see.",
+    coordination: "The glue. Scheduling, logistics, and making plans real.",
+    "event-planning": "Designing the sessions, tournaments and socials.",
+    ushering: "On-the-ground crowd flow, check-in, and game-day operations.",
+  }[d.slug],
+  memberCount: [38, 29, 44, 31, 35, 27][i],
+}));
+
+export const demoEvents = [
+  {
+    _id: "evt-1",
+    slug: "football-training-week-7",
+    title: "Football Training — Week 7",
+    type: "training",
+    status: "published",
+    startsAt: days(2),
+    endsAt: days(2.1),
+    venue: "MIU Main Field",
+    capacity: 40,
+    registeredCount: 31,
+    xpValue: 50,
+    description:
+      "Conditioning, small-sided games and set-piece work. Bring both kits and plenty of water.",
+    coverImage: "",
+    tags: ["football", "training"],
+  },
+  {
+    _id: "evt-2",
+    slug: "basketball-3v3-night",
+    title: "Basketball 3v3 Night",
+    type: "match",
+    status: "published",
+    startsAt: days(5),
+    endsAt: days(5.15),
+    venue: "MIU Indoor Court",
+    capacity: 24,
+    registeredCount: 24,
+    xpValue: 100,
+    description: "Open 3v3 run. Teams drawn on the night, winners stay on.",
+    coverImage: "",
+    tags: ["basketball", "competitive"],
+  },
+  {
+    _id: "evt-3",
+    slug: "campus-cleanup-volunteering",
+    title: "Campus Clean-Up Drive",
+    type: "volunteering",
+    status: "published",
+    startsAt: days(8),
+    endsAt: days(8.2),
+    venue: "MIU Campus — Gate 2",
+    capacity: 60,
+    registeredCount: 19,
+    xpValue: 150,
+    description: "Four volunteering hours, counts double toward your streak.",
+    coverImage: "",
+    tags: ["volunteering", "community"],
+  },
+  {
+    _id: "evt-4",
+    slug: "sports-nutrition-workshop",
+    title: "Sports Nutrition Workshop",
+    type: "workshop",
+    status: "published",
+    startsAt: days(11),
+    endsAt: days(11.1),
+    venue: "Lecture Hall B2",
+    capacity: 80,
+    registeredCount: 52,
+    xpValue: 75,
+    description: "What to eat around training, with a guest dietitian.",
+    coverImage: "",
+    tags: ["workshop", "health"],
+  },
+  {
+    _id: "evt-5",
+    slug: "activex-season-social",
+    title: "ActiveX Season Social",
+    type: "social",
+    status: "published",
+    startsAt: days(15),
+    endsAt: days(15.2),
+    venue: "Student Hub",
+    capacity: 120,
+    registeredCount: 88,
+    xpValue: 60,
+    description: "Season awards, Trivia Cup finale, and the new board reveal.",
+    coverImage: "",
+    tags: ["social", "awards"],
+  },
+  {
+    _id: "evt-6",
+    slug: "volleyball-open-session",
+    title: "Volleyball Open Session",
+    type: "training",
+    status: "published",
+    startsAt: days(-3),
+    endsAt: days(-2.9),
+    venue: "MIU Indoor Court",
+    capacity: 30,
+    registeredCount: 27,
+    xpValue: 50,
+    description: "Beginner-friendly drills and open play.",
+    coverImage: "",
+    tags: ["volleyball"],
+  },
+];
+
+const names = [
+  "Youssef Hassan",
+  "Nour El-Sayed",
+  "Omar Khaled",
+  "Mariam Fathy",
+  "Karim Adel",
+  "Salma Ibrahim",
+  "Ahmed Tarek",
+  "Farida Mostafa",
+  "Mohamed Essam",
+  "Hana Sherif",
+  "Ziad Nabil",
+  "Laila Samir",
+];
+
+export const demoLeaderboard = names.map((name, i) => ({
+  _id: `user-${i + 1}`,
+  rank: i + 1,
+  name,
+  username: name.toLowerCase().replace(/\s+/g, "."),
+  avatar: "",
+  department: demoDepartments[i % demoDepartments.length].name,
+  departmentColor: demoDepartments[i % demoDepartments.length].color,
+  xpSeason: 9400 - i * 640 - (i % 3) * 110,
+  xpLifetime: 15200 - i * 810,
+  streakWeeks: Math.max(0, 11 - i),
+  attendanceCount: 64 - i * 4,
+  change: [0, 2, -1, 1, 0, 3, -2, 0, 1, -1, 0, 2][i],
+}));
+
+export const demoSponsors = [
+  {
+    _id: "sp-1",
+    name: "Nile Sports",
+    slug: "nile-sports",
+    tier: "title",
+    url: "#",
+    logo: "",
+    description: "Kit and equipment partner for every ActiveX team.",
+    offerCode: "ACTIVEX20",
+    offerDescription: "20% off all team kit for ActiveX members.",
+  },
+  {
+    _id: "sp-2",
+    name: "Hydrate+",
+    slug: "hydrate-plus",
+    tier: "gold",
+    url: "#",
+    logo: "",
+    description: "Official hydration partner.",
+    offerCode: "AXHYDRATE",
+    offerDescription: "Buy one get one free at the campus kiosk.",
+  },
+  {
+    _id: "sp-3",
+    name: "CampusFit Gym",
+    slug: "campusfit",
+    tier: "gold",
+    url: "#",
+    logo: "",
+    description: "Training facility partner.",
+    offerCode: "AXFIT",
+    offerDescription: "Student membership at half price.",
+  },
+  {
+    _id: "sp-4",
+    name: "PrintWorks",
+    slug: "printworks",
+    tier: "silver",
+    url: "#",
+    logo: "",
+    description: "Banners, signage and merch printing.",
+    offerCode: "",
+    offerDescription: "",
+  },
+  {
+    _id: "sp-5",
+    name: "Bean & Brew",
+    slug: "bean-brew",
+    tier: "silver",
+    url: "#",
+    logo: "",
+    description: "Keeping the board awake since day one.",
+    offerCode: "AXCOFFEE",
+    offerDescription: "Free upsize on any drink.",
+  },
+  {
+    _id: "sp-6",
+    name: "MIU Student Union",
+    slug: "miu-student-union",
+    tier: "community",
+    url: "#",
+    logo: "",
+    description: "Community partner.",
+    offerCode: "",
+    offerDescription: "",
+  },
+];
+
+export const demoTournaments = [
+  {
+    _id: "tr-1",
+    name: "ActiveX University League",
+    slug: "activex-university-league",
+    sport: "Football",
+    format: "league",
+    status: "running",
+    published: true,
+    teamSize: 7,
+    maxTeams: 10,
+    startsAt: days(-21),
+    description:
+      "The flagship competition. Ten faculty teams, a full round-robin, one trophy.",
+  },
+  {
+    _id: "tr-2",
+    name: "Basketball Knockout Cup",
+    slug: "basketball-knockout-cup",
+    sport: "Basketball",
+    format: "knockout",
+    status: "running",
+    published: true,
+    teamSize: 5,
+    maxTeams: 8,
+    startsAt: days(-10),
+    description: "Eight teams, single elimination, decided in one weekend.",
+  },
+  {
+    _id: "tr-3",
+    name: "Padel Doubles Open",
+    slug: "padel-doubles-open",
+    sport: "Padel",
+    format: "knockout",
+    status: "registration",
+    published: true,
+    teamSize: 2,
+    maxTeams: 16,
+    startsAt: days(18),
+    description: "Open doubles bracket. Register as a pair.",
+  },
+];
+
+const teamNames = [
+  "Engineering FC",
+  "Business United",
+  "CS Spartans",
+  "Pharmacy Rovers",
+  "Dentistry Dynamo",
+  "Mass Comm City",
+  "Alsun Athletic",
+  "Medicine Wanderers",
+  "Faculty Select",
+  "ActiveX Allstars",
+];
+
+export const demoStandings = teamNames.map((name, i) => {
+  const played = 9;
+  const won = Math.max(0, 8 - i);
+  const drawn = i % 3;
+  const lost = played - won - drawn;
+  const gf = 24 - i * 2 + (i % 2);
+  const ga = 6 + i * 2;
+  return {
+    position: i + 1,
+    team: name,
+    played,
+    won,
+    drawn,
+    lost: Math.max(0, lost),
+    goalsFor: gf,
+    goalsAgainst: ga,
+    goalDifference: gf - ga,
+    points: won * 3 + drawn,
+  };
+});
+
+export const demoTopScorers = [
+  { name: "Youssef Hassan", team: "Engineering FC", goals: 11, assists: 4 },
+  { name: "Omar Khaled", team: "CS Spartans", goals: 9, assists: 6 },
+  { name: "Karim Adel", team: "Business United", goals: 8, assists: 3 },
+  { name: "Ziad Nabil", team: "Pharmacy Rovers", goals: 7, assists: 5 },
+  { name: "Ahmed Tarek", team: "Mass Comm City", goals: 6, assists: 7 },
+];
+
+export const demoMatches = [
+  {
+    _id: "m-1",
+    round: 9,
+    roundLabel: "Matchday 9",
+    homeTeam: "Engineering FC",
+    awayTeam: "CS Spartans",
+    homeScore: 3,
+    awayScore: 2,
+    status: "finished",
+    scheduledAt: days(-2),
+    venue: "MIU Main Field",
+    mvp: "Youssef Hassan",
+  },
+  {
+    _id: "m-2",
+    round: 9,
+    roundLabel: "Matchday 9",
+    homeTeam: "Business United",
+    awayTeam: "Pharmacy Rovers",
+    homeScore: 1,
+    awayScore: 1,
+    status: "finished",
+    scheduledAt: days(-2),
+    venue: "MIU Main Field",
+    mvp: "Karim Adel",
+  },
+  {
+    _id: "m-3",
+    round: 10,
+    roundLabel: "Matchday 10",
+    homeTeam: "Engineering FC",
+    awayTeam: "Business United",
+    homeScore: null,
+    awayScore: null,
+    status: "scheduled",
+    scheduledAt: days(4),
+    venue: "MIU Main Field",
+    mvp: null,
+  },
+  {
+    _id: "m-4",
+    round: 10,
+    roundLabel: "Matchday 10",
+    homeTeam: "CS Spartans",
+    awayTeam: "Mass Comm City",
+    homeScore: null,
+    awayScore: null,
+    status: "scheduled",
+    scheduledAt: days(4),
+    venue: "MIU Indoor Court",
+    mvp: null,
+  },
+];
+
+export const demoAnnouncements = [
+  {
+    _id: "an-1",
+    title: "Season 2 kicks off next Saturday",
+    body: "New season, fresh leaderboard. Lifetime XP stays — seasonal XP resets to zero for everyone. Registration for the University League closes Thursday.",
+    audience: "club",
+    pinned: true,
+    publishAt: days(-1),
+    author: "Mohammed Essam",
+    departmentName: null,
+  },
+  {
+    _id: "an-2",
+    title: "Media & Design: cover shoot Sunday",
+    body: "Bring your cameras to the main field at 4 PM. We're shooting team portraits for the league page.",
+    audience: "departments",
+    pinned: false,
+    publishAt: days(-2),
+    author: "Farida Mostafa",
+    departmentName: "Media & Design",
+  },
+  {
+    _id: "an-3",
+    title: "Trivia Night #4 opens Thursday 8 PM",
+    body: "Twelve questions, ten-minute limit, one attempt. Speed counts. Window closes at 11 PM sharp.",
+    audience: "club",
+    pinned: false,
+    publishAt: days(-3),
+    author: "Salma Ibrahim",
+    departmentName: null,
+  },
+];
+
+export const demoQuizzes = [
+  {
+    _id: "qz-1",
+    slug: "trivia-night-4",
+    title: "Trivia Night #4",
+    description: "Club history, the Olympics, and a few curveballs.",
+    opensAt: days(1),
+    closesAt: days(1.15),
+    timeLimitSeconds: 600,
+    questionCount: 12,
+    status: "scheduled",
+  },
+  {
+    _id: "qz-2",
+    slug: "trivia-night-3",
+    title: "Trivia Night #3",
+    description: "Football special.",
+    opensAt: days(-7),
+    closesAt: days(-6.9),
+    timeLimitSeconds: 600,
+    questionCount: 10,
+    status: "published",
+  },
+];
+
+export const demoBadges = BADGES.map((b, i) => ({
+  ...b,
+  _id: `badge-${b.slug}`,
+  earned: i < 5,
+  earnedAt: i < 5 ? days(-10 - i * 4) : null,
+  holders: 60 - i * 4,
+}));
+
+export const demoClubStats = {
+  members: 284,
+  eventsThisSeason: 47,
+  volunteerHours: 1260,
+  tournaments: 6,
+  departments: 6,
+  xpAwarded: 184000,
+};
+
+/** The signed-in member used for dashboard previews without a database. */
+export const demoMember = {
+  _id: "user-9",
+  name: "Mohammed Essam",
+  username: "mohammed.essam",
+  email: "mohammed.essam@miuegypt.edu.eg",
+  avatar: "",
+  role: "president" as const,
+  department: null,
+  departmentName: null,
+  xpLifetime: 8420,
+  xpSeason: 3180,
+  streakWeeks: 7,
+  longestStreak: 11,
+  freezeTokens: 1,
+  volunteerHours: 34,
+  attendanceCount: 52,
+  rank: 9,
+  qrCode: "AX-DEMO-9",
+  interests: ["Football", "Padel"],
+};
+
+/** 26 weeks of activity for the heatmap and trend charts. */
+export const demoActivitySeries = Array.from({ length: 26 }, (_, i) => {
+  const base = Math.sin(i / 3) * 2 + 3;
+  const sessions = Math.max(0, Math.round(base + (i % 4 === 0 ? 2 : 0)));
+  return {
+    week: `W${i + 1}`,
+    date: days(-((26 - i) * 7)),
+    sessions,
+    xp: sessions * 50 + (i % 5) * 40,
+    hours: Math.round(sessions * 1.4),
+  };
+});
+
+export const demoAttendanceTrend = Array.from({ length: 8 }, (_, i) => ({
+  week: `W${i + 1}`,
+  rate: 58 + Math.round(Math.sin(i / 1.6) * 14) + i,
+}));
