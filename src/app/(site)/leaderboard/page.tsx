@@ -44,8 +44,7 @@ export default async function LeaderboardPage() {
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <PageHeader
         eyebrow={activeSeason ? activeSeason.name : "Current season"}
-        title="Leaderboard"
-        description="XP comes from attending, volunteering, winning and trivia. Seasonal XP resets each semester — lifetime XP never does."
+        title="Leaderboard" description="XP comes from attending, volunteering, winning and trivia. Seasonal XP resets each semester — lifetime XP never does."
       />
 
       <Reveal>
@@ -53,8 +52,7 @@ export default async function LeaderboardPage() {
           {tiles.map(({ label, value, suffix, icon: Icon, color }) => (
             <div key={label} className="flex items-center gap-3 p-5">
               <span
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-                style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+                className="flex size-10 shrink-0 items-center justify-center" style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
               >
                 <Icon className="size-5" />
               </span>

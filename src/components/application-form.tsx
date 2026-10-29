@@ -215,7 +215,7 @@ export function ApplicationForm({
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       >
         <Card className="p-10 text-center sm:p-14">
-          <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950">
+          <span className="mx-auto flex size-16 items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-950">
             <PartyPopper className="size-7" />
           </span>
           <h2 className="mt-6 font-display text-3xl font-extrabold">Application received</h2>
@@ -224,21 +224,20 @@ export function ApplicationForm({
             reference number — screenshot this page.
           </p>
 
-          <div className="mx-auto mt-7 flex w-fit items-center gap-3 rounded-xl border border-dashed border-ax-blue-300 bg-ax-blue-50 px-5 py-3 dark:bg-ax-ink-700">
+          <div className="mx-auto mt-7 flex w-fit items-center gap-3 border border-dashed border-ax-blue-300 bg-ax-blue-50 px-5 py-3 dark:bg-ax-ink-700">
             <span className="font-display text-xl font-extrabold tracking-wider">{reference}</span>
             <button
               onClick={() => {
                 navigator.clipboard?.writeText(reference);
                 toast("Reference copied.", "success");
               }}
-              aria-label="Copy reference"
-              className="text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+              aria-label="Copy reference" className="text-[var(--text-muted)] transition-colors hover:text-ax-blue"
             >
               <Copy className="size-4" />
             </button>
           </div>
 
-          <div className="mx-auto mt-8 max-w-md rounded-xl bg-[var(--bg-subtle)] p-4 text-left text-sm text-[var(--text-muted)]">
+          <div className="mx-auto mt-8 max-w-md bg-[var(--bg-subtle)] p-4 text-left text-sm text-[var(--text-muted)]">
             <p className="font-medium text-[var(--text)]">What happens next</p>
             <ol className="mt-2 list-decimal space-y-1 pl-4">
               <li>The board reviews your application.</li>
@@ -289,16 +288,14 @@ export function ApplicationForm({
               <button
                 onClick={() => i < step && setStep(i)}
                 disabled={i > step}
-                className={cn(
-                  "flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all",
+                className={cn("flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all",
                   i === step && "bg-ax-blue text-white",
                   i < step && "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40",
                   i > step && "text-[var(--text-muted)]",
                 )}
               >
                 <span
-                  className={cn(
-                    "flex size-5 items-center justify-center rounded-full text-[11px] font-bold",
+                  className={cn("flex size-5 items-center justify-center rounded-full text-[11px] font-bold",
                     i === step && "bg-white/20",
                     i < step && "bg-emerald-600 text-white",
                     i > step && "bg-[var(--bg-subtle)]",
@@ -316,15 +313,14 @@ export function ApplicationForm({
         </div>
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-ax-blue to-ax-yellow"
-            animate={{ width: `${progress}%` }}
+            className="h-full rounded-full bg-gradient-to-r from-ax-blue to-ax-yellow" animate={{ width: `${progress}%` }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           />
         </div>
       </div>
 
       {restored && step === 0 && (
-        <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-ax-blue-300/50 bg-ax-blue-50 p-3.5 text-sm dark:bg-ax-ink-700">
+        <div className="mb-5 flex items-center gap-2.5 border border-ax-blue-300/50 bg-ax-blue-50 p-3.5 text-sm dark:bg-ax-ink-700">
           <CheckCircle2 className="size-4 shrink-0 text-ax-blue" />
           We restored your saved answers. Re-enter your password to continue.
         </div>
@@ -332,10 +328,9 @@ export function ApplicationForm({
 
       {error && (
         <motion.div
-          role="alert"
-          initial={{ opacity: 0, y: -6 }}
+          role="alert" initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-50 p-3.5 text-sm text-rose-900 dark:bg-rose-950/40 dark:text-rose-100"
+          className="mb-5 flex items-start gap-2.5 border border-rose-400/40 bg-rose-50 p-3.5 text-sm text-rose-900 dark:bg-rose-950/40 dark:text-rose-100"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           {error}
@@ -355,22 +350,19 @@ export function ApplicationForm({
             {step === 0 && (
               <>
                 <StepTitle
-                  title="Tell us who you are"
-                  description="Use your university email — it's how you'll log in once you're accepted."
+                  title="Tell us who you are" description="Use your university email — it's how you'll log in once you're accepted."
                 />
                 <div className="grid gap-x-5 sm:grid-cols-2">
                   <Field label="Full name" required className="sm:col-span-2">
                     <Input
                       value={data.name}
                       onChange={(e) => set("name", e.target.value)}
-                      placeholder="Your name as it appears at MIU"
-                      autoComplete="name"
+                      placeholder="Your name as it appears at MIU" autoComplete="name"
                     />
                   </Field>
                   <Field label="MIU email" required>
                     <Input
-                      type="email"
-                      value={data.email}
+                      type="email" value={data.email}
                       onChange={(e) => set("email", e.target.value)}
                       placeholder={`you@${CLUB.emailDomain}`}
                       autoComplete="email"
@@ -387,14 +379,12 @@ export function ApplicationForm({
                     <Input
                       value={data.phone}
                       onChange={(e) => set("phone", e.target.value)}
-                      placeholder="01X XXXX XXXX"
-                      autoComplete="tel"
+                      placeholder="01X XXXX XXXX" autoComplete="tel"
                     />
                   </Field>
                   <Field label="Date of birth">
                     <Input
-                      type="date"
-                      value={data.dateOfBirth}
+                      type="date" value={data.dateOfBirth}
                       onChange={(e) => set("dateOfBirth", e.target.value)}
                     />
                   </Field>
@@ -437,23 +427,21 @@ export function ApplicationForm({
                   </Field>
                 </div>
 
-                <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
+                <div className="mt-2 border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
                   <p className="mb-4 text-sm font-medium">
                     Set a password — you&apos;ll use it to log in once you&apos;re accepted.
                   </p>
                   <div className="grid gap-x-5 sm:grid-cols-2">
                     <Field label="Password" required hint="At least 8 characters.">
                       <Input
-                        type="password"
-                        value={data.password}
+                        type="password" value={data.password}
                         onChange={(e) => set("password", e.target.value)}
                         autoComplete="new-password"
                       />
                     </Field>
                     <Field label="Confirm password" required>
                       <Input
-                        type="password"
-                        value={confirmPassword}
+                        type="password" value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         autoComplete="new-password"
                       />
@@ -467,8 +455,7 @@ export function ApplicationForm({
             {step === 1 && (
               <>
                 <StepTitle
-                  title="Where do you want to work?"
-                  description="Every department does the same kind of work on the platform — pick where your skills fit best. Rank three."
+                  title="Where do you want to work?" description="Every department does the same kind of work on the platform — pick where your skills fit best. Rank three."
                 />
 
                 <div className="space-y-5">
@@ -489,11 +476,9 @@ export function ApplicationForm({
                             return (
                               <button
                                 key={d._id}
-                                type="button"
-                                disabled={disabled}
+                                type="button" disabled={disabled}
                                 onClick={() => set(key, active ? "" : d._id)}
-                                className={cn(
-                                  "rounded-xl border p-3 text-left transition-all active:scale-[0.98]",
+                                className={cn(" border p-3 text-left transition-all active:scale-[0.98]",
                                   active
                                     ? "border-transparent text-white shadow-[var(--shadow-ax)]"
                                     : "border-[var(--border-strong)] hover:border-ax-blue-300",
@@ -503,8 +488,7 @@ export function ApplicationForm({
                               >
                                 <span className="block text-sm font-semibold">{d.name}</span>
                                 <span
-                                  className={cn(
-                                    "mt-0.5 block text-[11px]",
+                                  className={cn("mt-0.5 block text-[11px]",
                                     active ? "text-white/75" : "text-[var(--text-muted)]",
                                   )}
                                 >
@@ -519,7 +503,7 @@ export function ApplicationForm({
                   })}
                 </div>
 
-                <div className="mt-6 rounded-xl bg-[var(--bg-subtle)] p-4">
+                <div className="mt-6 bg-[var(--bg-subtle)] p-4">
                   <Checkbox
                     checked={data.openToOther}
                     onChange={(e) => set("openToOther", e.target.checked)}
@@ -533,8 +517,7 @@ export function ApplicationForm({
             {step === 2 && (
               <>
                 <StepTitle
-                  title="Your sport background"
-                  description="This shapes which teams and events we recommend to you. There's no wrong answer."
+                  title="Your sport background" description="This shapes which teams and events we recommend to you. There's no wrong answer."
                 />
 
                 <Field label="Have you practised any sport before?" required>
@@ -545,10 +528,8 @@ export function ApplicationForm({
                     ].map((o) => (
                       <button
                         key={String(o.v)}
-                        type="button"
-                        onClick={() => setSport("hasPracticed", o.v)}
-                        className={cn(
-                          "flex-1 rounded-xl border px-4 py-3 text-sm font-semibold transition-all active:scale-[0.98]",
+                        type="button" onClick={() => setSport("hasPracticed", o.v)}
+                        className={cn("flex-1  border px-4 py-3 text-sm font-semibold transition-all active:scale-[0.98]",
                           data.sportBackground.hasPracticed === o.v
                             ? "border-ax-blue bg-ax-blue text-white"
                             : "border-[var(--border-strong)] hover:border-ax-blue-300",
@@ -563,8 +544,7 @@ export function ApplicationForm({
                 <AnimatePresence mode="wait">
                   {data.sportBackground.hasPracticed ? (
                     <motion.div
-                      key="yes"
-                      initial={{ opacity: 0, height: 0 }}
+                      key="yes" initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       className="overflow-hidden"
@@ -580,8 +560,7 @@ export function ApplicationForm({
                       <div className="grid gap-x-5 sm:grid-cols-2">
                         <Field label="Years of experience">
                           <Input
-                            type="number"
-                            min={0}
+                            type="number" min={0}
                             max={40}
                             value={data.sportBackground.yearsExperience}
                             onChange={(e) => setSport("yearsExperience", Number(e.target.value))}
@@ -620,15 +599,13 @@ export function ApplicationForm({
                     </motion.div>
                   ) : (
                     <motion.div
-                      key="no"
-                      initial={{ opacity: 0, height: 0 }}
+                      key="no" initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       className="overflow-hidden"
                     >
                       <Field
-                        label="Interested in trying a sport with us?"
-                        hint="We'll use this to recommend sessions on your dashboard."
+                        label="Interested in trying a sport with us?" hint="We'll use this to recommend sessions on your dashboard."
                       >
                         <PillSelect
                           options={SPORTS}
@@ -646,8 +623,7 @@ export function ApplicationForm({
             {step === 3 && (
               <>
                 <StepTitle
-                  title="What can you bring?"
-                  description="Skills and experience help the board place you where you'll have the most impact."
+                  title="What can you bring?" description="Skills and experience help the board place you where you'll have the most impact."
                 />
 
                 <Field label="Skills" hint="Pick everything that applies.">
@@ -659,8 +635,7 @@ export function ApplicationForm({
                 </Field>
 
                 <Field
-                  label="Previous club or volunteering experience"
-                  hint="Optional — any club, team, committee or volunteering."
+                  label="Previous club or volunteering experience" hint="Optional — any club, team, committee or volunteering."
                 >
                   <Textarea
                     value={data.previousExperience}
@@ -692,15 +667,13 @@ export function ApplicationForm({
             {step === 4 && (
               <>
                 <StepTitle
-                  title="Last bit"
-                  description="How much time you have, and why you want in."
+                  title="Last bit" description="How much time you have, and why you want in."
                 />
 
                 <div className="grid gap-x-5 sm:grid-cols-2">
                   <Field label="Hours per week you can give">
                     <Input
-                      type="number"
-                      min={0}
+                      type="number" min={0}
                       max={60}
                       value={data.hoursPerWeek}
                       onChange={(e) => set("hoursPerWeek", Number(e.target.value))}
@@ -749,8 +722,7 @@ export function ApplicationForm({
                               return (
                                 <td key={key}>
                                   <button
-                                    type="button"
-                                    aria-pressed={on}
+                                    type="button" aria-pressed={on}
                                     aria-label={key}
                                     onClick={() =>
                                       set(
@@ -760,8 +732,7 @@ export function ApplicationForm({
                                           : [...data.availability, key],
                                       )
                                     }
-                                    className={cn(
-                                      "h-8 w-full rounded-md border transition-all",
+                                    className={cn("h-8 w-full  border transition-all",
                                       on
                                         ? "border-ax-blue bg-ax-blue"
                                         : "border-[var(--border)] bg-[var(--bg-subtle)] hover:border-ax-blue-300",
@@ -781,8 +752,7 @@ export function ApplicationForm({
                   <Textarea
                     value={data.whyActiveX}
                     onChange={(e) => set("whyActiveX", e.target.value)}
-                    placeholder="What draws you to the club?"
-                    className="min-h-28"
+                    placeholder="What draws you to the club?" className="min-h-28"
                   />
                 </Field>
 
@@ -794,7 +764,7 @@ export function ApplicationForm({
                   />
                 </Field>
 
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
+                <div className="border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
                   <Checkbox
                     checked={data.agreedToConduct}
                     onChange={(e) => set("agreedToConduct", e.target.checked)}
@@ -815,8 +785,7 @@ export function ApplicationForm({
         {/* Nav */}
         <div className="mt-8 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-6">
           <Button
-            variant="ghost"
-            onClick={back}
+            variant="ghost" onClick={back}
             disabled={step === 0 || pending}
             icon={<ArrowLeft className="size-4" />}
           >
@@ -833,8 +802,7 @@ export function ApplicationForm({
             </Button>
           ) : (
             <Button
-              variant="spark"
-              onClick={submit}
+              variant="spark" onClick={submit}
               loading={pending}
               icon={<Send className="size-4" />}
             >

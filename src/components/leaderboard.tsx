@@ -27,8 +27,7 @@ export function Podium({ rows }: { rows: LeaderRowData[] }) {
         return (
           <motion.div
             key={row._id}
-            className="flex flex-1 flex-col items-center"
-            initial={{ opacity: 0, y: 30 }}
+            className="flex flex-1 flex-col items-center" initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12 * i, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             style={{ maxWidth: 160 }}
@@ -44,8 +43,7 @@ export function Podium({ rows }: { rows: LeaderRowData[] }) {
               <span className="mt-0.5 text-[11px] text-[var(--text-muted)]">{row.department}</span>
             )}
             <div
-              className={cn(
-                "mt-3 flex w-full flex-col items-center justify-center rounded-t-xl border border-b-0",
+              className={cn("mt-3 flex w-full flex-col items-center justify-center  border border-b-0",
                 PODIUM_HEIGHT[idx],
               )}
               style={{
@@ -72,8 +70,7 @@ function RankChange({ change }: { change?: number }) {
   const up = change > 0;
   return (
     <span
-      className={cn(
-        "inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums",
+      className={cn("inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums",
         up ? "text-emerald-600" : "text-rose-500",
       )}
     >
@@ -96,8 +93,7 @@ export function LeaderboardTable({
     return (
       <EmptyState
         icon={<Trophy className="size-6" />}
-        title="No one on the board yet"
-        description="XP starts flowing as soon as members check in to their first event."
+        title="No one on the board yet" description="XP starts flowing as soon as members check in to their first event."
       />
     );
   }
@@ -125,8 +121,7 @@ export function LeaderboardTable({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i * 0.025, 0.5), duration: 0.35 }}
-                className={cn(
-                  "border-b border-[var(--border)] transition-colors last:border-0",
+                className={cn("border-b border-[var(--border)] transition-colors last:border-0",
                   isMe
                     ? "bg-ax-yellow-50 dark:bg-ax-ink-700"
                     : "hover:bg-[var(--bg-subtle)]",
@@ -134,8 +129,7 @@ export function LeaderboardTable({
               >
                 <Td>
                   <span
-                    className={cn(
-                      "inline-flex size-7 items-center justify-center rounded-lg font-display text-sm font-bold tabular-nums",
+                    className={cn("inline-flex size-7 items-center justify-center  font-display text-sm font-bold tabular-nums",
                       row.rank <= 3
                         ? "text-ax-ink"
                         : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
@@ -228,8 +222,7 @@ export function LeaderboardView({
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           <button
             onClick={() => setDept("all")}
-            className={cn(
-              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+            className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
               dept === "all"
                 ? "border-ax-blue bg-ax-blue text-white"
                 : "border-[var(--border-strong)] hover:border-ax-blue-300",
@@ -241,8 +234,7 @@ export function LeaderboardView({
             <button
               key={d.name}
               onClick={() => setDept(d.name)}
-              className={cn(
-                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+              className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
                 dept === d.name
                   ? "text-white"
                   : "border-[var(--border-strong)] hover:border-ax-blue-300",

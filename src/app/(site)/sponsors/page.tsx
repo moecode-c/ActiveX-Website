@@ -34,9 +34,7 @@ export default async function SponsorsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <PageHeader
-        eyebrow="Partners"
-        title="Sponsors & partners"
-        description="Local businesses and campus partners backing ActiveX. Members get exclusive offer codes from every partner below."
+        eyebrow="Partners" title="Sponsors & partners" description="Local businesses and campus partners backing ActiveX. Members get exclusive offer codes from every partner below."
       />
 
       <div className="space-y-14">
@@ -69,13 +67,12 @@ export default async function SponsorsPage() {
       <Reveal className="mt-16">
         <Card className="relative overflow-hidden p-10 text-center sm:p-14">
           <div
-            className="absolute inset-0 -z-10"
-            style={{
+            className="absolute inset-0 -z-10" style={{
               background:
                 "radial-gradient(ellipse at 50% 0%, rgba(32,63,215,0.16), transparent 60%)",
             }}
           />
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-ax-blue-50 text-ax-blue dark:bg-ax-ink-700">
+          <span className="mx-auto flex size-12 items-center justify-center bg-ax-blue-50 text-ax-blue dark:bg-ax-ink-700">
             <Handshake className="size-6" />
           </span>
           <h2 className="mt-5 font-display text-2xl font-extrabold sm:text-3xl">

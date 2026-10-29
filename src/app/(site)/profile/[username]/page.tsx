@@ -64,8 +64,7 @@ export default async function ProfilePage({
       <Reveal className="pt-10">
         <Card className="relative overflow-hidden">
           <div
-            className="absolute inset-0"
-            style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+            className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
           />
           <div className="ax-grid-bg absolute inset-0 opacity-10" />
 
@@ -94,8 +93,7 @@ export default async function ProfilePage({
                   </Chip>
                 )}
                 <Chip
-                  className="border-white/25 bg-white/15"
-                  style={{ color: level.level.color }}
+                  className="border-white/25 bg-white/15" style={{ color: level.level.color }}
                 >
                   {level.level.name}
                 </Chip>
@@ -123,8 +121,7 @@ export default async function ProfilePage({
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-white/20">
                   <div
-                    className="h-full rounded-full transition-[width] duration-1000"
-                    style={{ width: `${level.progress}%`, background: level.level.color }}
+                    className="h-full rounded-full transition-[width] duration-1000" style={{ width: `${level.progress}%`, background: level.level.color }}
                   />
                 </div>
               </div>
@@ -142,8 +139,7 @@ export default async function ProfilePage({
           {stats.map(({ label, value, icon: Icon, color }) => (
             <Card key={label} className="p-4">
               <span
-                className="flex size-9 items-center justify-center rounded-xl"
-                style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+                className="flex size-9 items-center justify-center" style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
               >
                 <Icon className="size-4" />
               </span>

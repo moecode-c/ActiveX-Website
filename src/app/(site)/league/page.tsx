@@ -37,16 +37,13 @@ export default async function LeaguePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <PageHeader
-        eyebrow="Compete"
-        title="Tournaments & leagues"
-        description="Every ActiveX competition, with live tables, brackets, fixtures and scorers."
+        eyebrow="Compete" title="Tournaments & leagues" description="Every ActiveX competition, with live tables, brackets, fixtures and scorers."
       />
 
       {!tournaments.length ? (
         <EmptyState
           icon={<Trophy className="size-6" />}
-          title="No tournaments yet"
-          description="The next competition will show up here as soon as it's published."
+          title="No tournaments yet" description="The next competition will show up here as soon as it's published."
         />
       ) : (
         <div className="space-y-10">
@@ -54,8 +51,7 @@ export default async function LeaguePage() {
             <Link href={`/league/${featured.slug}`} className="group block">
               <Card className="relative overflow-hidden">
                 <div
-                  className="absolute inset-0"
-                  style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+                  className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
                 />
                 <div className="ax-grid-bg absolute inset-0 opacity-10" />
                 <div className="relative grid gap-8 p-8 text-white sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
@@ -93,7 +89,7 @@ export default async function LeaguePage() {
                     ].map((s) => (
                       <div
                         key={s.label}
-                        className="rounded-xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur"
+                        className="border border-white/15 bg-white/10 p-4 text-center backdrop-blur"
                       >
                         <p className="font-display text-lg font-extrabold">{s.value}</p>
                         <p className="mt-1 text-[10px] uppercase tracking-wider text-white/65">

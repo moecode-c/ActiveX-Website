@@ -66,16 +66,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <Link
-        href="/events"
-        className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+        href="/events" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
       >
         <ArrowLeft className="size-4" /> All events
       </Link>
 
       <Reveal className="mt-6">
         <div
-          className="relative overflow-hidden rounded-3xl border border-[var(--border)]"
-          style={{
+          className="relative overflow-hidden border border-[var(--border)]" style={{
             background: `linear-gradient(135deg, ${meta.color}26 0%, ${meta.color}0A 55%, transparent 100%)`,
           }}
         >
@@ -151,7 +149,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                     key={src}
                     src={src}
                     alt={`${event.title} photo ${i + 1}`}
-                    className="aspect-4/3 w-full rounded-xl object-cover transition-transform duration-500 hover:scale-[1.02]"
+                    className="aspect-4/3 w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
                   />
                 ))}
               </div>
@@ -162,9 +160,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <Reveal delay={0.12}>
               <a
                 href={event.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-medium text-ax-blue hover:underline dark:text-ax-yellow"
+                target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-ax-blue hover:underline dark:text-ax-yellow"
               >
                 <MapPin className="size-4" /> Open venue in maps
               </a>

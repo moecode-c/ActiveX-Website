@@ -26,8 +26,7 @@ export function StandingsTable({
     return (
       <EmptyState
         icon={<Trophy className="size-6" />}
-        title="No results yet"
-        description="The table fills in automatically as match results are entered."
+        title="No results yet" description="The table fills in automatically as match results are entered."
       />
     );
   }
@@ -56,15 +55,13 @@ export function StandingsTable({
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: Math.min(i * 0.03, 0.4), duration: 0.3 }}
-              className={cn(
-                "border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]",
+              className={cn("border-b border-[var(--border)] transition-colors last:border-0 hover:bg-[var(--bg-subtle)]",
                 advancing > 0 && row.position <= advancing && "bg-emerald-50/50 dark:bg-emerald-950/20",
               )}
             >
               <Td>
                 <span
-                  className={cn(
-                    "inline-flex size-6 items-center justify-center rounded-md text-xs font-bold tabular-nums",
+                  className={cn("inline-flex size-6 items-center justify-center  text-xs font-bold tabular-nums",
                     row.position === 1
                       ? "bg-ax-yellow text-ax-ink"
                       : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
@@ -76,8 +73,7 @@ export function StandingsTable({
               <Td className="font-semibold">
                 <span className="flex items-center gap-2">
                   <span
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ background: row.color ?? "#203FD7" }}
+                    className="size-2.5 shrink-0 rounded-full" style={{ background: row.color ?? "#203FD7" }}
                   />
                   <span className="truncate">{row.team}</span>
                 </span>
@@ -89,8 +85,7 @@ export function StandingsTable({
               <Td className="hidden text-center tabular-nums md:table-cell">{row.goalsFor}</Td>
               <Td className="hidden text-center tabular-nums md:table-cell">{row.goalsAgainst}</Td>
               <Td
-                className={cn(
-                  "text-center tabular-nums",
+                className={cn("text-center tabular-nums",
                   row.goalDifference > 0 && "text-emerald-600",
                   row.goalDifference < 0 && "text-rose-500",
                 )}
@@ -134,8 +129,7 @@ export function MatchRow({ match, teams }: { match: MatchVM; teams: TeamVM[] }) 
           {home ?? "TBD"}
         </span>
         <span
-          className={cn(
-            "shrink-0 rounded-lg px-3 py-1.5 font-display text-base font-bold tabular-nums",
+          className={cn("shrink-0  px-3 py-1.5 font-display text-base font-bold tabular-nums",
             finished ? "bg-ax-blue text-white" : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
           )}
         >
@@ -185,8 +179,7 @@ export function Bracket({ matches, teams }: { matches: MatchVM[]; teams: TeamVM[
     return (
       <EmptyState
         icon={<Trophy className="size-6" />}
-        title="Bracket not drawn yet"
-        description="Once registration closes and the draw is generated, it shows up here."
+        title="Bracket not drawn yet" description="Once registration closes and the draw is generated, it shows up here."
       />
     );
   }
@@ -233,8 +226,7 @@ export function Bracket({ matches, teams }: { matches: MatchVM[]; teams: TeamVM[
                     ].map((side, i) => (
                       <div
                         key={i}
-                        className={cn(
-                          "flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm",
+                        className={cn("flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm",
                           i === 0 && "border-b border-[var(--border)]",
                           side.won && "bg-ax-yellow-50 font-bold dark:bg-ax-ink-700",
                           finished && !side.won && "text-[var(--text-muted)]",
@@ -250,8 +242,7 @@ export function Bracket({ matches, teams }: { matches: MatchVM[]; teams: TeamVM[
 
                   {ri < rounds.length - 1 && (
                     <motion.span
-                      className="absolute left-full top-1/2 h-px bg-[var(--border-strong)]"
-                      initial={{ width: 0 }}
+                      className="absolute left-full top-1/2 h-px bg-[var(--border-strong)]" initial={{ width: 0 }}
                       animate={{ width: 24 }}
                       transition={{ delay: ri * 0.14 + mi * 0.05 + 0.3, duration: 0.3 }}
                     />
@@ -280,7 +271,7 @@ export function TopScorers({ scorers }: { scorers: ScorerVM[] }) {
     <Card className="divide-y divide-[var(--border)]">
       {scorers.map((s, i) => (
         <div key={`${s.name}-${i}`} className="flex items-center gap-3 p-3.5">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-subtle)] font-display text-xs font-bold">
+          <span className="flex size-7 shrink-0 items-center justify-center bg-[var(--bg-subtle)] font-display text-xs font-bold">
             {i + 1}
           </span>
           <span className="min-w-0 flex-1">
@@ -374,8 +365,7 @@ export function TournamentView({
           {teams.map((t) => (
             <Card key={t._id} className="p-5">
               <span
-                className="inline-block size-3 rounded-full"
-                style={{ background: t.color ?? "#203FD7" }}
+                className="inline-block size-3 rounded-full" style={{ background: t.color ?? "#203FD7" }}
               />
               <p className="mt-3 font-display font-bold">{t.name}</p>
               <p className="mt-1 text-xs text-[var(--text-muted)]">

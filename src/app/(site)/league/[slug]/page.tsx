@@ -38,8 +38,7 @@ export default async function TournamentPage({
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <Link
-        href="/league"
-        className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+        href="/league" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
       >
         <ArrowLeft className="size-4" /> All tournaments
       </Link>
@@ -47,8 +46,7 @@ export default async function TournamentPage({
       <Reveal className="mt-6">
         <Card className="relative overflow-hidden">
           <div
-            className="absolute inset-0"
-            style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+            className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
           />
           <div className="ax-grid-bg absolute inset-0 opacity-10" />
           <div className="relative p-8 text-white sm:p-12">
@@ -82,7 +80,7 @@ export default async function TournamentPage({
               ].map(({ icon: Icon, label, value }) => (
                 <div
                   key={label}
-                  className="rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur"
+                  className="border border-white/15 bg-white/10 p-4 backdrop-blur"
                 >
                   <Icon className="size-4 text-white/65" />
                   <p className="mt-2 truncate font-display text-base font-extrabold">{value}</p>

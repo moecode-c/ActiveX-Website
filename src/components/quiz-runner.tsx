@@ -76,7 +76,7 @@ export function QuizRunner({
     return (
       <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}>
         <Card className="p-10 text-center sm:p-14">
-          <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950">
+          <span className="mx-auto flex size-16 items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-950">
             <CheckCircle2 className="size-8" />
           </span>
           <h2 className="mt-6 font-display text-2xl font-extrabold">Submitted</h2>
@@ -114,8 +114,7 @@ export function QuizRunner({
           </p>
         </div>
         <div
-          className={cn(
-            "flex items-center gap-2 rounded-xl px-3.5 py-2 font-display text-lg font-bold tabular-nums transition-colors",
+          className={cn("flex items-center gap-2  px-3.5 py-2 font-display text-lg font-bold tabular-nums transition-colors",
             low ? "bg-rose-50 text-rose-600 dark:bg-rose-950/40" : "bg-[var(--bg-subtle)]",
           )}
         >
@@ -131,8 +130,7 @@ export function QuizRunner({
             key={item._id}
             onClick={() => setIndex(i)}
             aria-label={`Question ${i + 1}`}
-            className={cn(
-              "h-1.5 flex-1 rounded-full transition-colors",
+            className={cn("h-1.5 flex-1 rounded-full transition-colors",
               i === index
                 ? "bg-ax-blue"
                 : answers[item._id] !== undefined
@@ -168,8 +166,7 @@ export function QuizRunner({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={q.image}
-                alt=""
-                className="mt-5 max-h-64 w-full rounded-xl object-contain"
+                alt="" className="mt-5 max-h-64 w-full object-contain"
               />
             )}
 
@@ -178,8 +175,7 @@ export function QuizRunner({
                 <Input
                   value={(answers[q._id] as string) ?? ""}
                   onChange={(e) => setAnswers({ ...answers, [q._id]: e.target.value })}
-                  placeholder="Type your answer"
-                  autoFocus
+                  placeholder="Type your answer" autoFocus
                 />
               ) : (
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -189,16 +185,14 @@ export function QuizRunner({
                       <button
                         key={oi}
                         onClick={() => setAnswers({ ...answers, [q._id]: oi })}
-                        className={cn(
-                          "flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all active:scale-[0.99]",
+                        className={cn("flex items-center gap-3  border-2 p-4 text-left transition-all active:scale-[0.99]",
                           selected
                             ? "border-ax-blue bg-ax-blue-50 dark:bg-ax-ink-700"
                             : "border-[var(--border)] hover:border-ax-blue-300 hover:bg-[var(--bg-subtle)]",
                         )}
                       >
                         <span
-                          className={cn(
-                            "flex size-7 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold",
+                          className={cn("flex size-7 shrink-0 items-center justify-center  font-display text-sm font-bold",
                             selected
                               ? "bg-ax-blue text-white"
                               : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
@@ -220,8 +214,7 @@ export function QuizRunner({
       {/* Nav */}
       <div className="mt-5 flex items-center justify-between gap-3">
         <Button
-          variant="ghost"
-          disabled={index === 0}
+          variant="ghost" disabled={index === 0}
           icon={<ArrowLeft className="size-4" />}
           onClick={() => setIndex((i) => i - 1)}
         >
@@ -234,8 +227,7 @@ export function QuizRunner({
           </Button>
         ) : (
           <Button
-            variant="spark"
-            loading={pending}
+            variant="spark" loading={pending}
             icon={<Send className="size-4" />}
             onClick={() => submit()}
           >

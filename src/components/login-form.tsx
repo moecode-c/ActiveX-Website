@@ -39,8 +39,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
 
       {error && (
         <div
-          role="alert"
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-50 p-3.5 text-sm text-rose-900 dark:bg-rose-950/40 dark:text-rose-100"
+          role="alert" className="mb-5 flex items-start gap-2.5 border border-rose-400/40 bg-rose-50 p-3.5 text-sm text-rose-900 dark:bg-rose-950/40 dark:text-rose-100"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
@@ -49,10 +48,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
 
       <Field label="MIU email" required>
         <Input
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
+          name="email" type="email" autoComplete="email" required
           placeholder={`you@${CLUB.emailDomain}`}
         />
       </Field>
@@ -60,16 +56,12 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       <Field label="Password" required>
         <div className="relative">
           <Input
-            name="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            placeholder="••••••••"
-            className="pr-11"
+            name="password" type={showPassword ? "text" : "password"}
+            autoComplete="current-password" required
+            placeholder="••••••••" className="pr-11"
           />
           <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
+            type="button" onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
           >
@@ -79,10 +71,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       </Field>
 
       <Button
-        type="submit"
-        size="lg"
-        className="mt-2 w-full"
-        loading={pending}
+        type="submit" size="lg" className="mt-2 w-full" loading={pending}
         icon={<LogIn className="size-4" />}
       >
         Log in

@@ -35,7 +35,7 @@ export default async function TriviaPage({ params }: { params: Promise<{ slug: s
     return (
       <Shell session={session}>
         <Card className="p-10 text-center sm:p-14">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+          <span className="mx-auto flex size-14 items-center justify-center bg-[var(--bg-subtle)] text-[var(--text-muted)]">
             <Clock className="size-6" />
           </span>
           <h1 className="mt-5 font-display text-2xl font-extrabold">Not available</h1>
@@ -72,8 +72,7 @@ function Shell({
       <SiteHeader session={session} />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
         <Link
-          href="/dashboard"
-          className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+          href="/dashboard" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
         >
           <ArrowLeft className="size-4" /> Dashboard
         </Link>
@@ -135,8 +134,7 @@ function ResultsView({ results }: { results: Results }) {
         <Reveal>
           <Card className="relative overflow-hidden">
             <div
-              className="absolute inset-0"
-              style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
+              className="absolute inset-0" style={{ background: "linear-gradient(120deg, #203FD7 0%, #162B93 100%)" }}
             />
             <div className="relative grid grid-cols-3 gap-4 p-6 text-center text-white">
               <div>
@@ -183,8 +181,7 @@ function ResultsView({ results }: { results: Results }) {
                 >
                   <Td>
                     <span
-                      className="flex size-7 items-center justify-center rounded-lg font-display text-xs font-bold"
-                      style={{
+                      className="flex size-7 items-center justify-center font-display text-xs font-bold" style={{
                         background: medals[row.rank - 1] ?? "var(--bg-subtle)",
                         color: row.rank <= 3 ? "#0B1033" : "var(--text-muted)",
                       }}

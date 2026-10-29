@@ -101,7 +101,7 @@ export function EventRegister({
           <div className="mt-5 space-y-3">
             {isOn ? (
               <>
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">
+                <div className="flex items-center gap-2 border border-emerald-400/40 bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">
                   <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
                   <span>
                     {status === "waitlisted"
@@ -109,7 +109,7 @@ export function EventRegister({
                       : "You're registered."}
                   </span>
                 </div>
-                <div className="flex items-start gap-2 rounded-xl bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+                <div className="flex items-start gap-2 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
                   <QrCode className="mt-0.5 size-4 shrink-0" />
                   <span>
                     Check-in opens {formatDate(checkInOpensAt)} at {formatTime(checkInOpensAt)}.
@@ -117,9 +117,7 @@ export function EventRegister({
                   </span>
                 </div>
                 <Button
-                  variant="ghost"
-                  className="w-full"
-                  loading={pending}
+                  variant="ghost" className="w-full" loading={pending}
                   icon={<XCircle className="size-4" />}
                   onClick={() => run(() => cancelRegistration(eventId))}
                 >
@@ -128,10 +126,7 @@ export function EventRegister({
               </>
             ) : (
               <Button
-                variant="spark"
-                size="lg"
-                className="w-full"
-                loading={pending}
+                variant="spark" size="lg" className="w-full" loading={pending}
                 icon={<Ticket className="size-4" />}
                 onClick={() => run(() => registerForEvent(eventId))}
               >

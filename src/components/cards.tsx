@@ -2,109 +2,118 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CalendarDays, MapPin, Users, Lock } from "lucide-react";
 import * as Icons from "lucide-react";
+import { ArrowUpRight, Lock, MapPin, Users } from "lucide-react";
 import { Card, Chip, Progress } from "@/components/ui";
-import { Tilt } from "@/components/motion";
-import { cn, formatDate, formatTime } from "@/lib/utils";
+import { cn, formatTime } from "@/lib/utils";
 import { EVENT_TYPES, RARITY_COLOR, SPONSOR_TIERS } from "@/lib/constants";
 import type { BadgeVM, EventVM, LeaderVM, SponsorVM } from "@/lib/types";
 
+export type EventCardData = EventVM;
+export type BadgeCardData = BadgeVM;
+export type SponsorCardData = SponsorVM;
+export type LeaderRowData = LeaderVM;
+
 function LucideIcon({ name, className }: { name: string; className?: string }) {
-  const Cmp = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[
-    name
-  ];
-  const Fallback = Icons.Award;
-  const Final = Cmp ?? Fallback;
+  const Cmp = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
+  const Final = Cmp ?? Icons.Award;
   return <Final className={className} />;
 }
 
 /* ── Event card ────────────────────────────────────────────── */
 
-export type EventCardData = EventVM;
-
+/**
+ * Reads like a fixture listing: the date is the loudest thing on the card,
+ * the discipline sits in a coloured bar, and the whole block lifts on hover.
+ */
 export function EventCard({ event, className }: { event: EventCardData; className?: string }) {
   const meta = EVENT_TYPES.find((t) => t.key === event.type) ?? EVENT_TYPES[0];
+  const date = new Date(event.startsAt);
   const full = Boolean(event.capacity && (event.registeredCount ?? 0) >= event.capacity);
-  const past = new Date(event.startsAt) < new Date();
+  const past = date.getTime() < Date.now();
+  const spots = (event.capacity ?? 0) - (event.registeredCount ?? 0);
 
   return (
-    <Link href={`/events/${event.slug}`} className={cn("group block", className)}>
-      <Card interactive className="h-full overflow-hidden">
+    <Link href={`/events/${event.slug}`} className={cn("group block h-full", className)}>
+      <Card interactive className="flex h-full flex-col">
+        {/* discipline bar */}
         <div
-          className="relative h-28 overflow-hidden"
-          style={{
-            background: `linear-gradient(135deg, ${meta.color}22 0%, ${meta.color}08 60%, transparent 100%)`,
-          }}
+          className="flex items-center justify-between px-4 py-2"
+          style={{ background: meta.color }}
         >
-          {event.coverImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={event.coverImage}
-              alt=""
-              className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          ) : (
-            <div className="ax-grid-bg size-full opacity-60" />
-          )}
-          <div className="absolute left-3 top-3 flex gap-1.5">
-            <Chip color={meta.color} dot className="bg-[var(--bg-elevated)]/90 backdrop-blur">
-              {meta.label}
-            </Chip>
-            {past && <Chip className="bg-[var(--bg-elevated)]/90 backdrop-blur">Past</Chip>}
-          </div>
+          <span className="ax-label text-[10px] text-white">{meta.label}</span>
           {Boolean(event.xpValue) && (
-            <span className="absolute right-3 top-3 rounded-full bg-ax-yellow px-2.5 py-0.5 text-xs font-bold text-ax-ink">
+            <span className="ax-label bg-ax-ink px-1.5 py-0.5 text-[10px] text-ax-yellow">
               +{event.xpValue} XP
             </span>
           )}
         </div>
 
-        <div className="p-4">
-          <h3 className="font-display text-base font-bold leading-snug transition-colors group-hover:text-ax-blue dark:group-hover:text-ax-yellow">
-            {event.title}
-          </h3>
-
-          <div className="mt-3 space-y-1.5 text-sm text-[var(--text-muted)]">
-            <p className="flex items-center gap-2">
-              <CalendarDays className="size-3.5 shrink-0" />
-              {formatDate(event.startsAt)} · {formatTime(event.startsAt)}
+        <div className="flex flex-1 gap-4 p-4">
+          {/* date block */}
+          <div className="shrink-0 border-r-2 border-[var(--border)] pr-4 text-center">
+            <p className="ax-figure text-4xl leading-none">{date.getDate()}</p>
+            <p className="ax-label mt-1.5 text-[10px] text-[var(--text-muted)]">
+              {date.toLocaleDateString("en-GB", { month: "short" })}
             </p>
+            <p className="ax-label mt-2 text-[10px] text-ax-blue">{formatTime(event.startsAt)}</p>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h3 className="font-display text-xl leading-[0.95] transition-colors group-hover:text-ax-blue">
+              {event.title}
+            </h3>
+
             {event.venue && (
-              <p className="flex items-center gap-2">
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
                 <MapPin className="size-3.5 shrink-0" />
                 <span className="truncate">{event.venue}</span>
               </p>
             )}
+
+            <div className="mt-auto pt-4">
+              {Boolean(event.capacity) ? (
+                <>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="ax-label flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
+                      <Users className="size-3" />
+                      {event.registeredCount ?? 0}/{event.capacity}
+                    </span>
+                    <span
+                      className={cn(
+                        "ax-label text-[10px]",
+                        full ? "text-rose-600" : "text-emerald-600",
+                      )}
+                    >
+                      {full ? "Waitlist" : `${spots} left`}
+                    </span>
+                  </div>
+                  <Progress
+                    value={((event.registeredCount ?? 0) / (event.capacity || 1)) * 100}
+                    segments={10}
+                    height={6}
+                  />
+                </>
+              ) : (
+                <span className="ax-label text-[10px] text-[var(--text-muted)]">Open entry</span>
+              )}
+            </div>
           </div>
 
-          {Boolean(event.capacity) && (
-            <div className="mt-4">
-              <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 text-[var(--text-muted)]">
-                  <Users className="size-3.5" />
-                  {event.registeredCount ?? 0} / {event.capacity}
-                </span>
-                <span className={cn("font-medium", full ? "text-rose-500" : "text-emerald-600")}>
-                  {full ? "Waitlist only" : `${(event.capacity ?? 0) - (event.registeredCount ?? 0)} spots left`}
-                </span>
-              </div>
-              <Progress
-                value={((event.registeredCount ?? 0) / (event.capacity || 1)) * 100}
-                height={5}
-                barClassName={full ? "from-rose-400 to-rose-500" : undefined}
-              />
-            </div>
-          )}
+          <ArrowUpRight className="size-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ax-blue" />
         </div>
+
+        {past && (
+          <div className="ax-label border-t-2 border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-1.5 text-[10px] text-[var(--text-muted)]">
+            Finished
+          </div>
+        )}
       </Card>
     </Link>
   );
 }
 
 /* ── Badge card ────────────────────────────────────────────── */
-
-export type BadgeCardData = BadgeVM;
 
 export function BadgeCard({
   badge,
@@ -115,56 +124,52 @@ export function BadgeCard({
   locked?: boolean;
   className?: string;
 }) {
-  const color = RARITY_COLOR[badge.rarity];
+  const color = RARITY_COLOR[badge.rarity] ?? "#9AA3B8";
   const isLocked = locked ?? !badge.earned;
 
   return (
-    <Tilt intensity={8} className={cn("h-full", className)}>
-      <Card
-        className={cn(
-          "relative h-full overflow-hidden p-4 text-center transition-all duration-300",
-          isLocked && "opacity-55 grayscale",
-        )}
-        style={{
-          borderColor: isLocked ? undefined : `color-mix(in srgb, ${color} 45%, transparent)`,
-        }}
+    <div
+      className={cn(
+        "group relative h-full overflow-hidden border-2 border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-center",
+        "transition-all duration-200",
+        isLocked
+          ? "opacity-50"
+          : "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--edge)]",
+        className,
+      )}
+    >
+      {badge.rarity === "legendary" && !isLocked && (
+        <span aria-hidden className="ax-holo pointer-events-none absolute inset-0 opacity-[0.12]" />
+      )}
+
+      {/* rarity rule */}
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
+
+      <span
+        className="relative mx-auto mt-2 flex size-14 items-center justify-center border-2 border-[var(--border)]"
+        style={{ background: isLocked ? "transparent" : color, color: isLocked ? color : "#0B1033" }}
       >
-        {badge.rarity === "legendary" && !isLocked && (
-          <span className="ax-holo pointer-events-none absolute inset-0 opacity-[0.14]" />
-        )}
+        {isLocked ? <Lock className="size-5" /> : <LucideIcon name={badge.icon} className="size-6" />}
+      </span>
 
-        <span
-          className="relative mx-auto flex size-14 items-center justify-center rounded-2xl"
-          style={{
-            background: `color-mix(in srgb, ${color} 16%, transparent)`,
-            color,
-            boxShadow: isLocked ? undefined : `0 0 24px -6px ${color}`,
-          }}
-        >
-          {isLocked ? <Lock className="size-5" /> : <LucideIcon name={badge.icon} className="size-6" />}
+      <h4 className="relative mt-3 font-display text-base leading-tight">{badge.name}</h4>
+      <p className="relative mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+        {badge.description}
+      </p>
+
+      <div className="relative mt-3 flex items-center justify-center gap-2 border-t-2 border-[var(--border)] pt-2.5">
+        <span className="ax-label text-[9px]" style={{ color }}>
+          {badge.rarity}
         </span>
-
-        <h4 className="relative mt-3 font-display text-sm font-bold">{badge.name}</h4>
-        <p className="relative mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-          {badge.description}
-        </p>
-
-        <div className="relative mt-3 flex items-center justify-center gap-2">
-          <Chip color={color} className="capitalize">
-            {badge.rarity}
-          </Chip>
-          {typeof badge.holders === "number" && (
-            <span className="text-[11px] text-[var(--text-muted)]">{badge.holders} earned</span>
-          )}
-        </div>
-      </Card>
-    </Tilt>
+        {typeof badge.holders === "number" && (
+          <span className="ax-label text-[9px] text-[var(--text-muted)]">· {badge.holders} earned</span>
+        )}
+      </div>
+    </div>
   );
 }
 
 /* ── Sponsor card ──────────────────────────────────────────── */
-
-export type SponsorCardData = SponsorVM;
 
 export function SponsorCard({
   sponsor,
@@ -181,21 +186,23 @@ export function SponsorCard({
   return (
     <Card
       interactive
-      className={cn("group flex flex-col overflow-hidden", big ? "p-6" : "p-4", className)}
+      className={cn("group flex h-full flex-col justify-between", big ? "p-6" : "p-4", className)}
     >
+      <span className="ax-label text-[9px] text-[var(--text-muted)]">{tier.label}</span>
+
       <div className={cn("flex items-center justify-center", big ? "h-24" : "h-16")}>
         {sponsor.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={sponsor.logo}
             alt={sponsor.name}
-            className="max-h-full max-w-[70%] object-contain opacity-70 grayscale transition-all duration-500 group-hover:opacity-100 group-hover:grayscale-0"
+            className="max-h-full max-w-[75%] object-contain opacity-60 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
           />
         ) : (
           <span
             className={cn(
-              "font-display font-extrabold tracking-tight text-[var(--text-muted)] transition-colors group-hover:text-ax-blue",
-              big ? "text-2xl" : "text-lg",
+              "font-display leading-none text-[var(--text-muted)] transition-colors group-hover:text-ax-blue",
+              big ? "text-3xl" : "text-xl",
             )}
           >
             {sponsor.name}
@@ -203,26 +210,21 @@ export function SponsorCard({
         )}
       </div>
 
-      <div className="mt-3 text-center">
-        <Chip className="mx-auto">{tier.label}</Chip>
-        {sponsor.description && big && (
-          <p className="mt-3 text-sm text-[var(--text-muted)]">{sponsor.description}</p>
-        )}
-      </div>
+      {sponsor.description && big && (
+        <p className="text-center text-sm text-[var(--text-muted)]">{sponsor.description}</p>
+      )}
 
       {sponsor.offerCode && (
-        <div className="mt-4 rounded-xl border border-dashed border-ax-yellow-600/40 bg-ax-yellow-50 p-3 text-center dark:bg-ax-ink-700">
+        <div className="mt-4 border-2 border-dashed border-[var(--border)] p-2.5 text-center">
           {signedIn ? (
             <>
-              <p className="text-xs text-[var(--text-muted)]">{sponsor.offerDescription}</p>
-              <p className="mt-1.5 font-display text-sm font-bold tracking-wider">
-                {sponsor.offerCode}
-              </p>
+              <p className="ax-figure text-base tracking-wider">{sponsor.offerCode}</p>
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">{sponsor.offerDescription}</p>
             </>
           ) : (
-            <p className="flex items-center justify-center gap-1.5 text-xs text-[var(--text-muted)]">
+            <p className="ax-label flex items-center justify-center gap-1.5 text-[10px] text-[var(--text-muted)]">
               <Lock className="size-3" />
-              Members-only offer
+              Members only
             </p>
           )}
         </div>
@@ -230,7 +232,3 @@ export function SponsorCard({
     </Card>
   );
 }
-
-/* ── Leaderboard row ───────────────────────────────────────── */
-
-export type LeaderRowData = LeaderVM;
