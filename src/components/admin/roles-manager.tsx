@@ -92,7 +92,7 @@ function OrgChart({
 
         {Boolean(vps.length) && (
           <>
-            <div className="mx-auto my-4 h-6 w-px bg-[var(--border-strong)]" />
+            <div className="mx-auto my-4 h-6 w-px bg-[var(--border)]" />
             <div className="flex flex-wrap justify-center gap-3">
               {vps.map((v) => (
                 <Card key={v._id} className="w-48 p-4 text-center">
@@ -109,7 +109,7 @@ function OrgChart({
         )}
       </div>
 
-      <div className="mx-auto h-6 w-px bg-[var(--border-strong)]" />
+      <div className="mx-auto h-6 w-px bg-[var(--border)]" />
 
       {/* Departments */}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -274,7 +274,7 @@ function AssignPanel({
                   className={cn(" border px-3 py-2.5 text-sm font-medium transition-all active:scale-[0.98]",
                     role === r
                       ? "border-ax-blue bg-ax-blue text-white"
-                      : "border-[var(--border-strong)] hover:border-ax-blue-300",
+                      : "border-[var(--border)] hover:border-ax-blue-300",
                   )}
                 >
                   {ROLE_LABEL[r]}
@@ -547,7 +547,7 @@ function DepartmentsPanel({
             <input
               type="color" value={form.color}
               onChange={(e) => setForm({ ...form, color: e.target.value })}
-              className="size-10 cursor-pointer border border-[var(--border-strong)] bg-transparent"
+              className="size-10 cursor-pointer border border-[var(--border)] bg-transparent"
             />
             <Input value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
           </div>

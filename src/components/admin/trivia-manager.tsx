@@ -525,7 +525,7 @@ function QuizEditor({
                           className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-all",
                             q.correctIndex === oi
                               ? "border-emerald-500 bg-emerald-500 text-white"
-                              : "border-[var(--border-strong)] hover:border-emerald-400",
+                              : "border-[var(--border)] hover:border-emerald-400",
                           )}
                         >
                           {q.correctIndex === oi && <CheckCircle2 className="size-3.5" />}

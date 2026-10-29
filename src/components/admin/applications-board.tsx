@@ -727,7 +727,7 @@ function ApplicantDrawer({
                                 className={cn("size-5",
                                   review[key] >= n
                                     ? "fill-ax-yellow text-ax-yellow"
-                                    : "text-[var(--border-strong)]",
+                                    : "text-[var(--border)]",
                                 )}
                               />
                             </button>

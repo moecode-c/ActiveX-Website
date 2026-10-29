@@ -51,7 +51,7 @@ export function DemoBanner({ hasDb }: { hasDb: boolean }) {
 
 export function DangerNote({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5 border border-amber-400/40 bg-amber-50 p-3.5 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+    <div className="flex items-start gap-2.5 border-2 border-amber-400/40 bg-amber-50 p-3.5 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
       <span>{children}</span>
     </div>

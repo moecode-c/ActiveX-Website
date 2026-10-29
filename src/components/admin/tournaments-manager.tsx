@@ -335,7 +335,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
                     className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
                       on
                         ? "border-ax-blue bg-ax-blue text-white"
-                        : "border-[var(--border-strong)] hover:border-ax-blue-300",
+                        : "border-[var(--border)] hover:border-ax-blue-300",
                     )}
                   >
                     {on && (

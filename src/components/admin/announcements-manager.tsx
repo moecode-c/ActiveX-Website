@@ -245,7 +245,7 @@ export function AnnouncementsManager({
                     className={cn("rounded-full border px-3 py-1.5 text-sm font-medium transition-all active:scale-95",
                       on
                         ? "border-transparent text-white"
-                        : "border-[var(--border-strong)] hover:border-ax-blue-300",
+                        : "border-[var(--border)] hover:border-ax-blue-300",
                     )}
                     style={on ? { background: d.color } : undefined}
                   >

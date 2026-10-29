@@ -268,7 +268,7 @@ function LevelsEditor({
               type="color" value={lvl.color}
               disabled={!canEdit}
               onChange={(e) => update(i, { color: e.target.value })}
-              className="size-9 cursor-pointer border border-[var(--border-strong)] bg-transparent"
+              className="size-9 cursor-pointer border border-[var(--border)] bg-transparent"
             />
             <span className="ml-auto text-xs text-[var(--text-muted)]">
               {i < rows.length - 1
