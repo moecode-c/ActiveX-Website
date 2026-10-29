@@ -38,6 +38,8 @@ export default async function AdminOverviewPage() {
   return (
     <>
       <AdminHeader
+        index="01"
+        kicker="Board overview"
         title={`Welcome back, ${session.name.split(" ")[0]}`}
         description={`You're signed in as ${ROLE_LABEL[session.role]}. Here's where the club stands today.`}
         action={

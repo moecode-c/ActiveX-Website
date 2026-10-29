@@ -23,18 +23,23 @@ export default async function DashboardLayout({ children }: { children: React.Re
         session={{ name: session.name, role: session.role, avatar: session.avatar }}
       />
 
-      <div className="border-b border-[var(--border)] bg-[var(--bg-subtle)]">
-        <nav className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
+      {/* Broadcast furniture, not a tab bar: condensed caps on an ink rule. */}
+      <div className="border-b-2 border-[var(--border)] bg-[var(--bg-subtle)]">
+        <nav className="no-scrollbar mx-auto flex max-w-7xl gap-7 overflow-x-auto px-4 sm:px-6">
           {TABS.map((t) => (
             <Link
               key={t.href}
               href={t.href}
               className={cn(
-                "shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-[var(--text-muted)]",
+                "ax-label group relative shrink-0 py-4 text-[11px] text-[var(--text-muted)]",
                 "transition-colors hover:text-[var(--text)]",
               )}
             >
               {t.label}
+              <span
+                aria-hidden
+                className="absolute inset-x-0 -bottom-0.5 h-1 origin-left scale-x-0 bg-ax-yellow transition-transform duration-200 group-hover:scale-x-100"
+              />
             </Link>
           ))}
         </nav>
