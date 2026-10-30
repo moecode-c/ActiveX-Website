@@ -445,6 +445,8 @@ function TournamentWorkspace({
     mvpId: "",
   });
   const [confirmDraw, setConfirmDraw] = React.useState(false);
+  const [fixtureFilter, setFixtureFilter] = React.useState<"all" | "todo" | "done">("all");
+  const [fixtureQuery, setFixtureQuery] = React.useState("");
 
   const load = React.useCallback(async () => {
     const d = await getTournamentAdminData(tournament._id);
@@ -465,6 +467,35 @@ function TournamentWorkspace({
         router.refresh();
       } else toast(res.error ?? "Something went wrong.", "error");
     });
+
+  /* The fixture list is the part of this screen that gets long: a ten-team
+     league is forty-five rows, and the job is nearly always "put in the
+     results from last night". So it is filtered and searched first, then cut
+     into rounds, so what you came to do is a short list rather than a scroll. */
+  const matches = data?.matches ?? [];
+  const playedCount = matches.filter((m) => m.status === "finished").length;
+
+  const visibleMatches = matches.filter((m) => {
+    const finished = m.status === "finished";
+    if (fixtureFilter === "todo" && finished) return false;
+    if (fixtureFilter === "done" && !finished) return false;
+
+    const q = fixtureQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (m.homeTeam?.name ?? "").toLowerCase().includes(q) ||
+      (m.awayTeam?.name ?? "").toLowerCase().includes(q)
+    );
+  });
+
+  // Rounds keep the order the draw put them in rather than being re-sorted.
+  const rounds: { key: string; label: string; matches: AdminMatch[] }[] = [];
+  for (const m of visibleMatches) {
+    const label = m.roundLabel || `Round ${m.round}`;
+    const last = rounds.find((r) => r.key === label);
+    if (last) last.matches.push(m);
+    else rounds.push({ key: label, label, matches: [m] });
+  }
 
   function openResult(m: AdminMatch) {
     setEditingMatch(m);
@@ -591,36 +622,129 @@ function TournamentWorkspace({
           </>
         ) : (
           <div className="space-y-2.5">
-            {data.matches.length ? (
-              data.matches.map((m) => (
-                <button
-                  key={m._id}
-                  onClick={() => openResult(m)}
-                  className="flex w-full items-center gap-3 border-2 border-[var(--border)] p-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
-                >
-                  <span className="w-24 shrink-0 text-[11px] text-[var(--text-muted)]">
-                    {m.roundLabel || `Round ${m.round}`}
+            {matches.length ? (
+              <>
+                {/* How far through the tournament is, before anything else:
+                    it is the first thing anyone opening this tab looks for. */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-2 border-[var(--border)] bg-[var(--bg-subtle)] p-3">
+                  <span className="ax-figure text-lg leading-none">
+                    {playedCount}
+                    <span className="text-[var(--text-muted)]">/{matches.length}</span>
                   </span>
-                  <span className="flex-1 truncate text-right text-sm font-medium">
-                    {m.homeTeam?.name ?? "TBD"}
-                  </span>
+                  <span className="ax-label text-[9px] text-[var(--text-muted)]">results in</span>
                   <span
-                    className={cn("shrink-0 px-2.5 py-1 ax-figure text-sm",
-                      m.status === "finished"
-                        ? "bg-ax-blue text-white"
-                        : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
-                    )}
+                    aria-hidden
+                    className="h-2 min-w-20 flex-1 border-2 border-[var(--border)] bg-[var(--bg)]"
                   >
-                    {m.status === "finished" ? `${m.homeScore} – ${m.awayScore}` : "vs"}
+                    <span
+                      className="block h-full bg-ax-yellow transition-[width] duration-300"
+                      style={{
+                        width: `${matches.length ? (playedCount / matches.length) * 100 : 0}%`,
+                      }}
+                    />
                   </span>
-                  <span className="flex-1 truncate text-sm font-medium">
-                    {m.awayTeam?.name ?? "TBD"}
-                  </span>
-                  <span className="w-20 shrink-0 text-right text-[11px] text-[var(--text-muted)]">
-                    {m.scheduledAt ? formatDate(m.scheduledAt) : "—"}
-                  </span>
-                </button>
-              ))
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {(
+                    [
+                      ["todo", `To play · ${matches.length - playedCount}`],
+                      ["done", `Played · ${playedCount}`],
+                      ["all", `All · ${matches.length}`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setFixtureFilter(key)}
+                      className={cn(
+                        "ax-label border-2 px-3 py-2 text-[9px] transition-colors",
+                        fixtureFilter === key
+                          ? "border-ax-blue bg-ax-blue text-white"
+                          : "border-[var(--border)] text-[var(--text-muted)] hover:border-ax-blue-300",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <Input
+                    value={fixtureQuery}
+                    onChange={(e) => setFixtureQuery(e.target.value)}
+                    placeholder="Find a team…"
+                    className="min-w-40 flex-1"
+                  />
+                </div>
+
+                {rounds.length ? (
+                  rounds.map((r) => {
+                    const done = r.matches.filter((m) => m.status === "finished").length;
+                    return (
+                      <div key={r.key} className="pt-2.5">
+                        <div className="mb-2 flex items-baseline gap-2.5 border-b-2 border-[var(--border)] pb-1.5">
+                          <span className="ax-label text-[10px]">{r.label}</span>
+                          <span aria-hidden className="h-px flex-1 bg-[var(--border-soft)]" />
+                          <span className="ax-label text-[9px] text-[var(--text-muted)]">
+                            {done}/{r.matches.length} in
+                          </span>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {r.matches.map((m) => (
+                            <button
+                              key={m._id}
+                              onClick={() => openResult(m)}
+                              className={cn(
+                                "flex w-full items-center gap-3 border-2 p-3 text-left transition-colors",
+                                m.status === "finished"
+                                  ? "border-[var(--border)] hover:bg-[var(--bg-subtle)]"
+                                  : "border-ax-yellow/60 bg-ax-yellow/[0.06] hover:bg-ax-yellow/15",
+                              )}
+                            >
+                              <span className="flex-1 truncate text-right text-sm font-medium">
+                                {m.homeTeam?.name ?? "TBD"}
+                              </span>
+                              <span
+                                className={cn(
+                                  "shrink-0 px-2.5 py-1 ax-figure text-sm",
+                                  m.status === "finished"
+                                    ? "bg-ax-blue text-white"
+                                    : "bg-[var(--bg-subtle)] text-[var(--text-muted)]",
+                                )}
+                              >
+                                {m.status === "finished"
+                                  ? `${m.homeScore} – ${m.awayScore}`
+                                  : "vs"}
+                              </span>
+                              <span className="flex-1 truncate text-sm font-medium">
+                                {m.awayTeam?.name ?? "TBD"}
+                              </span>
+                              <span className="w-28 shrink-0 text-right text-[11px] text-[var(--text-muted)]">
+                                {m.status === "finished" ? (
+                                  m.scheduledAt ? (
+                                    formatDate(m.scheduledAt)
+                                  ) : (
+                                    "—"
+                                  )
+                                ) : (
+                                  <span className="ax-label text-[9px] text-ax-ink dark:text-ax-yellow">
+                                    Enter result
+                                  </span>
+                                )}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="py-8 text-center text-sm text-[var(--text-muted)]">
+                    {fixtureFilter === "todo"
+                      ? "Every fixture has a result. Nothing left to enter."
+                      : "No fixture matches that search."}
+                  </p>
+                )}
+              </>
             ) : (
               <p className="py-8 text-center text-sm text-[var(--text-muted)]">
                 No fixtures yet. Generate the draw from the Teams tab.
