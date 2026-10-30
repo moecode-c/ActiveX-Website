@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Check,
+  CheckCheck,
   ExternalLink,
   Pencil,
   Plus,
@@ -11,6 +13,7 @@ import {
   Shuffle,
   Trash2,
   Trophy,
+  Undo2,
   Users,
 } from "lucide-react";
 import {
@@ -36,6 +39,7 @@ import {
   saveTeam,
   saveTournament,
   setChampion,
+  setTeamApproval,
   type TournamentInput,
 } from "@/app/actions/tournaments";
 import { SPORTS, TIEBREAKERS, TOURNAMENT_FORMATS, MATCH_STATUSES } from "@/lib/constants";
@@ -402,6 +406,7 @@ interface AdminTeam {
   group?: string;
   players?: string[];
   eliminated?: boolean;
+  approved?: boolean;
 }
 interface AdminMatch {
   _id: string;
@@ -467,6 +472,13 @@ function TournamentWorkspace({
         router.refresh();
       } else toast(res.error ?? "Something went wrong.", "error");
     });
+
+  /* Only approved teams go into the draw, so that is the number the Teams tab
+     has to answer for. A squad that registered but has not been accepted is
+     not a squad you can draw against anyone. */
+  const teams = data?.teams ?? [];
+  const pendingTeams = teams.filter((t) => !t.approved);
+  const approvedCount = teams.length - pendingTeams.length;
 
   /* The fixture list is the part of this screen that gets long: a ten-team
      league is forty-five rows, and the job is nearly always "put in the
@@ -570,13 +582,44 @@ function TournamentWorkspace({
               </Button>
             </div>
 
-            {data.teams.length ? (
+            {teams.length ? (
               <>
+                {/* Entries that have not been accepted yet are the one thing on
+                    this tab that needs doing, so they say so and carry the
+                    button that does it. */}
+                {pendingTeams.length ? (
+                  <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-2 border-ax-yellow/60 bg-ax-yellow/[0.08] p-3">
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="font-semibold">
+                        {pendingTeams.length} {pendingTeams.length === 1 ? "entry" : "entries"}{" "}
+                        waiting to be approved.
+                      </span>{" "}
+                      <span className="text-[var(--text-muted)]">
+                        Only approved teams go into the draw.
+                      </span>
+                    </span>
+                    <Button
+                      variant="spark" loading={pending}
+                      icon={<CheckCheck className="size-4" />}
+                      onClick={() =>
+                        run(() => setTeamApproval(pendingTeams.map((t) => t._id), true))
+                      }
+                    >
+                      Approve all
+                    </Button>
+                  </div>
+                ) : null}
+
                 <div className="grid gap-2.5 sm:grid-cols-2">
-                  {data.teams.map((t) => (
+                  {teams.map((t) => (
                     <div
                       key={t._id}
-                      className="flex items-center gap-3 border-2 border-[var(--border)] p-3"
+                      className={cn(
+                        "flex items-center gap-3 border-2 p-3",
+                        t.approved
+                          ? "border-[var(--border)]"
+                          : "border-ax-yellow/60 bg-ax-yellow/[0.06]",
+                      )}
                     >
                       <span
                         className="size-3 shrink-0 rounded-full" style={{ background: t.color ?? "#203FD7" }}
@@ -584,10 +627,28 @@ function TournamentWorkspace({
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{t.name}</span>
                         <span className="text-[11px] text-[var(--text-muted)]">
-                          Seed {t.seed ?? "—"}
+                          {!t.approved ? "Awaiting approval" : t.seed ? `Seed ${t.seed}` : "Approved"}
                           {t.eliminated ? " · eliminated" : ""}
                         </span>
                       </span>
+                      {t.approved ? (
+                        <button
+                          onClick={() => run(() => setTeamApproval([t._id], false))}
+                          aria-label={`Move ${t.name} back to pending`}
+                          title="Move back to pending"
+                          className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                        >
+                          <Undo2 className="size-3.5" />
+                        </button>
+                      ) : (
+                        <Button
+                          size="sm" loading={pending}
+                          icon={<Check className="size-3.5" />}
+                          onClick={() => run(() => setTeamApproval([t._id], true))}
+                        >
+                          Approve
+                        </Button>
+                      )}
                       <button
                         onClick={() => run(() => deleteTeam(t._id))}
                         aria-label={`Remove ${t.name}`}
@@ -604,14 +665,26 @@ function TournamentWorkspace({
                     Generating the draw replaces every existing fixture and result for this
                     tournament.
                   </DangerNote>
+                  {/* The button counts the teams the draw will actually use, so
+                      it can no longer invite a click that the server refuses. */}
                   <Button
-                    variant="spark" className="mt-3 w-full" disabled={data.teams.length < 2}
+                    variant="spark" className="mt-3 w-full" disabled={approvedCount < 2}
                     icon={<Shuffle className="size-4" />}
                     onClick={() => setConfirmDraw(true)}
                   >
                     Generate {TOURNAMENT_FORMATS.find((f) => f.key === tournament.format)?.label}{" "}
                     fixtures
+                    <span className="opacity-70">
+                      {" "}· {approvedCount} {approvedCount === 1 ? "team" : "teams"}
+                    </span>
                   </Button>
+                  {approvedCount < 2 ? (
+                    <p className="mt-2 text-center text-[11px] text-[var(--text-muted)]">
+                      {approvedCount === 0 && pendingTeams.length
+                        ? "Approve at least two teams first."
+                        : "A draw needs at least two approved teams."}
+                    </p>
+                  ) : null}
                 </div>
               </>
             ) : (

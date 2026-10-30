@@ -154,11 +154,19 @@ export async function saveTeam(input: {
     seed: input.seed ?? 0,
     captain: input.captainId || null,
     players: input.playerIds ?? [],
-    approved: input.approved ?? true,
   };
 
-  if (input.id) await Team.findByIdAndUpdate(input.id, doc);
-  else await Team.create(doc);
+  if (input.id) {
+    /* Approval is a decision of its own — see setTeamApproval. Folding it into
+       the update meant that renaming a team quietly admitted it to the draw. */
+    await Team.findByIdAndUpdate(input.id, {
+      ...doc,
+      ...(input.approved === undefined ? {} : { approved: input.approved }),
+    });
+  } else {
+    // A team an admin types in is one they have already decided to accept.
+    await Team.create({ ...doc, approved: input.approved ?? true });
+  }
 
   await audit({
     actor: session,
@@ -169,6 +177,43 @@ export async function saveTeam(input: {
 
   revalidatePath("/admin/tournaments");
   return { ok: true, message: "Team saved." };
+}
+
+/**
+ * Approval is what admits a team to the draw, so it needs somewhere to be
+ * given. Squads an admin types in are accepted on the spot; the ones that
+ * arrive by registration sit unapproved until someone says yes — which is the
+ * entire point of the flag, and was previously unreachable from the admin.
+ */
+export async function setTeamApproval(
+  ids: string[],
+  approved: boolean,
+): Promise<ActionResult> {
+  if (!hasDB()) return noDb();
+  const session = await assertPermission("tournaments.manage");
+  if (!ids.length) return { ok: false, error: "No teams to act on." };
+
+  await connectDB();
+  const teams = await Team.find({ _id: { $in: ids } }).select("name").lean();
+  if (!teams.length) return { ok: false, error: "Team not found." };
+
+  await Team.updateMany({ _id: { $in: ids } }, { $set: { approved } });
+
+  const who = teams.length === 1 ? teams[0].name : `${teams.length} teams`;
+  await audit({
+    actor: session,
+    action: approved ? "team.approve" : "team.unapprove",
+    entityType: "Team",
+    entityId: teams.length === 1 ? String(teams[0]._id) : undefined,
+    summary: `${approved ? "Approved" : "Withdrew approval for"} ${who}`,
+  });
+
+  revalidatePath("/league");
+  revalidatePath("/admin/tournaments");
+  return {
+    ok: true,
+    message: approved ? `${who} approved.` : `${who} moved back to pending.`,
+  };
 }
 
 export async function deleteTeam(id: string): Promise<ActionResult> {
