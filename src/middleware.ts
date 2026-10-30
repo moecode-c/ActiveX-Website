@@ -4,14 +4,30 @@ import { ROLE_RANK } from "@/lib/constants";
 
 const PROTECTED = ["/dashboard", "/admin", "/trivia"];
 const BOARD_ONLY = ["/admin"];
+/**
+ * Pages only a signed-out visitor has a use for. The pages redirect on their
+ * own as well, but only after their loading skeleton has streamed in, so a
+ * member following a "Join" link saw that page flash up and then bounce.
+ */
+const SIGNED_OUT_ONLY = ["/join", "/login"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  const token = req.cookies.get(SESSION_COOKIE)?.value;
+
+  if (SIGNED_OUT_ONLY.includes(pathname)) {
+    const session = token ? await verifySession(token) : null;
+    if (session?.status !== "active") return NextResponse.next();
+    const url = req.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   const needsAuth = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!needsAuth) return NextResponse.next();
 
-  const token = req.cookies.get(SESSION_COOKIE)?.value;
   const session = token ? await verifySession(token) : null;
 
   if (!session || session.status !== "active") {
@@ -33,5 +49,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/trivia/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/trivia/:path*", "/join", "/login"],
 };

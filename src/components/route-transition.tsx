@@ -17,8 +17,15 @@ import { CLUB } from "@/lib/constants";
 
 const COLUMNS = 6;
 /** Long enough to read as deliberate, short enough not to be in the way. */
-const COVER_MS = 420;
-const MIN_HOLD_MS = 240;
+const COVER_MS = 320;
+const MIN_HOLD_MS = 120;
+/**
+ * A navigation can be answered with a redirect back to the page it started
+ * on, so the pathname never changes. Once the router's request for the
+ * target has come back, give it this long to commit somewhere else before
+ * deciding it has stayed put.
+ */
+const SETTLE_MS = 350;
 /** If a navigation never lands, never trap the viewer behind the overlay. */
 const SAFETY_MS = 4000;
 
@@ -40,10 +47,13 @@ export function RouteTransition() {
    */
   const leftFrom = React.useRef<string | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const fetchWatch = React.useRef<PerformanceObserver | null>(null);
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
+    fetchWatch.current?.disconnect();
+    fetchWatch.current = null;
   };
 
   const reveal = React.useCallback(() => {
@@ -87,6 +97,36 @@ export function RouteTransition() {
 
       clearTimers();
       timers.current.push(setTimeout(reveal, SAFETY_MS));
+
+      // The router fetches the target's payload with an `_rsc` query. When
+      // that answer is in and we are still where we started, it was a
+      // redirect home — nothing else is coming, so stop waiting for it.
+      if (typeof PerformanceObserver === "undefined") return;
+      const clickedAt = performance.now();
+      const watch = new PerformanceObserver((list) => {
+        const answered = list.getEntries().some((entry) => {
+          if (entry.startTime < clickedAt || !entry.name.includes("_rsc=")) return false;
+          try {
+            return new URL(entry.name).pathname === url.pathname;
+          } catch {
+            return false;
+          }
+        });
+        if (!answered) return;
+        timers.current.push(
+          setTimeout(() => {
+            if (leftFrom.current !== null && window.location.pathname === leftFrom.current) {
+              reveal();
+            }
+          }, SETTLE_MS),
+        );
+      });
+      try {
+        watch.observe({ type: "resource" });
+        fetchWatch.current = watch;
+      } catch {
+        // Resource timing unavailable — the safety timer still covers it.
+      }
     };
 
     document.addEventListener("click", onClick, { capture: true });

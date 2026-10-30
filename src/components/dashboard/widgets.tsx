@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "react-qr-code";
-import * as Icons from "lucide-react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,6 +12,7 @@ import {
   Lock,
   MapPin,
   Megaphone,
+  Pin,
   QrCode,
   Sparkles,
   Trophy,
@@ -33,12 +33,7 @@ import {
 } from "@/lib/constants";
 import { cn, compactNumber, formatDate, formatTime, relativeTime } from "@/lib/utils";
 import type { DashboardVM } from "@/lib/member-queries";
-
-function LucideIcon({ name, className }: { name: string; className?: string }) {
-  const Cmp = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
-  const Final = Cmp ?? Icons.Award;
-  return <Final className={className} />;
-}
+import { LucideIcon } from "@/components/lucide-icon";
 
 /* ──────────────────────────────────────────────────────────────
    Widget furniture. Every panel gets the same anchor the public
@@ -557,7 +552,7 @@ export function Announcements({ data }: { data: DashboardVM }) {
                         <span className="truncate font-condensed text-base font-semibold leading-tight">
                           {a.title}
                         </span>
-                        {a.pinned && <Icons.Pin className="size-3 shrink-0" />}
+                        {a.pinned && <Pin className="size-3 shrink-0" />}
                         {isUnread && <span aria-hidden className="size-2 shrink-0 bg-ax-yellow" />}
                       </span>
                       <span className="mt-1 line-clamp-2 block text-xs text-[var(--text-muted)]">

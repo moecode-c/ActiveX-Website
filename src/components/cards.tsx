@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import * as Icons from "lucide-react";
 import { ArrowUpRight, Lock, MapPin, Users } from "lucide-react";
 import { Card, Progress } from "@/components/ui";
+import { LucideIcon } from "@/components/lucide-icon";
 import { cn, formatTime } from "@/lib/utils";
 import { EVENT_TYPES, RARITY_COLOR, SPONSOR_TIERS } from "@/lib/constants";
 import type { BadgeVM, EventVM, LeaderVM, SponsorVM } from "@/lib/types";
@@ -13,12 +13,6 @@ export type EventCardData = EventVM;
 export type BadgeCardData = BadgeVM;
 export type SponsorCardData = SponsorVM;
 export type LeaderRowData = LeaderVM;
-
-function LucideIcon({ name, className }: { name: string; className?: string }) {
-  const Cmp = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name];
-  const Final = Cmp ?? Icons.Award;
-  return <Final className={className} />;
-}
 
 /* ── Event card ────────────────────────────────────────────── */
 
