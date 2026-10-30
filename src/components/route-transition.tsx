@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { BoltMark } from "@/components/brand";
 import { CLUB } from "@/lib/constants";
 
@@ -30,7 +30,15 @@ export function RouteTransition() {
 
   const [phase, setPhase] = React.useState<Phase>("idle");
   const coveredAt = React.useRef(0);
-  const pendingPath = React.useRef<string | null>(null);
+  /**
+   * Where the navigation started, not where it was aimed.
+   *
+   * A redirect lands somewhere other than the href that was clicked — a
+   * signed-in visitor tapping "Join" ends up on the dashboard — so waiting
+   * for the target path to arrive waits for something that never comes. Any
+   * path other than the one we left counts as having landed.
+   */
+  const leftFrom = React.useRef<string | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const clearTimers = () => {
@@ -40,7 +48,7 @@ export function RouteTransition() {
 
   const reveal = React.useCallback(() => {
     clearTimers();
-    pendingPath.current = null;
+    leftFrom.current = null;
     setPhase("revealing");
     timers.current.push(setTimeout(() => setPhase("idle"), COVER_MS + COLUMNS * 45));
   }, []);
@@ -73,16 +81,12 @@ export function RouteTransition() {
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname) return;
 
-      pendingPath.current = url.pathname;
+      leftFrom.current = window.location.pathname;
       coveredAt.current = Date.now() + COVER_MS;
       setPhase("covering");
 
       clearTimers();
-      timers.current.push(
-        setTimeout(() => {
-          if (pendingPath.current) reveal();
-        }, SAFETY_MS),
-      );
+      timers.current.push(setTimeout(reveal, SAFETY_MS));
     };
 
     document.addEventListener("click", onClick, { capture: true });
@@ -92,7 +96,8 @@ export function RouteTransition() {
   /* The new route committed — uncover, once the cover has finished drawing. */
   React.useEffect(() => {
     if (phase !== "covering") return;
-    if (pendingPath.current && pendingPath.current !== pathname) return;
+    // Still standing where we started, so the navigation has not landed yet.
+    if (leftFrom.current !== null && pathname === leftFrom.current) return;
 
     const wait = Math.max(0, coveredAt.current + MIN_HOLD_MS - Date.now());
     const id = setTimeout(reveal, wait);
@@ -102,60 +107,62 @@ export function RouteTransition() {
 
   React.useEffect(() => clearTimers, []);
 
-  if (reduced) return null;
+  if (reduced || phase === "idle") return null;
 
   const covering = phase === "covering";
 
+  /*
+   * No AnimatePresence, and no exit animation.
+   *
+   * The reveal is already an animation: the columns are driven back down by
+   * `animate` while the phase is "revealing", and the phase only turns "idle"
+   * once that has had time to finish. Wrapping it in an exit that also asked
+   * for scaleY: 0 asked the library to animate a value to the value it already
+   * held, which never reported itself done — so the overlay stayed mounted
+   * over every page for the rest of the visit. Leaving on the phase alone is
+   * both simpler and final.
+   */
   return (
-    <AnimatePresence>
-      {phase !== "idle" && (
-        <div
-          className="pointer-events-none fixed inset-0 z-200 flex"
-          aria-hidden
-          data-route-transition
+    <div className="pointer-events-none fixed inset-0 z-200 flex" aria-hidden data-route-transition>
+      {Array.from({ length: COLUMNS }, (_, i) => (
+        <motion.div
+          key={i}
+          className="h-full flex-1 bg-ax-ink"
+          initial={{ scaleY: 0 }}
+          animate={{ scaleY: covering ? 1 : 0 }}
+          style={{ originY: covering ? 1 : 0 }}
+          transition={{
+            duration: COVER_MS / 1000,
+            delay: (covering ? i : COLUMNS - 1 - i) * 0.045,
+            ease: [0.75, 0, 0.25, 1],
+          }}
+        />
+      ))}
+
+      {/* Mark sits above the shutters while they're closed */}
+      <motion.div
+        className="absolute inset-0 flex flex-col items-center justify-center gap-5"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: covering ? 1 : 0 }}
+        transition={{ duration: 0.2, delay: covering ? 0.25 : 0 }}
+      >
+        <motion.div
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
         >
-          {Array.from({ length: COLUMNS }, (_, i) => (
-            <motion.div
-              key={i}
-              className="h-full flex-1 bg-ax-ink"
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: covering ? 1 : 0 }}
-              exit={{ scaleY: 0 }}
-              style={{ originY: covering ? 1 : 0 }}
-              transition={{
-                duration: COVER_MS / 1000,
-                delay: (covering ? i : COLUMNS - 1 - i) * 0.045,
-                ease: covering ? [0.75, 0, 0.25, 1] : [0.75, 0, 0.25, 1],
-              }}
-            />
-          ))}
+          <BoltMark size={64} plate={false} />
+        </motion.div>
 
-          {/* Mark sits above the shutters while they're closed */}
+        <div className="h-1 w-40 overflow-hidden bg-white/15">
           <motion.div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-5"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: covering ? 1 : 0 }}
-            transition={{ duration: 0.2, delay: covering ? 0.25 : 0 }}
-          >
-            <motion.div
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <BoltMark size={64} plate={false} />
-            </motion.div>
-
-            <div className="h-1 w-40 overflow-hidden bg-white/15">
-              <motion.div
-                className="h-full w-1/3 bg-ax-yellow"
-                animate={{ x: ["-100%", "300%"] }}
-                transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
-              />
-            </div>
-
-            <p className="ax-label text-[10px] text-white/50">{CLUB.subTagline}</p>
-          </motion.div>
+            className="h-full w-1/3 bg-ax-yellow"
+            animate={{ x: ["-100%", "300%"] }}
+            transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+          />
         </div>
-      )}
-    </AnimatePresence>
+
+        <p className="ax-label text-[10px] text-white/50">{CLUB.subTagline}</p>
+      </motion.div>
+    </div>
   );
 }
