@@ -3,6 +3,7 @@ import { Anton, Barlow_Condensed, Inter } from "next/font/google";
 import { ToastProvider } from "@/components/ui/overlays";
 import { RouteTransition } from "@/components/route-transition";
 import { themeScript } from "@/components/theme-toggle";
+import { extensionGuardScript } from "@/lib/extension-guard";
 import { CLUB } from "@/lib/constants";
 import "./globals.css";
 
@@ -71,6 +72,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Must come first: it has to be in place before the body is parsed
+            and extensions start writing to the tree. */}
+        <script dangerouslySetInnerHTML={{ __html: extensionGuardScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Scroll reveals start hidden and are animated in by script. Without
             JavaScript — including for crawlers — show everything instead. */}

@@ -279,14 +279,19 @@ export function Countdown({
   const fired = React.useRef(false);
 
   React.useEffect(() => {
-    const id = setInterval(() => {
+    /* The server stamped its own Date.now() into the HTML, so by the time
+       hydration runs that figure is already seconds stale. Correct it once
+       straight away instead of waiting out the first interval. */
+    const tick = () => {
       const next = Math.max(0, target - Date.now());
       setLeft(next);
       if (next === 0 && !fired.current) {
         fired.current = true;
         onComplete?.();
       }
-    }, 1000);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [target, onComplete]);
 
@@ -296,8 +301,14 @@ export function Countdown({
   const s = Math.floor((left % 60000) / 1000);
 
   if (compact) {
+    /* A clock read on the server never matches the one read a moment later
+       during hydration, and React is right to say so. The figure is corrected
+       on mount, so the warning is the only thing worth silencing here. */
     return (
-      <span className={cn("tabular-nums font-display font-bold", className)}>
+      <span
+        suppressHydrationWarning
+        className={cn("tabular-nums font-display font-bold", className)}
+      >
         {d > 0 ? `${d}d ` : ""}
         {String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}
       </span>
@@ -318,7 +329,10 @@ export function Countdown({
           key={p.l}
           className="flex min-w-14 flex-col items-center border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-2"
         >
-          <span className="font-display text-xl font-bold tabular-nums leading-none">
+          <span
+            suppressHydrationWarning
+            className="font-display text-xl font-bold tabular-nums leading-none"
+          >
             {String(p.v).padStart(2, "0")}
           </span>
           <span className="mt-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
