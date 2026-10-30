@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Archive, Crown, Pencil, Plus, Shield, Star, UserCog, Users } from "lucide-react";
+import { Archive, Crown, Pencil, Plus, Shield, Star, Terminal, UserCog, Users } from "lucide-react";
 import {
   Avatar,
   Button,
@@ -23,7 +23,7 @@ import {
   assignRole,
   saveDepartment,
 } from "@/app/actions/members";
-import { ROLE_LABEL, ROLES, type Role } from "@/lib/constants";
+import { ROLE_LABEL, ROLES, isClubWide, isDev, roleHas, type Role } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { MemberRowVM } from "@/lib/admin-queries";
 import type { DepartmentVM } from "@/lib/types";
@@ -31,9 +31,12 @@ import type { DepartmentVM } from "@/lib/types";
 export function RolesManager({
   members,
   departments,
+  viewerRole,
 }: {
   members: MemberRowVM[];
   departments: DepartmentVM[];
+  /** The Admin Dev seat is only shown to someone who already holds it. */
+  viewerRole: Role;
 }) {
   const [tab, setTab] = React.useState("chart");
 
@@ -50,9 +53,15 @@ export function RolesManager({
         className="mb-6"
       />
 
-      {tab === "chart" && <OrgChart members={members} departments={departments} />}
-      {tab === "assign" && <AssignPanel members={members} departments={departments} />}
-      {tab === "departments" && <DepartmentsPanel departments={departments} members={members} />}
+      {tab === "chart" && (
+        <OrgChart members={members} departments={departments} viewerRole={viewerRole} />
+      )}
+      {tab === "assign" && (
+        <AssignPanel members={members} departments={departments} viewerRole={viewerRole} />
+      )}
+      {tab === "departments" && (
+        <DepartmentsPanel departments={departments} members={members} viewerRole={viewerRole} />
+      )}
     </>
   );
 }
@@ -62,13 +71,21 @@ export function RolesManager({
 function OrgChart({
   members,
   departments,
+  viewerRole,
 }: {
   members: MemberRowVM[];
   departments: DepartmentVM[];
+  viewerRole: Role;
 }) {
   const active = members.filter((m) => m.status === "active");
+  // The page itself is already Vice President and up, but the controls still
+  // ask: a Head who somehow reaches it gets the chart, not the levers.
+  const canAssign = roleHas(viewerRole, "roles.assign_head");
+  const [editing, setEditing] = React.useState<DepartmentVM | null>(null);
   const presidents = active.filter((m) => m.role === "president");
   const vps = active.filter((m) => m.role === "vice_president");
+  // Not a club post — it only shows on the chart for the person holding it.
+  const devs = isDev(viewerRole) ? active.filter((m) => isDev(m.role)) : [];
 
   return (
     <div className="space-y-9">
@@ -111,6 +128,26 @@ function OrgChart({
             </div>
 
             <div className="min-w-0">
+              {Boolean(devs.length) && (
+                <div className="mb-6">
+                  <p className="ax-label flex items-center gap-1.5 text-[9px] text-white/50">
+                    <Terminal className="size-3 text-ax-yellow" />
+                    {ROLE_LABEL.dev} · maintenance, not a club post
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {devs.map((d) => (
+                      <span
+                        key={d._id}
+                        className="flex items-center gap-2.5 border-2 border-ax-yellow/50 py-1.5 pl-1.5 pr-3.5"
+                      >
+                        <Avatar name={d.name} src={d.avatar} size={30} ring="#FED501" />
+                        <span className="font-condensed text-base font-semibold">{d.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <p className="ax-label flex items-center gap-1.5 text-[9px] text-white/50">
                 <Star className="size-3 text-ax-blue-300" />
                 Vice Presidents · {vps.length}
@@ -246,6 +283,17 @@ function OrgChart({
                         members
                       </span>
                     </div>
+
+                    {canAssign && (
+                      <Button
+                        variant="ghost"
+                        className="shrink-0"
+                        icon={<UserCog className="size-4" />}
+                        onClick={() => setEditing(d)}
+                      >
+                        Leadership
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -253,7 +301,189 @@ function OrgChart({
           })}
         </div>
       </div>
+
+      {editing && (
+        <LeadershipEditor
+          department={editing}
+          members={members}
+          open
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
+  );
+}
+
+/* ── Department leadership ─────────────────────── */
+
+/**
+ * The Head and Co-Heads of one department, edited where they are read.
+ *
+ * The Assign tab can already do all of this, but it asks you to hold the
+ * department in your head while you drive a form that could be pointed
+ * anywhere. Here the department is the subject: its own members are the
+ * candidates, and what it already has is what you are changing.
+ *
+ * Every change goes through assignRole, so the rules it keeps — one Head per
+ * department, the sitting Head stepping down to Co-Head, the audit entry —
+ * hold exactly as they do on the Assign tab.
+ */
+function LeadershipEditor({
+  department,
+  members,
+  open,
+  onClose,
+}: {
+  department: DepartmentVM;
+  members: MemberRowVM[];
+  open: boolean;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [pending, startTransition] = React.useTransition();
+  const [promoting, setPromoting] = React.useState("");
+
+  const own = members.filter(
+    (m) => m.status === "active" && m.department === department._id && !isDev(m.role),
+  );
+  const head = own.find((m) => m.role === "head");
+  const coHeads = own.filter((m) => m.role === "co_head");
+  const plain = own.filter((m) => m.role === "member");
+
+  function apply(userId: string, role: Role, done: string) {
+    startTransition(async () => {
+      const res = await assignRole(userId, role, department._id);
+      if (res.ok) {
+        toast(done, "success");
+        setPromoting("");
+        router.refresh();
+      } else {
+        toast(res.error, "error");
+      }
+    });
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={`${department.name} — leadership`}
+      footer={
+        <Button variant="ghost" onClick={onClose}>
+          Done
+        </Button>
+      }
+    >
+      <Field
+        label="Head"
+        hint="One per department. Naming a new one steps the sitting Head down to Co-Head."
+      >
+        <div className="flex gap-2">
+          <Select
+            value={head?._id ?? ""}
+            disabled={pending}
+            onChange={(e) => {
+              const id = e.target.value;
+              if (!id || id === head?._id) return;
+              const picked = own.find((m) => m._id === id);
+              apply(id, "head", `${picked?.name ?? "They"} is now Head of ${department.name}.`);
+            }}
+          >
+            <option value="">{head ? "Keep current Head" : "No Head assigned…"}</option>
+            {own.map((m) => (
+              <option key={m._id} value={m._id}>
+                {m.name} — {ROLE_LABEL[m.role as Role]}
+              </option>
+            ))}
+          </Select>
+
+          {/* A department is allowed to sit without a Head, so there has to be
+              a way back to that. Stepping down lands them on Co-Head — the
+              same place the sitting Head goes when a new one is named — and
+              the Co-Head list below can take them the rest of the way. */}
+          {head && (
+            <Button
+              variant="ghost"
+              className="shrink-0"
+              disabled={pending}
+              onClick={() =>
+                apply(
+                  head._id,
+                  "co_head",
+                  `${head.name} is now a Co-Head of ${department.name}.`,
+                )
+              }
+            >
+              Step down
+            </Button>
+          )}
+        </div>
+      </Field>
+
+      <Field label={`Co-Heads · ${coHeads.length}`}>
+        {coHeads.length ? (
+          <div className="space-y-2">
+            {coHeads.map((c) => (
+              <div
+                key={c._id}
+                className="flex items-center gap-2.5 border-2 border-[var(--border)] bg-[var(--bg-subtle)] p-2"
+              >
+                <Avatar name={c.name} src={c.avatar} size={26} />
+                <span className="min-w-0 flex-1 truncate font-condensed text-sm font-semibold">
+                  {c.name}
+                </span>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() =>
+                    apply(c._id, "member", `${c.name} is now a member of ${department.name}.`)
+                  }
+                  className="ax-label shrink-0 px-2 py-1 text-[9px] text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 dark:hover:bg-rose-950/40"
+                >
+                  Step down
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="ax-label text-[9px] text-[var(--text-muted)]">None yet</p>
+        )}
+      </Field>
+
+      <Field label="Add a Co-Head" hint={plain.length ? undefined : "Every member here already holds a role."}>
+        <div className="flex gap-2">
+          <Select
+            value={promoting}
+            disabled={pending || !plain.length}
+            onChange={(e) => setPromoting(e.target.value)}
+          >
+            <option value="">Pick a member…</option>
+            {plain.map((m) => (
+              <option key={m._id} value={m._id}>
+                {m.name}
+              </option>
+            ))}
+          </Select>
+          <Button
+            variant="spark"
+            className="shrink-0"
+            loading={pending}
+            disabled={!promoting}
+            onClick={() => {
+              const picked = plain.find((m) => m._id === promoting);
+              apply(
+                promoting,
+                "co_head",
+                `${picked?.name ?? "They"} is now a Co-Head of ${department.name}.`,
+              );
+            }}
+          >
+            Promote
+          </Button>
+        </div>
+      </Field>
+    </Modal>
   );
 }
 
@@ -262,9 +492,11 @@ function OrgChart({
 function AssignPanel({
   members,
   departments,
+  viewerRole,
 }: {
   members: MemberRowVM[];
   departments: DepartmentVM[];
+  viewerRole: Role;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -274,9 +506,13 @@ function AssignPanel({
   const [deptId, setDeptId] = React.useState(departments[0]?._id ?? "");
   const [confirm, setConfirm] = React.useState(false);
 
-  const active = members.filter((m) => m.status === "active");
+  const canSeeDev = isDev(viewerRole);
+  // An Admin Dev account is not assignable by anyone else, so it is left out
+  // of the picker entirely rather than offered and then refused.
+  const active = members.filter((m) => m.status === "active" && (canSeeDev || !isDev(m.role)));
+  const roleOptions = ROLES.filter((r) => !isDev(r) || canSeeDev);
   const member = active.find((m) => m._id === userId);
-  const clubWide = role === "president" || role === "vice_president";
+  const clubWide = isClubWide(role);
   const sittingHead = active.find((m) => m.role === "head" && m.department === deptId);
   const willDemote = role === "head" && sittingHead && sittingHead._id !== userId;
 
@@ -318,7 +554,7 @@ function AssignPanel({
 
           <Field label="New role" required>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {ROLES.map((r) => (
+              {roleOptions.map((r) => (
                 <button
                   key={r}
                   type="button" onClick={() => setRole(r)}
@@ -338,7 +574,7 @@ function AssignPanel({
             label="Department" required={!clubWide}
             hint={
               clubWide
-                ? "Presidents and Vice Presidents are club-wide and belong to no department."
+                ? `${ROLE_LABEL[role]}s are club-wide and belong to no department.`
                 : undefined
             }
           >
@@ -380,6 +616,19 @@ function AssignPanel({
         </p>
 
         <div className="mt-5 space-y-4">
+          {canSeeDev && (
+            <RoleCard
+              icon={Terminal}
+              color="#FED501" name={ROLE_LABEL.dev}
+              scope="Maintenance" items={[
+                "Everything the President can do",
+                "Edit any account outright — the President's included",
+                "Create accounts in any role, this one included",
+                "Set a password on any account directly",
+                "Cannot be moved, suspended or reset by anyone else",
+              ]}
+            />
+          )}
           <RoleCard
             icon={Crown}
             color="#FED501" name="President" scope="Club-wide" items={[
@@ -478,9 +727,11 @@ function RoleCard({
 function DepartmentsPanel({
   departments,
   members,
+  viewerRole,
 }: {
   departments: DepartmentVM[];
   members: MemberRowVM[];
+  viewerRole: Role;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -488,7 +739,9 @@ function DepartmentsPanel({
   const [editing, setEditing] = React.useState<DepartmentVM | null>(null);
   const [creating, setCreating] = React.useState(false);
   const [archiving, setArchiving] = React.useState<DepartmentVM | null>(null);
+  const [leading, setLeading] = React.useState<DepartmentVM | null>(null);
   const [form, setForm] = React.useState({ name: "", description: "", color: "#203FD7" });
+  const canAssign = roleHas(viewerRole, "roles.assign_head");
 
   function openEdit(d: DepartmentVM | null) {
     setEditing(d);
@@ -533,6 +786,15 @@ function DepartmentsPanel({
                   <span className="font-display">{d.name}</span>
                 </span>
                 <div className="flex gap-1">
+                  {canAssign && (
+                    <button
+                      onClick={() => setLeading(d)}
+                      aria-label={`Edit leadership of ${d.name}`}
+                      className="p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+                    >
+                      <UserCog className="size-3.5" />
+                    </button>
+                  )}
                   <button
                     onClick={() => openEdit(d)}
                     aria-label={`Edit ${d.name}`}
@@ -559,6 +821,15 @@ function DepartmentsPanel({
           );
         })}
       </div>
+
+      {leading && (
+        <LeadershipEditor
+          department={leading}
+          members={members}
+          open
+          onClose={() => setLeading(null)}
+        />
+      )}
 
       <Modal
         open={Boolean(editing) || creating}
