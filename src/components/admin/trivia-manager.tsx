@@ -24,6 +24,7 @@ import {
   Select,
   Textarea,
 } from "@/components/ui";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { ConfirmDialog, Modal, useToast } from "@/components/ui/overlays";
 import {
   deleteQuiz,
@@ -432,7 +433,7 @@ function QuizEditor({
               </div>
 
               <div className="grid gap-x-4 sm:grid-cols-4">
-                <Field label="Type">
+                <Field label="Type" required>
                   <Select
                     value={q.type}
                     onChange={(e) => {
@@ -471,7 +472,7 @@ function QuizEditor({
                     ))}
                   </Select>
                 </Field>
-                <Field label="Difficulty">
+                <Field label="Difficulty" required>
                   <Select
                     value={q.difficulty}
                     onChange={(e) => updateQuestion(i, { difficulty: e.target.value })}
@@ -481,7 +482,7 @@ function QuizEditor({
                     <option value="hard">Hard</option>
                   </Select>
                 </Field>
-                <Field label="Points">
+                <Field label="Points" required>
                   <Input
                     type="number" value={q.points}
                     onChange={(e) => updateQuestion(i, { points: Number(e.target.value) })}
@@ -498,11 +499,11 @@ function QuizEditor({
               </Field>
 
               {q.type === "image" && (
-                <Field label="Image URL">
-                  <Input
+                <Field label="Image" hint="What the players have to look at to answer.">
+                  <ImageUpload
                     value={q.image ?? ""}
-                    onChange={(e) => updateQuestion(i, { image: e.target.value })}
-                    placeholder="https://…"
+                    onChange={(image) => updateQuestion(i, { image })}
+                    label="Upload the question image"
                   />
                 </Field>
               )}

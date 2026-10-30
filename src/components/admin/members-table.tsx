@@ -7,11 +7,14 @@ import {
   Copy,
   Download,
   KeyRound,
+  Lock,
   Minus,
   Plus,
   QrCode,
   RefreshCw,
+  Save,
   Search,
+  Terminal,
   UserPlus,
   UserX,
   X,
@@ -42,15 +45,20 @@ import {
   moveMemberToDepartment,
   recomputeMemberStats,
   resetMemberPassword,
+  setAccountPassword,
   setMemberStatus,
   setMembershipTrack,
+  updateAccount,
 } from "@/app/actions/members";
 import {
   DEFAULT_LEVELS,
   DELEGATE,
   ROLE_LABEL,
   ROLES,
+  canActOnRole,
+  isClubWide,
   isDelegateTrack,
+  isDev,
   levelFor,
   type Role,
 } from "@/lib/constants";
@@ -60,6 +68,13 @@ import type { DepartmentVM } from "@/lib/types";
 
 /** Select value standing in for the delegate track rather than a department. */
 const AS_DELEGATE = "__delegate";
+
+/** The Admin Dev seat is only offered to someone who already holds it. */
+function rolesVisibleTo(viewerRole: Role) {
+  return ROLES.filter((r) => !isDev(r) || isDev(viewerRole));
+}
+
+const ACCOUNT_STATUSES = ["active", "applicant", "suspended", "alumni", "deactivated"];
 
 const STATUS_COLOR: Record<string, string> = {
   active: "#4C9F70",
@@ -72,10 +87,16 @@ export function MembersTable({
   members,
   departments,
   canModify,
+  viewerRole,
+  canEditAccounts,
 }: {
   members: MemberRowVM[];
   departments: DepartmentVM[];
   canModify: boolean;
+  /** Drives what the role pickers offer and which accounts are editable. */
+  viewerRole: Role;
+  /** True for Admin Dev: the whole record is editable, on any account. */
+  canEditAccounts: boolean;
 }) {
   const [q, setQ] = React.useState("");
   const [status, setStatus] = React.useState("active");
@@ -215,7 +236,7 @@ export function MembersTable({
           </Select>
           <Select value={role} onChange={(e) => setRole(e.target.value)} className="w-auto">
             <option value="all">All roles</option>
-            {ROLES.map((r) => (
+            {rolesVisibleTo(viewerRole).map((r) => (
               <option key={r} value={r}>
                 {ROLE_LABEL[r]}
               </option>
@@ -305,12 +326,15 @@ export function MembersTable({
         member={selected}
         departments={departments}
         canModify={canModify}
+        viewerRole={viewerRole}
+        canEditAccounts={canEditAccounts}
         onClose={() => setSelected(null)}
       />
 
       <AddMemberModal
         open={addOpen}
         departments={departments}
+        viewerRole={viewerRole}
         onClose={() => setAddOpen(false)}
       />
     </>
@@ -323,11 +347,15 @@ function MemberDrawer({
   member,
   departments,
   canModify,
+  viewerRole,
+  canEditAccounts,
   onClose,
 }: {
   member: MemberRowVM | null;
   departments: DepartmentVM[];
   canModify: boolean;
+  viewerRole: Role;
+  canEditAccounts: boolean;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -342,6 +370,9 @@ function MemberDrawer({
   if (!member) return null;
 
   const { level, next, progress } = levelFor(member.xpLifetime, DEFAULT_LEVELS);
+  // An Admin Dev account is out of everyone else's reach, so the management
+  // controls go read-only rather than failing on submit.
+  const locked = !canActOnRole(viewerRole, member.role);
 
   const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>) =>
     startTransition(async () => {
@@ -503,13 +534,25 @@ function MemberDrawer({
                 </Button>
               </div>
 
-              {canModify && (
+              {canEditAccounts && <AccountEditor member={member} />}
+
+              {canModify && locked && (
+                <p className="flex items-start gap-2 border-2 border-dashed border-[var(--border)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+                  <Lock className="mt-0.5 size-3.5 shrink-0" />
+                  <span>
+                    {member.name} holds {ROLE_LABEL.dev}. Only another {ROLE_LABEL.dev} can move,
+                    suspend or reset that account.
+                  </span>
+                </p>
+              )}
+
+              {canModify && !locked && (
                 <div>
                   <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     Management
                   </h3>
                   <Field
-                    label="Where they belong" hint={
+                    label="Where they belong" optional={false} hint={
                       isDelegateTrack(member.membership)
                         ? `A delegate keeps their XP, badges and streak — moving them into a department only changes where they work.`
                         : undefined
@@ -521,7 +564,7 @@ function MemberDrawer({
                           ? AS_DELEGATE
                           : (member.department ?? "")
                       }
-                      disabled={member.role === "president" || member.role === "vice_president"}
+                      disabled={isClubWide(member.role)}
                       onChange={(e) =>
                         run(() =>
                           e.target.value === AS_DELEGATE
@@ -642,15 +685,153 @@ function MemberDrawer({
   );
 }
 
+/* ── Account editor (Admin Dev) ─────────────────────────────────
+   The club's own controls each edit one facet of a member — their role,
+   their department, their status. This edits the record itself, on any
+   account including the President's, which is why it only renders for
+   someone holding "accounts.edit_any". */
+
+function AccountEditor({ member }: { member: MemberRowVM }) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [pending, startTransition] = React.useTransition();
+  const [password, setPassword] = React.useState("");
+  const blank = React.useCallback(
+    () => ({
+      name: member.name,
+      email: member.email,
+      username: member.username,
+      studentId: member.studentId ?? "",
+      phone: member.phone ?? "",
+      status: member.status,
+    }),
+    [member],
+  );
+  const [form, setForm] = React.useState(blank);
+
+  // The drawer keeps one instance alive across rows, so reload on the switch.
+  React.useEffect(() => setForm(blank()), [blank]);
+
+  const dirty = JSON.stringify(form) !== JSON.stringify(blank());
+
+  function save() {
+    startTransition(async () => {
+      const res = await updateAccount(member._id, form);
+      if (res.ok) {
+        toast(res.message ?? "Saved.", "success");
+        router.refresh();
+      } else {
+        toast(res.error ?? "Something went wrong.", "error");
+      }
+    });
+  }
+
+  function applyPassword() {
+    startTransition(async () => {
+      const res = await setAccountPassword(member._id, password);
+      if (res.ok) {
+        toast(res.message ?? "Password set.", "success");
+        setPassword("");
+      } else {
+        toast(res.error ?? "Something went wrong.", "error");
+      }
+    });
+  }
+
+  return (
+    <div className="border-2 border-ax-ink bg-[var(--bg-subtle)] p-4 dark:border-ax-yellow/40">
+      <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+        <Terminal className="size-3.5 text-ax-blue" />
+        Edit account
+        <Chip color="#FED501">{ROLE_LABEL.dev}</Chip>
+      </h3>
+      <p className="mt-2 text-xs text-[var(--text-muted)]">
+        Rewrites the record itself — any account, {ROLE_LABEL.president} included. Every save
+        lands in the audit log.
+      </p>
+
+      <div className="mt-4 grid gap-x-4 sm:grid-cols-2">
+        <Field label="Full name" required className="sm:col-span-2">
+          <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </Field>
+        <Field label="Email" required>
+          <Input
+            type="email" value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+        </Field>
+        <Field label="Username" required hint="Their public profile URL.">
+          <Input
+            value={form.username}
+            onChange={(e) => setForm({ ...form, username: e.target.value })}
+          />
+        </Field>
+        <Field label="Student ID">
+          <Input
+            value={form.studentId}
+            onChange={(e) => setForm({ ...form, studentId: e.target.value })}
+          />
+        </Field>
+        <Field label="Phone">
+          <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        </Field>
+        <Field label="Status" required className="sm:col-span-2">
+          <Select
+            value={form.status}
+            onChange={(e) => setForm({ ...form, status: e.target.value })}
+          >
+            {ACCOUNT_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+
+      <Button
+        className="w-full" loading={pending}
+        disabled={!dirty}
+        icon={<Save className="size-4" />}
+        onClick={save}
+      >
+        {dirty ? "Save account" : "No changes"}
+      </Button>
+
+      <Field
+        label="Set a password" className="mt-5" hint="Replaces their password with exactly this. They are not asked to change it."
+      >
+        <div className="flex gap-2">
+          <Input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="At least 8 characters" autoComplete="new-password"
+          />
+          <Button
+            variant="outline" loading={pending}
+            disabled={password.length < 8}
+            icon={<KeyRound className="size-4" />}
+            onClick={applyPassword}
+          >
+            Set
+          </Button>
+        </div>
+      </Field>
+    </div>
+  );
+}
+
 /* ── Add member ────────────────────────────────────────────── */
 
 function AddMemberModal({
   open,
   departments,
+  viewerRole,
   onClose,
 }: {
   open: boolean;
   departments: DepartmentVM[];
+  viewerRole: Role;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -724,12 +905,12 @@ function AddMemberModal({
           <Field label="Phone">
             <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           </Field>
-          <Field label="Role">
+          <Field label="Role" required>
             <Select
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
             >
-              {ROLES.map((r) => (
+              {rolesVisibleTo(viewerRole).map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABEL[r]}
                 </option>
@@ -737,9 +918,10 @@ function AddMemberModal({
             </Select>
           </Field>
           <Field
-            label="Where they belong" className="sm:col-span-2" hint={
-              form.role === "president" || form.role === "vice_president"
-                ? "Presidents and Vice Presidents are club-wide — no department."
+            label="Where they belong" required={!isClubWide(form.role)}
+            className="sm:col-span-2" hint={
+              isClubWide(form.role)
+                ? `${ROLE_LABEL[form.role]}s are club-wide — no department.`
                 : form.departmentId === AS_DELEGATE
                   ? DELEGATE.description
                   : undefined
@@ -747,7 +929,7 @@ function AddMemberModal({
           >
             <Select
               value={form.departmentId}
-              disabled={form.role === "president" || form.role === "vice_president"}
+              disabled={isClubWide(form.role)}
               onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
             >
               {departments.map((d) => (

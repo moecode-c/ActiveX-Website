@@ -654,14 +654,14 @@ export function ApplicationForm({
                 </Field>
 
                 <div className="grid gap-x-5 sm:grid-cols-2">
-                  <Field label="Portfolio link" hint="Behance, Drive, Instagram — optional.">
+                  <Field label="Portfolio link" hint="Behance, Drive, Instagram.">
                     <Input
                       value={data.portfolioUrl}
                       onChange={(e) => set("portfolioUrl", e.target.value)}
                       placeholder="https://"
                     />
                   </Field>
-                  <Field label="CV link" hint="A shared Drive or Dropbox link — optional.">
+                  <Field label="CV link" hint="A shared Drive or Dropbox link.">
                     <Input
                       value={data.cvUrl}
                       onChange={(e) => set("cvUrl", e.target.value)}

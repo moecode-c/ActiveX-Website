@@ -211,6 +211,13 @@ export async function trackSponsorClick(id: string) {
 export async function saveSettings(patch: Record<string, unknown>): Promise<ActionResult> {
   if (!hasDB()) return noDb();
   const session = await assertPermission("settings.manage");
+
+  /* The club name is the one setting with no sensible blank: it is the site
+     title, so the form marks it required and this is what makes that true. */
+  if ("clubName" in patch && !String(patch.clubName ?? "").trim()) {
+    return { ok: false, error: "The club needs a name." };
+  }
+
   await connectDB();
   await Settings.findOneAndUpdate({ key: "global" }, patch, { upsert: true });
   await audit({

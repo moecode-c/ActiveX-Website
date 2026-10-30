@@ -15,6 +15,7 @@ import {
   Select,
   Textarea,
 } from "@/components/ui";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { ConfirmDialog, Modal, useToast } from "@/components/ui/overlays";
 import {
   deleteAnnouncement,
@@ -273,11 +274,11 @@ export function AnnouncementsManager({
           </Field>
         </div>
 
-        <Field label="Image URL">
-          <Input
+        <Field label="Image" hint="Optional. Sits above the announcement wherever it is read.">
+          <ImageUpload
             value={form.image}
-            onChange={(e) => setForm({ ...form, image: e.target.value })}
-            placeholder="https://…"
+            onChange={(image) => setForm({ ...form, image })}
+            label="Upload an image"
           />
         </Field>
 

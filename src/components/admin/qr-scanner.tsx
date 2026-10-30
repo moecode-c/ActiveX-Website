@@ -181,7 +181,8 @@ export function QrScanner({ eventId }: { eventId: string }) {
 
       <div className="border-t-2 border-[var(--border)] p-4">
         <Field
-          label="Or type a member code" hint="Their QR value or username. Works on any browser." className="mb-0"
+          label="Or type a member code" optional={false}
+          hint="Their QR value or username. Works on any browser." className="mb-0"
         >
           <form
             onSubmit={(e) => {

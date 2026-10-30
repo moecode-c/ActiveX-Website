@@ -685,7 +685,7 @@ function ApplicantDrawer({
                   </div>
 
                   <div className="grid gap-x-4 sm:grid-cols-2">
-                    <Field label="Stage">
+                    <Field label="Stage" required>
                       <Select
                         value={review.stage}
                         onChange={(e) => setReview({ ...review, stage: e.target.value })}

@@ -278,7 +278,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
               onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
             />
           </Field>
-          <Field label="Seeding">
+          <Field label="Seeding" required>
             <Select
               value={form.seeding}
               onChange={(e) => setForm({ ...form, seeding: e.target.value })}
@@ -306,7 +306,7 @@ export function TournamentsManager({ tournaments }: { tournaments: TournamentVM[
                   ["pointsLoss", "Loss"],
                 ] as const
               ).map(([key, label]) => (
-                <Field key={key} label={label}>
+                <Field key={key} label={label} optional={false}>
                   <Input
                     type="number" value={form[key]}
                     onChange={(e) => setForm({ ...form, [key]: Number(e.target.value) })}
@@ -910,7 +910,7 @@ function TournamentWorkspace({
           </div>
         </div>
 
-        <Field label="Status">
+        <Field label="Status" required>
           <Select
             value={result.status}
             onChange={(e) => setResult({ ...result, status: e.target.value })}

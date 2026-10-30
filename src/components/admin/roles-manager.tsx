@@ -376,7 +376,7 @@ function LeadershipEditor({
       }
     >
       <Field
-        label="Head"
+        label="Head" optional={false}
         hint="One per department. Naming a new one steps the sitting Head down to Co-Head."
       >
         <div className="flex gap-2">
@@ -421,7 +421,7 @@ function LeadershipEditor({
         </div>
       </Field>
 
-      <Field label={`Co-Heads · ${coHeads.length}`}>
+      <Field label={`Co-Heads · ${coHeads.length}`} optional={false}>
         {coHeads.length ? (
           <div className="space-y-2">
             {coHeads.map((c) => (
@@ -451,7 +451,7 @@ function LeadershipEditor({
         )}
       </Field>
 
-      <Field label="Add a Co-Head" hint={plain.length ? undefined : "Every member here already holds a role."}>
+      <Field label="Add a Co-Head" optional={false} hint={plain.length ? undefined : "Every member here already holds a role."}>
         <div className="flex gap-2">
           <Select
             value={promoting}

@@ -15,6 +15,7 @@ import {
   Stat,
   Textarea,
 } from "@/components/ui";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { ConfirmDialog, Modal, useToast } from "@/components/ui/overlays";
 import { deleteSponsor, saveSponsor, type SponsorInput } from "@/app/actions/content";
 import { SPONSOR_TIERS } from "@/lib/constants";
@@ -201,11 +202,12 @@ export function SponsorsManager({ sponsors }: { sponsors: SponsorRow[] }) {
               placeholder="https://"
             />
           </Field>
-          <Field label="Logo URL">
-            <Input
-              value={form.logo}
-              onChange={(e) => setForm({ ...form, logo: e.target.value })}
-              placeholder="https://"
+          <Field label="Logo">
+            <ImageUpload
+              value={form.logo ?? ""}
+              onChange={(logo) => setForm({ ...form, logo })}
+              label="Upload a logo"
+              hint="Drag one in, or click to browse. A transparent PNG or an SVG sits best on both themes."
             />
           </Field>
           <Field label="Description" className="sm:col-span-2">

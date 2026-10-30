@@ -43,7 +43,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   { className, variant = "primary", size = "md", loading, icon, children, disabled, flat, ...props },
   ref,
 ) {
-  const raised = !flat && variant !== "ghost";
+  /*
+   * The offset edge is a drop-shadow, and drop-shadow traces the element's
+   * alpha. On a see-through button that alpha is only the border and the
+   * glyphs, so instead of silhouetting the block it ghosts a second copy of
+   * both. Transparent variants therefore sit flat; they keep the cut corner.
+   */
+  const seeThrough = variant === "ghost" || variant === "outline";
+  const raised = !flat && !seeThrough;
 
   return (
     <button
@@ -56,6 +63,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
         "disabled:pointer-events-none disabled:opacity-45",
         raised && "ax-cut-sm ax-cut-shadow hover:-translate-y-0.5 active:translate-y-0.5",
         raised && "hover:[filter:drop-shadow(5px_5px_0_var(--edge))] active:[filter:drop-shadow(1px_1px_0_var(--edge))]",
+        variant === "outline" && "ax-cut-sm",
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -183,20 +191,39 @@ export const Select = React.forwardRef<
 export function Label({
   className,
   required,
+  optional,
   children,
   ...props
-}: React.LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean }) {
+}: React.LabelHTMLAttributes<HTMLLabelElement> & {
+  required?: boolean;
+  optional?: boolean;
+}) {
   return (
     <label className={cn("ax-label mb-2 block text-[11px] text-[var(--text)]", className)} {...props}>
       {children}
-      {required && <span className="ml-0.5 text-ax-blue">*</span>}
+      {required ? (
+        <span className="ml-1.5 text-ax-blue dark:text-ax-blue-300">Required</span>
+      ) : optional ? (
+        <span className="ml-1.5 font-normal text-[var(--text-muted)]">Optional</span>
+      ) : null}
     </label>
   );
 }
 
+/**
+ * Every labelled field says whether it is required or optional.
+ *
+ * It used to say so only when required, which meant a field nobody had got
+ * round to marking looked exactly like a field that genuinely did not need
+ * filling in — so the absence of a mark told you nothing. Optional is now the
+ * default and is stated out loud; pass `optional={false}` for the handful of
+ * controls where neither word applies, such as a toggle that always has a
+ * value either way.
+ */
 export function Field({
   label,
   required,
+  optional,
   hint,
   error,
   children,
@@ -204,6 +231,7 @@ export function Field({
 }: {
   label?: string;
   required?: boolean;
+  optional?: boolean;
   hint?: string;
   error?: string;
   children: React.ReactNode;
@@ -211,7 +239,11 @@ export function Field({
 }) {
   return (
     <div className={cn("mb-5", className)}>
-      {label && <Label required={required}>{label}</Label>}
+      {label && (
+        <Label required={required} optional={optional ?? !required}>
+          {label}
+        </Label>
+      )}
       {children}
       {hint && !error && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{hint}</p>}
       {error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}

@@ -8,13 +8,11 @@ import {
   Copy,
   Eye,
   EyeOff,
-  Images,
   Pencil,
   QrCode,
   Repeat,
   Search,
   Trash2,
-  X,
 } from "lucide-react";
 import {
   Button,
@@ -30,6 +28,7 @@ import {
   Textarea,
   Th,
 } from "@/components/ui";
+import { ImageUpload, ImageUploadList } from "@/components/ui/image-upload";
 import { ConfirmDialog, Modal, useToast } from "@/components/ui/overlays";
 import { deleteEvent, saveEvent, setEventStatus, type EventInput } from "@/app/actions/events";
 import { EVENT_TYPES } from "@/lib/constants";
@@ -360,7 +359,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
               ))}
             </Select>
           </Field>
-          <Field label="Status">
+          <Field label="Status" required>
             <Select
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
@@ -392,7 +391,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
               placeholder="MIU Main Field"
             />
           </Field>
-          <Field label="Map link" hint="Google Maps URL — optional.">
+          <Field label="Map link" hint="A Google Maps URL.">
             <Input
               value={form.mapUrl}
               onChange={(e) => setForm({ ...form, mapUrl: e.target.value })}
@@ -446,11 +445,13 @@ export function EventsManager({ events }: { events: EventVM[] }) {
             />
           </Field>
 
-          <Field label="Cover image URL" className="sm:col-span-2">
-            <Input
+          <Field
+            label="Cover image" className="sm:col-span-2" hint="Shown at the top of the event page and on the events list."
+          >
+            <ImageUpload
               value={form.coverImage}
-              onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-              placeholder="https://…"
+              onChange={(coverImage) => setForm({ ...form, coverImage })}
+              label="Upload a cover"
             />
           </Field>
 
@@ -520,55 +521,11 @@ function GalleryEditor({
   gallery: string[];
   onChange: (next: string[]) => void;
 }) {
-  const [url, setUrl] = React.useState("");
-
   return (
     <Field
-      label="Event gallery" hint="Paste image URLs. These become the public gallery on the event page — there's no separate media library."
+      label="Event gallery" hint="These become the public gallery on the event page. Drag the photos straight in."
     >
-      <div className="flex gap-2">
-        <Input
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://…" onKeyDown={(e) => {
-            if (e.key === "Enter" && url.trim()) {
-              e.preventDefault();
-              onChange([...gallery, url.trim()]);
-              setUrl("");
-            }
-          }}
-        />
-        <Button
-          type="button" variant="outline" icon={<Images className="size-4" />}
-          disabled={!url.trim()}
-          onClick={() => {
-            onChange([...gallery, url.trim()]);
-            setUrl("");
-          }}
-        >
-          Add
-        </Button>
-      </div>
-
-      {Boolean(gallery.length) && (
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {gallery.map((src, i) => (
-            <div key={`${src}-${i}`} className="group relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt="" className="aspect-square w-full border-2 border-[var(--border)] object-cover"
-              />
-              <button
-                type="button" onClick={() => onChange(gallery.filter((_, j) => j !== i))}
-                aria-label="Remove image" className="absolute -right-1.5 -top-1.5 rounded-full bg-rose-600 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100"
-              >
-                <X className="size-3" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+      <ImageUploadList value={gallery} onChange={onChange} label="Add event photos" />
     </Field>
   );
 }

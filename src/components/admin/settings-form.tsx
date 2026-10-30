@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Save, Wrench } from "lucide-react";
 import { Button, Card, Checkbox, Field, Input, PanelHead, Textarea } from "@/components/ui";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { useToast } from "@/components/ui/overlays";
 import { DangerNote } from "@/components/admin/shell";
 import { saveSettings } from "@/app/actions/content";
@@ -58,7 +59,7 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
         </p>
 
         <div className="mt-5">
-          <Field label="Club name">
+          <Field label="Club name" required>
             <Input
               value={form.clubName}
               onChange={(e) => setForm({ ...form, clubName: e.target.value })}
@@ -93,22 +94,21 @@ export function SettingsForm({ settings }: { settings: SettingsVM }) {
         <Card className="p-5">
           <PanelHead title="Brand assets" className="mb-2.5" />
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Paste hosted URLs for the real logo files. Until then the site uses the built-in
-            placeholder marks.
+            Upload the real logo files. Until then the site uses the built-in placeholder marks.
           </p>
           <div className="mt-5">
-            <Field label="Logo URL" hint="The A⚡X monogram — SVG or transparent PNG.">
-              <Input
+            <Field label="Logo" hint="The A⚡X monogram — SVG or transparent PNG.">
+              <ImageUpload
                 value={form.logoUrl}
-                onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
-                placeholder="https://…/activex-logo.svg"
+                onChange={(logoUrl) => setForm({ ...form, logoUrl })}
+                label="Upload the logo"
               />
             </Field>
-            <Field label="Stamp URL" hint="The circular 'You didn't QUIT' seal.">
-              <Input
+            <Field label="Stamp" hint="The circular 'You didn't QUIT' seal.">
+              <ImageUpload
                 value={form.stampUrl}
-                onChange={(e) => setForm({ ...form, stampUrl: e.target.value })}
-                placeholder="https://…/activex-stamp.svg"
+                onChange={(stampUrl) => setForm({ ...form, stampUrl })}
+                label="Upload the stamp"
               />
             </Field>
           </div>
