@@ -8,7 +8,7 @@ import { requireAuth } from "@/lib/auth";
 import { getDashboard } from "@/lib/member-queries";
 import { getBadgesWithHolders } from "@/lib/queries";
 import { DEFAULT_LEVELS, STREAK_MILESTONES } from "@/lib/constants";
-import { compactNumber } from "@/lib/utils";
+import { compactNumber, readableColor } from "@/lib/utils";
 import type { BadgeVM } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Progress" };
@@ -41,7 +41,7 @@ export default async function ProgressPage() {
               stroke={10}
               color={data.level.level.color}
             >
-              <span className="ax-figure text-3xl" style={{ color: data.level.level.color }}>
+              <span className="ax-figure text-3xl" style={{ color: readableColor(data.level.level.color) }}>
                 {data.level.progress}%
               </span>
               <span className="ax-label mt-1 text-[9px] text-[var(--text-muted)]">to next</span>
@@ -51,7 +51,7 @@ export default async function ProgressPage() {
               <p className="ax-label text-[10px] text-[var(--text-muted)]">Current level</p>
               <h2
                 className="mt-2 font-display text-5xl leading-[0.9]"
-                style={{ color: data.level.level.color }}
+                style={{ color: readableColor(data.level.level.color) }}
               >
                 {data.level.level.name}
               </h2>
@@ -61,7 +61,7 @@ export default async function ProgressPage() {
                   <>
                     {" · "}
                     {data.level.xpToNext.toLocaleString()} more to reach{" "}
-                    <span className="font-semibold" style={{ color: data.level.next.color }}>
+                    <span className="font-semibold" style={{ color: readableColor(data.level.next.color) }}>
                       {data.level.next.name}
                     </span>
                   </>
@@ -81,13 +81,12 @@ export default async function ProgressPage() {
                     borderColor: reached
                       ? `color-mix(in srgb, ${lvl.color} 50%, transparent)`
                       : "var(--border)",
-                    opacity: reached ? 1 : 0.5,
                     background: reached
                       ? `color-mix(in srgb, ${lvl.color} 8%, transparent)`
                       : undefined,
                   }}
                 >
-                  <p className="font-display text-lg leading-none" style={{ color: lvl.color }}>
+                  <p className="font-display text-lg leading-none" style={{ color: reached ? readableColor(lvl.color) : "var(--text-muted)" }}>
                     {lvl.name}
                   </p>
                   <p className="ax-figure mt-1.5 text-xs text-[var(--text-muted)]">
@@ -133,7 +132,10 @@ export default async function ProgressPage() {
                 </span>
                 <span className="font-semibold">×{nextMilestone.multiplier} XP</span>
               </div>
-              <Progress value={(data.member.streakWeeks / nextMilestone.weeks) * 100} />
+              <Progress
+                label={`Streak towards ${nextMilestone.weeks} weeks`}
+                value={(data.member.streakWeeks / nextMilestone.weeks) * 100}
+              />
             </div>
           )}
 

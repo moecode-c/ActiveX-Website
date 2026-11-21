@@ -71,7 +71,7 @@ function Shell({
       <SiteHeader session={session} />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
         <Link
-          href="/dashboard" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+          href="/dashboard" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
         >
           <ArrowLeft className="size-4" /> Dashboard
         </Link>
@@ -226,7 +226,7 @@ function ResultsView({ results }: { results: Results }) {
                   <div className="flex items-start gap-3">
                     {mine &&
                       (correct ? (
-                        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+                        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
                       ) : (
                         <XCircle className="mt-0.5 size-5 shrink-0 text-rose-500" />
                       ))}

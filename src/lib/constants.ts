@@ -3,10 +3,11 @@
    Roles are MUTUALLY EXCLUSIVE: one person holds exactly one role.
    ────────────────────────────────────────────────────────────── */
 
-export const ROLES = ["president", "vice_president", "head", "co_head", "member"] as const;
+export const ROLES = ["dev", "president", "vice_president", "head", "co_head", "member"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABEL: Record<Role, string> = {
+  dev: "Admin Dev",
   president: "President",
   vice_president: "Vice President",
   head: "Head",
@@ -21,9 +22,13 @@ export const ROLE_RANK: Record<Role, number> = {
   head: 2,
   vice_president: 3,
   president: 4,
+  // The maintainer's own seat. It sits above the President on purpose: the
+  // site has to be fixable without borrowing the President's account.
+  dev: 99,
 };
 
 export const ROLE_COLOR: Record<Role, string> = {
+  dev: "bg-ax-ink text-ax-yellow",
   president: "bg-ax-yellow text-ax-ink",
   vice_president: "bg-ax-blue text-white",
   head: "bg-ax-blue-400 text-white",
@@ -31,8 +36,33 @@ export const ROLE_COLOR: Record<Role, string> = {
   member: "bg-ax-slate-100 text-ax-ink",
 };
 
-/** Roles that belong to a department (president / VP are club-wide). */
+/** Roles that belong to a department (dev / president / VP are club-wide). */
 export const DEPARTMENT_ROLES: Role[] = ["head", "co_head", "member"];
+
+/** Roles that hold no department: they answer to the whole club, or to no one. */
+export const CLUB_WIDE_ROLES: Role[] = ["dev", "president", "vice_president"];
+
+/** The maintainer's role — every permission, and nobody else can touch it. */
+export function isDev(role: string | null | undefined): boolean {
+  return role === "dev";
+}
+
+/** Club-wide roles hold no department, so nothing should ask them for one. */
+export function isClubWide(role: string | null | undefined): boolean {
+  return CLUB_WIDE_ROLES.includes(role as Role);
+}
+
+/**
+ * Whether `actor` is allowed to act on an account holding `target`.
+ *
+ * The only rule beyond permissions: an Admin Dev account is off limits to
+ * everyone but another Admin Dev — including the President. Without this the
+ * role would sit above the President in name only, since any VP could suspend
+ * it or reset its password.
+ */
+export function canActOnRole(actor: Role, target: string | null | undefined): boolean {
+  return isDev(target) ? isDev(actor) : true;
+}
 
 /* ── Departments ──────────────────────────────────────────────── */
 
@@ -120,6 +150,9 @@ export const PERMISSIONS = [
   "badges.manage",
   "seasons.manage",
   "settings.manage",
+  // Admin Dev only — see ROLE_PERMISSIONS below.
+  "accounts.edit_any",
+  "roles.assign_dev",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -164,9 +197,16 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   head: [...OPERATIONAL],
   vice_president: [...OPERATIONAL, ...VP_EXTRA],
   president: [...OPERATIONAL, ...VP_EXTRA, ...PRESIDENT_EXTRA],
+  // Everything the President holds, plus the two that are the dev's alone:
+  // editing any account (the President's included) and handing out this role.
+  // Spread from PERMISSIONS so a permission added later is covered by default.
+  dev: [...PERMISSIONS],
 };
 
 export function roleHas(role: Role, permission: Permission): boolean {
+  // Short-circuit rather than read the table: the dev seat is meant to clear
+  // every gate in the app, now and after the next permission is added.
+  if (isDev(role)) return true;
   return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
 }
 
@@ -177,6 +217,22 @@ export function isBoard(role: Role) {
 
 export function isLeadership(role: Role) {
   return ROLE_RANK[role] >= ROLE_RANK.vice_president;
+}
+
+/** Which permission it takes to hand out a given role. */
+export function assignPermissionFor(role: Role): Permission {
+  if (isDev(role)) return "roles.assign_dev";
+  if (role === "president" || role === "vice_president") return "roles.assign_vp";
+  return "roles.assign_head";
+}
+
+/**
+ * Whether `actor` may hand out `role`. The pickers filter on this and the
+ * actions check it again, so a seat is never offered and then refused — a
+ * Vice President cannot name a President, their own account included.
+ */
+export function canAssignRole(actor: Role, role: Role): boolean {
+  return roleHas(actor, assignPermissionFor(role));
 }
 
 /* ── Levels ───────────────────────────────────────────────────── */

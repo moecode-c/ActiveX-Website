@@ -17,7 +17,7 @@ import {
   getUpcomingEvents,
 } from "@/lib/queries";
 import { DEFAULT_LEVELS, CLUB } from "@/lib/constants";
-import { compactNumber } from "@/lib/utils";
+import { compactNumber, readableColor } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -180,7 +180,7 @@ export default async function HomePage() {
                   >
                     <span
                       className={`ax-figure w-8 text-2xl ${
-                        i === 0 ? "text-ax-blue" : "text-[var(--text-muted)]"
+                        i === 0 ? "text-ax-blue dark:text-ax-blue-300" : "text-[var(--text-muted)]"
                       } group-hover:text-ax-ink`}
                     >
                       {String(l.rank).padStart(2, "0")}
@@ -274,7 +274,7 @@ export default async function HomePage() {
                   />
                   <span
                     className="ax-figure relative w-14 shrink-0 text-3xl sm:text-4xl"
-                    style={{ color: d.color }}
+                    style={{ color: readableColor(d.color) }}
                   >
                     {String(i + 1).padStart(2, "0")}
                   </span>
@@ -301,7 +301,7 @@ export default async function HomePage() {
           <div className="mb-8 flex items-center gap-4">
             <span className="ax-label text-[11px] text-[var(--text-muted)]">Backed by</span>
             <span className="h-0.5 flex-1 bg-[var(--border)]" />
-            <Link href="/sponsors" className="ax-label text-[11px] text-ax-blue hover:underline">
+            <Link href="/sponsors" className="ax-label text-[11px] text-ax-blue dark:text-ax-blue-300 hover:underline">
               All partners
             </Link>
           </div>

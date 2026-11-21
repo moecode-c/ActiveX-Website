@@ -4,10 +4,15 @@
  *   npm run seed
  *
  * Creates the departments, the fixed badge set, default settings, an
- * opening season, and a President account you can log in with. Pass --demo to
- * also fill it with a club: members, events and attendance going back four
- * months, a round-robin league and a knockout cup, two trivia nights, and the
- * sponsors that pay for it.
+ * opening season, a President account you can log in with, and an Admin Dev
+ * account for whoever maintains the site. Pass --demo to also fill it with a
+ * club: members, events and attendance going back four months, a round-robin
+ * league and a knockout cup, two trivia nights, and the sponsors that pay for
+ * it.
+ *
+ * Set DEV_EMAIL / DEV_PASSWORD in .env.local to pick the Admin Dev's
+ * credentials. Without them it lands on dev@miuegypt.edu.eg with a password
+ * printed once at the end.
  *
  * Safe to re-run: existing records are left alone.
  */
@@ -15,7 +20,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
-const { MONGODB_URI } = process.env;
+const { MONGODB_URI, DEV_EMAIL, DEV_PASSWORD } = process.env;
 const DEMO = process.argv.includes("--demo");
 
 if (!MONGODB_URI) {
@@ -245,6 +250,45 @@ async function main() {
   );
   console.log(`  Season "${seasonName}": ready.`);
 
+  /* ── The two accounts an empty club starts with ───────────────
+     A President to run it, and an Admin Dev to keep the site standing.
+     Both are club-wide, so neither carries a department. */
+
+  const blankAccount = (over) => ({
+    membership: "department",
+    department: null,
+    status: "active",
+    studentId: "",
+    phone: "",
+    faculty: "",
+    major: "",
+    academicYear: "",
+    dateOfBirth: null,
+    gender: "",
+    avatar: "",
+    bio: "",
+    sportBackground: { hasPracticed: false, sports: [], yearsExperience: 0, level: "", stillPracticing: false, achievements: "", interestedIn: [] },
+    skills: [],
+    interests: [],
+    xpLifetime: 0,
+    xpSeason: 0,
+    levelKey: "rookie",
+    streakWeeks: 0,
+    longestStreak: 0,
+    freezeTokens: 0,
+    lastQualifyingWeek: "",
+    volunteerHours: 0,
+    attendanceCount: 0,
+    qrCode: `AX-${code(8)}`,
+    internalNotes: "",
+    referredBy: null,
+    joinedAt: new Date(),
+    lastLoginAt: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...over,
+  });
+
   /* President account */
   const presidentEmail = "president@miuegypt.edu.eg";
   let presidentPassword = null;
@@ -252,49 +296,62 @@ async function main() {
 
   if (!existing) {
     presidentPassword = `AX-${code(8)}`;
-    await col("users").insertOne({
-      name: "Club President",
-      username: "president",
-      email: presidentEmail,
-      passwordHash: await bcrypt.hash(presidentPassword, 10),
-      role: "president",
-      membership: "department",
-      department: null,
-      status: "active",
-      studentId: "",
-      phone: "",
-      faculty: "",
-      major: "",
-      academicYear: "",
-      dateOfBirth: null,
-      gender: "",
-      avatar: "",
-      bio: "",
-      sportBackground: { hasPracticed: false, sports: [], yearsExperience: 0, level: "", stillPracticing: false, achievements: "", interestedIn: [] },
-      skills: [],
-      interests: [],
-      xpLifetime: 0,
-      xpSeason: 0,
-      levelKey: "rookie",
-      streakWeeks: 0,
-      longestStreak: 0,
-      freezeTokens: 0,
-      lastQualifyingWeek: "",
-      volunteerHours: 0,
-      attendanceCount: 0,
-      qrCode: `AX-${code(8)}`,
-      internalNotes: "",
-      referredBy: null,
-      joinedAt: new Date(),
-      lastLoginAt: null,
-      mustChangePassword: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    await col("users").insertOne(
+      blankAccount({
+        name: "Club President",
+        username: "president",
+        email: presidentEmail,
+        passwordHash: await bcrypt.hash(presidentPassword, 10),
+        role: "president",
+        mustChangePassword: true,
+      }),
+    );
+  }
+
+  /* Admin Dev account — the maintainer's own way in, so fixing the site never
+     means borrowing the President's login. It holds every permission and can
+     edit any account, so it is the one account nobody else can touch. */
+  const devEmail = (DEV_EMAIL || "dev@miuegypt.edu.eg").trim().toLowerCase();
+  let devPassword = null;
+  const existingDev = await col("users").findOne({ email: devEmail });
+
+  if (!existingDev) {
+    const chosen = Boolean(DEV_PASSWORD && DEV_PASSWORD.length >= 8);
+    devPassword = chosen ? DEV_PASSWORD : `AX-DEV-${code(10)}`;
+    await col("users").insertOne(
+      blankAccount({
+        name: "Admin Dev",
+        username: "dev",
+        email: devEmail,
+        passwordHash: await bcrypt.hash(devPassword, 10),
+        role: "dev",
+        // No forced change: this account is meant to be signed into directly.
+        mustChangePassword: false,
+      }),
+    );
+    // A password you set yourself does not need printing back at you.
+    if (chosen) devPassword = null;
+    console.log(`  Admin Dev account: created (${devEmail}).`);
+  } else if (existingDev.role !== "dev") {
+    // The email already belongs to an ordinary account: promote it rather
+    // than fail on the unique index.
+    await col("users").updateOne(
+      { _id: existingDev._id },
+      { $set: { role: "dev", department: null, membership: "department", updatedAt: new Date() } },
+    );
+    console.log(`  Admin Dev account: ${devEmail} promoted to Admin Dev.`);
+  } else {
+    console.log(`  Admin Dev account: already there (${devEmail}).`);
   }
 
   /* Demo content */
   if (DEMO) {
+    /* An intake needs a name to file itself under. */
+    await col("settings").updateOne(
+      { key: "global", $or: [{ currentCycle: "" }, { currentCycle: { $exists: false } }] },
+      { $set: { currentCycle: "Fall 2026", updatedAt: new Date() } },
+    );
+
     const eventCount = await col("clubevents").countDocuments();
     if (eventCount === 0) {
       const types = ["training", "match", "workshop", "volunteering", "social"];
@@ -456,7 +513,7 @@ async function main() {
        re-run tops up what is missing without duplicating what is there. */
 
     const members = await col("users")
-      .find({ email: { $ne: presidentEmail } })
+      .find({ email: { $nin: [presidentEmail, devEmail] }, role: { $ne: "dev" } })
       .sort({ xpLifetime: -1 })
       .toArray();
     const season = await col("seasons").findOne({ active: true });
@@ -964,6 +1021,364 @@ async function main() {
       console.log(`  Demo: 2 trivia nights, ${attempts.length} attempts on the closed one.`);
     }
 
+
+    /* ── The intake ───────────────────────────────────────────────
+       A cycle mid-flight: ten candidates spread across the four review
+       stages with nobody decided yet, plus last cycle's two already
+       settled. That gives the Pending / Accepted / Rejected tabs, the
+       accept rate, the interview diary and the whole accept-and-activate
+       path something real to work on. */
+    if ((await col("applications").countDocuments({ tags: "sample" })) === 0) {
+      const applicantHash = await bcrypt.hash("activex2026", 10);
+      const board = members.filter((m) => m.role !== "member");
+      const reviewer = (i) => board[i % board.length]?._id ?? null;
+
+      const CANDIDATES = [
+        { name: "Yara Abdelaziz", faculty: "Mass Communication", major: "Journalism", year: "Sophomore", skills: ["Photography", "Social media"], sports: ["Volleyball"] },
+        { name: "Omar Shawky", faculty: "Engineering", major: "Mechatronics", year: "Junior", skills: ["Event logistics", "Leadership"], sports: ["Football"] },
+        { name: "Nadine Fouad", faculty: "Business Administration", major: "Marketing", year: "Freshman", skills: ["Copywriting", "Social media"], sports: ["Gym"] },
+        { name: "Mostafa Helmy", faculty: "Computer Science", major: "Software", year: "Senior", skills: ["Web / tech", "Excel / data"], sports: ["Basketball"] },
+        { name: "Salma Darwish", faculty: "Pharmacy", major: "Clinical Pharmacy", year: "Junior", skills: ["Public speaking", "Leadership"], sports: ["Padel", "Tennis"] },
+        { name: "Kareem Yassin", faculty: "Mass Communication", major: "Advertising", year: "Sophomore", skills: ["Videography", "Video editing"], sports: ["Football"] },
+        { name: "Mai Soliman", faculty: "Alsun (Languages)", major: "Translation", year: "Freshman", skills: ["Copywriting"], sports: ["Ping Pong"] },
+        { name: "Zeyad Raafat", faculty: "Engineering", major: "Civil", year: "Senior", skills: ["Event logistics", "Sponsorship / sales"], sports: ["Hyrox", "Gym"] },
+        { name: "Hagar Mamdouh", faculty: "Dentistry", major: "Dentistry", year: "Sophomore", skills: ["Graphic design"], sports: ["Volleyball"] },
+        { name: "Ali Badawy", faculty: "Business Administration", major: "Finance", year: "Junior", skills: ["Excel / data", "Sponsorship / sales"], sports: ["Basketball"] },
+        { name: "Tasneem Fahmy", faculty: "Computer Science", major: "Data Science", year: "Freshman", skills: ["Excel / data", "Web / tech"], sports: ["Martial Arts"] },
+        { name: "Marco Nabil", faculty: "Oral & Dental Medicine", major: "Dentistry", year: "Senior", skills: ["Photography", "Video editing"], sports: ["Football", "Padel"] },
+      ];
+
+      const WHY_CLUB = [
+        "I spent two years playing football without ever representing anything. ActiveX looks like the place where showing up actually counts for something.",
+        "I want to run events, not just attend them. The way you publish a calendar and track who turns up is exactly the kind of organisation I want to learn.",
+        "Half my friends are in ActiveX and every week they come back talking about it. I would rather be in the photos than looking at them.",
+        "I am trying to build a portfolio before I graduate, and shooting real sessions beats staging shots at home.",
+        "I stopped training after school and I have been looking for a reason to start again. A streak I can lose is a good reason.",
+        "I like the part nobody volunteers for: booking the venue, chasing the equipment, making sure it actually happens.",
+      ];
+      const WHY_DEPT = [
+        "It is the part of the club I would still do for free on a Thursday night.",
+        "My coursework already pushes me this way, so I would be useful from week one rather than week ten.",
+        "I have done it at school level and I want to see how it works when the stakes are a little higher.",
+        "I asked around about which team needs hands the most and this was the answer I kept getting.",
+      ];
+      const EXPERIENCE = [
+        "School team captain for two years, plus a student-council events committee.",
+        "No club experience yet. This would be my first.",
+        "Ran the social media for a small family business for a year.",
+      ];
+      const NOTES = [
+        "Answers read like they actually visited a session. Worth an interview.",
+        "Strong on paper, but the hours look optimistic for a senior year.",
+        "Second choice fits better than the first. Flagging for the heads.",
+        "Portfolio is better than the write-up. Let the work speak at interview.",
+      ];
+
+      const DAY_NAMES = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+      const availabilityFor = (i) =>
+        DAY_NAMES.filter((_, d) => (d + i) % 3 !== 0).map(
+          (day, n) => `${day} ${["Afternoon", "Evening"][(n + i) % 2]}`,
+        );
+
+      /*
+       * Stage and decision are separate axes: a candidate can sit at
+       * "interviewed" and still be undecided, which is the state the board
+       * spends most of its time in. `interviewAt` is an absolute offset from
+       * today, so three interviews sit in the diary ahead and three behind.
+       */
+      const PIPELINE = [
+        { stage: "new", days: -2 },
+        { stage: "new", days: -2 },
+        { stage: "new", days: -4 },
+        { stage: "under_review", days: -6 },
+        { stage: "under_review", days: -7 },
+        { stage: "interview_scheduled", days: -9, interviewAt: 2 },
+        { stage: "interview_scheduled", days: -10, interviewAt: 4 },
+        { stage: "interviewed", days: -13, interviewAt: -2, scored: true },
+        { stage: "interviewed", days: -14, interviewAt: -3, scored: true },
+        { stage: "interviewed", days: -15, interviewAt: -5, scored: true },
+      ];
+
+      const settingsDoc = await col("settings").findOne({ key: "global" });
+      const cycle = settingsDoc?.currentCycle || "Fall 2026";
+
+      const shells = [];
+      const applications = [];
+      const emailOf = (c) => `${slugify(c.name).replace(/-/g, ".")}@miuegypt.edu.eg`;
+      const studentIdOf = (i) => `2026/${20100 + i * 17}`;
+      const phoneOf = (i) => `+2010${String(10000000 + i * 374219).slice(0, 8)}`;
+      const dobOf = (i) => new Date(2004 + (i % 3), (i * 5) % 12, 1 + (i % 27));
+      const backgroundOf = (c, i) => ({
+        hasPracticed: true,
+        sports: c.sports,
+        yearsExperience: 1 + (i % 6),
+        level: ["casual", "school", "club"][i % 3],
+        stillPracticing: i % 3 !== 0,
+        achievements: "",
+        interestedIn: c.sports,
+      });
+
+      /** The inactive shell account the public form creates at submit time. */
+      const makeShell = (c, i) => {
+        const id = oid();
+        shells.push({
+          _id: id,
+          name: c.name,
+          username: slugify(c.name).replace(/-/g, "."),
+          email: emailOf(c),
+          passwordHash: applicantHash,
+          role: "member",
+          status: "applicant",
+          membership: "department",
+          department: null,
+          studentId: studentIdOf(i),
+          phone: phoneOf(i),
+          faculty: c.faculty,
+          major: c.major,
+          academicYear: c.year,
+          dateOfBirth: dobOf(i),
+          gender: i % 2 === 0 ? "female" : "male",
+          avatar: "",
+          bio: "",
+          sportBackground: backgroundOf(c, i),
+          skills: c.skills,
+          interests: c.sports,
+          xpLifetime: 0,
+          xpSeason: 0,
+          levelKey: levelFor(0),
+          streakWeeks: 0,
+          longestStreak: 0,
+          freezeTokens: 1,
+          lastQualifyingWeek: "",
+          volunteerHours: 0,
+          attendanceCount: 0,
+          qrCode: `AX-${code(8)}`,
+          internalNotes: "",
+          referredBy: null,
+          joinedAt: null,
+          lastLoginAt: null,
+          mustChangePassword: false,
+          ...stamp(),
+        });
+        return id;
+      };
+
+      const makeApplication = (c, i, userId, submittedAt) => ({
+        _id: oid(),
+        reference: `AX-${code(6)}`,
+        cycle,
+        user: userId,
+        name: c.name,
+        email: emailOf(c),
+        studentId: studentIdOf(i),
+        phone: phoneOf(i),
+        faculty: c.faculty,
+        major: c.major,
+        academicYear: c.year,
+        dateOfBirth: dobOf(i),
+        gender: i % 2 === 0 ? "female" : "male",
+        choice1: depts[i % depts.length]._id,
+        choice2: depts[(i + 1) % depts.length]._id,
+        choice3: depts[(i + 2) % depts.length]._id,
+        openToOther: i % 4 !== 0,
+        openToDelegate: i % 3 !== 0,
+        sportBackground: backgroundOf(c, i),
+        previousExperience: EXPERIENCE[i % EXPERIENCE.length],
+        skills: c.skills,
+        portfolioUrl: c.skills.some((s) => /photo|video|design/i.test(s))
+          ? `https://www.behance.net/${slugify(c.name)}`
+          : "",
+        cvUrl: "",
+        hoursPerWeek: [3, 5, 8, 10][i % 4],
+        availability: availabilityFor(i),
+        whyActiveX: WHY_CLUB[i % WHY_CLUB.length],
+        whyDepartment: WHY_DEPT[i % WHY_DEPT.length],
+        heardFrom: ["Friend", "Instagram", "Club booth on campus", "University email"][i % 4],
+        agreedToConduct: true,
+        stage: "new",
+        decision: "pending",
+        decisionReason: "",
+        decidedBy: null,
+        decidedAt: null,
+        reviewer: null,
+        interviewAt: null,
+        interviewers: [],
+        interviewNotes: "",
+        scoreCommunication: 0,
+        scoreCommitment: 0,
+        scoreSkills: 0,
+        scoreCultureFit: 0,
+        assignedDepartment: null,
+        acceptedAs: "department",
+        tags: ["sample"],
+        comments: [],
+        createdAt: submittedAt,
+        updatedAt: submittedAt,
+      });
+
+      /* This cycle: still open, nobody decided. */
+      PIPELINE.forEach((step, i) => {
+        const c = CANDIDATES[i];
+        const app = makeApplication(c, i, makeShell(c, i), days(step.days));
+        app.stage = step.stage;
+
+        if (step.stage !== "new") {
+          app.reviewer = reviewer(i);
+          app.comments = [
+            { _id: oid(), author: reviewer(i), body: NOTES[i % NOTES.length], createdAt: days(step.days + 1) },
+          ];
+        }
+        if (step.interviewAt !== undefined) {
+          app.interviewAt = at(days(step.interviewAt), 17, 30);
+          app.interviewers = [reviewer(i), reviewer(i + 1)].filter(Boolean);
+        }
+        if (step.scored) {
+          app.scoreCommunication = 3 + (i % 3);
+          app.scoreCommitment = 2 + (i % 4);
+          app.scoreSkills = 3 + ((i + 1) % 3);
+          app.scoreCultureFit = 3 + ((i + 2) % 3);
+          app.interviewNotes =
+            "Turned up early, knew what the club actually does, and asked about the streak rules unprompted. Happy either way on department.";
+        }
+        applications.push(app);
+      });
+
+      /* Last cycle: settled, so the decided tabs are not empty either. */
+      const SETTLED = [
+        { i: 10, decision: "accepted", track: "department", reason: "Clear fit for the first choice, and the strongest interview of the cycle." },
+        { i: 11, decision: "rejected", track: "department", reason: "Could not commit the hours this semester. Encouraged to reapply next cycle." },
+      ];
+      SETTLED.forEach(({ i, decision, track, reason }, n) => {
+        const c = CANDIDATES[i];
+        const userId = makeShell(c, i);
+        const app = makeApplication(c, i, userId, days(-150 + n * 3));
+        const decidedAt = days(-138 + n * 3);
+
+        app.cycle = "Spring 2026";
+        app.stage = "interviewed";
+        app.reviewer = reviewer(i);
+        app.interviewAt = at(days(-140 + n * 3), 17, 30);
+        app.interviewers = [reviewer(i)].filter(Boolean);
+        app.interviewNotes = "Interviewed by HR and the department head.";
+        app.scoreCommunication = decision === "accepted" ? 5 : 3;
+        app.scoreCommitment = decision === "accepted" ? 4 : 2;
+        app.scoreSkills = decision === "accepted" ? 4 : 3;
+        app.scoreCultureFit = decision === "accepted" ? 5 : 3;
+        app.decision = decision;
+        app.decisionReason = reason;
+        app.decidedBy = board[0]?._id ?? null;
+        app.decidedAt = decidedAt;
+        app.acceptedAs = track;
+        app.assignedDepartment = decision === "accepted" ? depts[i % depts.length]._id : null;
+        applications.push(app);
+
+        /* An accepted application leaves an active member behind it. */
+        if (decision === "accepted") {
+          const shell = shells.find((s) => String(s._id) === String(userId));
+          shell.status = "active";
+          shell.membership = track;
+          shell.department = track === "delegate" ? null : depts[i % depts.length]._id;
+          shell.joinedAt = decidedAt;
+        }
+      });
+
+      await col("users").insertMany(shells);
+      await col("applications").insertMany(applications);
+      console.log(
+        `  Demo: ${applications.length} applications (${PIPELINE.length} pending across all four stages).`,
+      );
+    }
+
+    /* Department announcements, so no department reads as "gone quiet". */
+    if ((await col("announcements").countDocuments({ audience: "departments" })) === 0) {
+      const author = members.find((m) => m.role === "vice_president")?._id ?? null;
+      const DEPT_NEWS = {
+        hr: {
+          title: "Interview slots are up for the new cycle",
+          body: "Ten candidates are through to interviews. Claim a slot in the applications board and add your scores the same evening, while you still remember who said what.",
+        },
+        pr: {
+          title: "Sponsor renewals start this week",
+          body: "Three of our six sponsors come up for renewal before the season ends. Pull last season's attendance numbers from analytics before you email them: they ask every time.",
+        },
+        "media-design": {
+          title: "Shot list for the cup final",
+          body: "Two photographers on the sideline, one roaming. We want the bench reactions, not just the goals. Upload to the shared drive the same night so the recap goes out while people still care.",
+        },
+        "coordination-events": {
+          title: "Venue booking moved to Sunday",
+          body: "The indoor court releases its slots on Sunday morning now, not Thursday. Whoever is on logistics that week, set an alarm. We lost two sessions last month to a slow booking.",
+        },
+      };
+
+      const rows = depts
+        .filter((d) => DEPT_NEWS[d.slug])
+        .map((d, i) => ({
+          ...DEPT_NEWS[d.slug],
+          image: "",
+          audience: "departments",
+          departments: [d._id],
+          pinned: false,
+          publishAt: days(-(i + 1) * 2),
+          expiresAt: null,
+          author,
+          createdAt: days(-(i + 1) * 2),
+          updatedAt: days(-(i + 1) * 2),
+        }));
+
+      /* Plus two more club-wide, so the feed is not a single post. */
+      rows.push(
+        {
+          title: "Streak freezes reset at the end of the month",
+          body: "Everyone gets one freeze token per month. Unused tokens do not roll over, so if you know you are travelling, spend it before the 30th rather than losing the streak.",
+          image: "",
+          audience: "club",
+          departments: [],
+          pinned: false,
+          publishAt: days(-5),
+          expiresAt: null,
+          author,
+          createdAt: days(-5),
+          updatedAt: days(-5),
+        },
+        {
+          title: "Trivia night: the standings are live",
+          body: "Last night's answers are published and the board is up. Check which question you got wrong before you argue about it in the group chat.",
+          image: "",
+          audience: "club",
+          departments: [],
+          pinned: false,
+          publishAt: days(-9),
+          expiresAt: null,
+          author,
+          createdAt: days(-9),
+          updatedAt: days(-9),
+        },
+      );
+
+      await col("announcements").insertMany(rows);
+      console.log(`  Demo: ${rows.length} announcements (${rows.length - 2} per department).`);
+    }
+
+    /* The reusable question bank the quiz builder pulls from. */
+    if ((await col("bankquestions").countDocuments()) === 0) {
+      const bank = TRIVIA_MIXED.map((q) => ({
+        type: q.type ?? "multiple_choice",
+        prompt: q.prompt,
+        image: "",
+        options: q.options ?? [],
+        correctIndex: q.correctIndex ?? 0,
+        correctText: q.correctText ?? "",
+        category: q.category ?? "",
+        difficulty: q.difficulty ?? "medium",
+        explanation: "",
+        createdBy: null,
+        ...stamp(),
+      }));
+      await col("bankquestions").insertMany(bank);
+      console.log(`  Demo: ${bank.length} questions in the bank.`);
+    }
+
     /* The XP every one of those actions earned */
     if (ledger.length && (await col("xpledgers").countDocuments()) === 0) {
       await col("xpledgers").insertMany(ledger);
@@ -985,6 +1400,18 @@ async function main() {
   } else {
     console.log(`  President account already exists (${presidentEmail}).`);
     console.log("  Reset its password from the admin if you need to.\n");
+  }
+
+  if (devPassword) {
+    console.log("  ┌────────────────────────────────────────────┐");
+    console.log("  │  Admin Dev account created                   │");
+    console.log("  ├────────────────────────────────────────────┤");
+    console.log(`  │  Email:    ${devEmail.padEnd(33)} │`);
+    console.log(`  │  Password: ${devPassword.padEnd(33)} │`);
+    console.log("  └────────────────────────────────────────────┘");
+    console.log("  Full access to everything, including every account.");
+    console.log("  Save that password — it is not shown again.");
+    console.log("");
   }
 
   if (!DEMO) {

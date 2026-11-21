@@ -208,7 +208,7 @@ export default async function AboutPage() {
           ].map((s) => (
             <StaggerItem key={s.n}>
               <Card className="h-full p-6">
-                <span className="font-display text-3xl font-extrabold text-ax-yellow">{s.n}</span>
+                <span className="font-display text-3xl font-extrabold text-ax-blue dark:text-ax-yellow">{s.n}</span>
                 <h3 className="mt-3 font-display text-lg font-bold">{s.t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{s.d}</p>
               </Card>

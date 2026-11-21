@@ -38,7 +38,7 @@ export default async function TournamentPage({
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <Link
-        href="/league" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+        href="/league" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
       >
         <ArrowLeft className="size-4" /> All tournaments
       </Link>

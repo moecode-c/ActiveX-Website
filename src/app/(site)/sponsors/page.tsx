@@ -55,7 +55,7 @@ export default async function SponsorsPage() {
           <Card className="p-6 text-center">
             <p className="text-sm text-[var(--text-muted)]">
               Partner offer codes are visible to ActiveX members.{" "}
-              <Link href="/login" className="font-medium text-ax-blue hover:underline">
+              <Link href="/login" className="font-medium text-ax-blue dark:text-ax-blue-300 hover:underline">
                 Log in
               </Link>{" "}
               to see them.
@@ -72,7 +72,7 @@ export default async function SponsorsPage() {
                 "radial-gradient(ellipse at 50% 0%, rgba(32,63,215,0.16), transparent 60%)",
             }}
           />
-          <span className="mx-auto flex size-12 items-center justify-center bg-ax-blue-50 text-ax-blue dark:bg-ax-ink-700">
+          <span className="mx-auto flex size-12 items-center justify-center bg-ax-blue-50 text-ax-blue dark:text-ax-blue-300 dark:bg-ax-ink-700">
             <Handshake className="size-6" />
           </span>
           <h2 className="mt-5 font-display text-2xl font-extrabold sm:text-3xl">

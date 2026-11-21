@@ -66,7 +66,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <Link
-        href="/events" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+        href="/events" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
       >
         <ArrowLeft className="size-4" /> All events
       </Link>
@@ -175,6 +175,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             signedIn={Boolean(session)}
             registration={registration}
             full={full}
+            tracksAttendance={event.tracksAttendance !== false}
           />
 
           {Boolean(event.capacity) && (
@@ -189,6 +190,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </span>
               </div>
               <Progress
+                label="Spots taken"
                 value={((event.registeredCount ?? 0) / (event.capacity || 1)) * 100}
                 className="mt-3"
               />

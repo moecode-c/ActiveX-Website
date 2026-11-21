@@ -256,7 +256,8 @@ export async function getLeaderboard(
       { $limit: limit },
       { $lookup: { from: "users", localField: "_id", foreignField: "_id", as: "user" } },
       { $unwind: "$user" },
-      { $match: { "user.status": "active" } },
+      // The maintainer's seat is not a club post, so it stays off the board.
+      { $match: { "user.status": "active", "user.role": { $ne: "dev" } } },
     ]);
     return plain<LeaderVM[]>(
       rows.map((r, i) => ({
@@ -276,7 +277,8 @@ export async function getLeaderboard(
   }
 
   const sortField = scope === "lifetime" ? "xpLifetime" : "xpSeason";
-  const filter: Record<string, unknown> = { status: "active" };
+  // Admin Dev is a maintenance seat, not a member — it never ranks.
+  const filter: Record<string, unknown> = { status: "active", role: { $ne: "dev" } };
   if (department) filter.department = department;
   // Accounts seeded before the delegate track have no `membership` field, so
   // "department" has to take in the ones where it is missing.
@@ -598,6 +600,18 @@ export async function getAdminOverview(): Promise<AdminOverviewVM> {
     Attendance.countDocuments({ event: { $in: eventIds } }),
   ]);
 
+  /*
+   * When each department last had something to say. The action queue calls a
+   * department "quiet" off this, so without it every department reads as
+   * silent however much it has posted.
+   */
+  const lastPosts = await Announcement.aggregate<{ _id: unknown; last: Date }>([
+    { $match: { audience: "departments", publishAt: { $lte: now } } },
+    { $unwind: "$departments" },
+    { $group: { _id: "$departments", last: { $max: "$publishAt" } } },
+  ]);
+  const lastPostMap = new Map(lastPosts.map((a) => [String(a._id), a.last]));
+
   return {
     members,
     pendingApplications,
@@ -605,6 +619,9 @@ export async function getAdminOverview(): Promise<AdminOverviewVM> {
     attendanceRate: regCount ? Math.round((attCount / regCount) * 100) : 0,
     activeStreaks,
     attendanceTrend: demo.demoAttendanceTrend,
-    departments: depts,
+    departments: depts.map((d) => ({
+      ...d,
+      lastAnnouncementAt: lastPostMap.get(String(d._id))?.toISOString() ?? null,
+    })),
   };
 }

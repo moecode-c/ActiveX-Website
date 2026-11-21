@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/motion";
 import { requireAuth } from "@/lib/auth";
 import { getMemberAnalytics, getDashboard } from "@/lib/member-queries";
-import { formatDate } from "@/lib/utils";
+import { formatDate, readableColor } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "My stats" };
 export const dynamic = "force-dynamic";
@@ -124,6 +124,7 @@ export default async function MemberAnalyticsPage() {
                   <span className="ax-figure text-2xl">{stats.vsDepartment.you}</span>
                 </div>
                 <Progress
+                  label="Your XP"
                   value={(stats.vsDepartment.you / best) * 100}
                   height={14}
                   segments={14}
@@ -139,6 +140,7 @@ export default async function MemberAnalyticsPage() {
                   </span>
                 </div>
                 <Progress
+                  label="Department average XP"
                   value={(stats.vsDepartment.average / best) * 100}
                   height={14}
                   barClassName="bg-ax-slate"
@@ -159,7 +161,11 @@ export default async function MemberAnalyticsPage() {
         <Card className="p-5">
           <PanelHead title="XP ledger" sub="Every point you have earned, and what it was for" />
           {stats.ledger.length ? (
-            <ul className="no-scrollbar max-h-96 overflow-y-auto border-t-2 border-[var(--border)]">
+            <ul
+              tabIndex={0}
+              aria-label="XP history"
+              className="no-scrollbar max-h-96 overflow-y-auto border-t-2 border-[var(--border)]"
+            >
               {stats.ledger.map((l, i) => (
                 <li
                   key={i}
@@ -167,7 +173,7 @@ export default async function MemberAnalyticsPage() {
                 >
                   <span
                     className="ax-figure w-14 shrink-0 text-xl"
-                    style={{ color: l.amount >= 0 ? "#3F9268" : "#FF4D6D" }}
+                    style={{ color: readableColor(l.amount >= 0 ? "#3F9268" : "#FF4D6D") }}
                   >
                     {l.amount >= 0 ? "+" : ""}
                     {l.amount}

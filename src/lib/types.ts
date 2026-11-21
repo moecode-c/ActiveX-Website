@@ -50,6 +50,8 @@ export interface EventVM {
   gallery?: string[];
   tags?: string[];
   volunteerEvent?: boolean;
+  /** False for events nobody is checked in to. Absent means tracked. */
+  tracksAttendance?: boolean;
   checkInCode?: string;
 }
 
