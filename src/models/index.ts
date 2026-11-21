@@ -275,6 +275,12 @@ const eventSchema = new Schema(
     volunteerEvent: { type: Boolean, default: false },
 
     // QR check-in
+    /**
+     * Off for anything nobody is scanned into — a social, a deadline, an
+     * away fixture people travel to themselves. The check-in code is still
+     * minted and kept, so turning this back on restores the same code.
+     */
+    tracksAttendance: { type: Boolean, default: true },
     checkInCode: { type: String, default: "", index: true },
     checkInOpensMinutesBefore: { type: Number, default: 30 },
 

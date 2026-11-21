@@ -184,7 +184,7 @@ export function ImageUpload({
         )}
       >
         {busy ? (
-          <Loader2 className="size-5 animate-spin text-ax-blue" />
+          <Loader2 className="size-5 animate-spin text-ax-blue dark:text-ax-blue-300" />
         ) : (
           <ImagePlus className="size-5 text-[var(--text-muted)]" />
         )}
@@ -247,7 +247,7 @@ export function ImageUpload({
           type="button"
           onClick={() => setLinking(true)}
           disabled={disabled}
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] underline-offset-2 hover:text-ax-blue hover:underline"
+          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] underline-offset-2 hover:text-ax-blue dark:hover:text-ax-blue-300 hover:underline"
         >
           <Link2 className="size-3" />
           Or paste a link
@@ -331,7 +331,7 @@ export function ImageUploadList({
         )}
       >
         {pending > 0 ? (
-          <Loader2 className="size-5 animate-spin text-ax-blue" />
+          <Loader2 className="size-5 animate-spin text-ax-blue dark:text-ax-blue-300" />
         ) : (
           <ImagePlus className="size-5 text-[var(--text-muted)]" />
         )}
