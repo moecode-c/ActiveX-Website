@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Lock, MapPin, Users } from "lucide-react";
 import { Card, Progress } from "@/components/ui";
 import { LucideIcon } from "@/components/lucide-icon";
-import { cn, formatTime } from "@/lib/utils";
+import { cn, deepColor, formatTime, readableColor } from "@/lib/utils";
 import { EVENT_TYPES, RARITY_COLOR, SPONSOR_TIERS } from "@/lib/constants";
 import type { BadgeVM, EventVM, LeaderVM, SponsorVM } from "@/lib/types";
 
@@ -33,7 +33,7 @@ export function EventCard({ event, className }: { event: EventCardData; classNam
         {/* discipline bar */}
         <div
           className="flex items-center justify-between px-4 py-2"
-          style={{ background: meta.color }}
+          style={{ background: deepColor(meta.color) }}
         >
           <span className="ax-label text-[10px] text-white">{meta.label}</span>
           {Boolean(event.xpValue) && (
@@ -50,11 +50,11 @@ export function EventCard({ event, className }: { event: EventCardData; classNam
             <p className="ax-label mt-1.5 text-[10px] text-[var(--text-muted)]">
               {date.toLocaleDateString("en-GB", { month: "short" })}
             </p>
-            <p className="ax-label mt-2 text-[10px] text-ax-blue">{formatTime(event.startsAt)}</p>
+            <p className="ax-label mt-2 text-[10px] text-ax-blue dark:text-ax-blue-300">{formatTime(event.startsAt)}</p>
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <h3 className="font-display text-xl leading-[0.95] transition-colors group-hover:text-ax-blue">
+            <h3 className="font-display text-xl leading-[0.95] transition-colors group-hover:text-ax-blue dark:group-hover:text-ax-blue-300">
               {event.title}
             </h3>
 
@@ -76,13 +76,14 @@ export function EventCard({ event, className }: { event: EventCardData; classNam
                     <span
                       className={cn(
                         "ax-label text-[10px]",
-                        full ? "text-rose-600" : "text-emerald-600",
+                        full ? "text-rose-600" : "text-emerald-700 dark:text-emerald-400",
                       )}
                     >
                       {full ? "Waitlist" : `${spots} left`}
                     </span>
                   </div>
                   <Progress
+                    label="Spots taken"
                     value={((event.registeredCount ?? 0) / (event.capacity || 1)) * 100}
                     segments={10}
                     height={6}
@@ -94,7 +95,7 @@ export function EventCard({ event, className }: { event: EventCardData; classNam
             </div>
           </div>
 
-          <ArrowUpRight className="size-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ax-blue" />
+          <ArrowUpRight className="size-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ax-blue dark:group-hover:text-ax-blue-300" />
         </div>
 
         {past && (
@@ -126,8 +127,10 @@ export function BadgeCard({
       className={cn(
         "group relative h-full overflow-hidden border-2 border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-center",
         "transition-all duration-200",
+        // Locked reads as a dashed outline, not a fade: opacity took the
+        // name and description below readable contrast.
         isLocked
-          ? "opacity-50"
+          ? "border-dashed"
           : "hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--edge)]",
         className,
       )}
@@ -152,7 +155,7 @@ export function BadgeCard({
       </p>
 
       <div className="relative mt-3 flex items-center justify-center gap-2 border-t-2 border-[var(--border)] pt-2.5">
-        <span className="ax-label text-[9px]" style={{ color }}>
+        <span className="ax-label text-[9px]" style={{ color: readableColor(color) }}>
           {badge.rarity}
         </span>
         {typeof badge.holders === "number" && (
@@ -195,7 +198,7 @@ export function SponsorCard({
         ) : (
           <span
             className={cn(
-              "font-display leading-none text-[var(--text-muted)] transition-colors group-hover:text-ax-blue",
+              "font-display leading-none text-[var(--text-muted)] transition-colors group-hover:text-ax-blue dark:group-hover:text-ax-blue-300",
               big ? "text-3xl" : "text-xl",
             )}
           >

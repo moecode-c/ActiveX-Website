@@ -74,7 +74,7 @@ export function QuizRunner({
     return (
       <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}>
         <Card className="p-10 text-center sm:p-14">
-          <span className="mx-auto flex size-16 items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-950">
+          <span className="mx-auto flex size-16 items-center justify-center bg-emerald-50 text-emerald-700 dark:text-emerald-400 dark:bg-emerald-950">
             <CheckCircle2 className="size-8" />
           </span>
           <h2 className="mt-6 font-display text-2xl font-extrabold">Submitted</h2>

@@ -150,7 +150,7 @@ export function SiteHeader({
                 >
                   <Link
                     href={l.href}
-                    className="ax-label flex items-center justify-between border-b-2 border-[var(--border-soft)] py-4 text-sm transition-colors hover:text-ax-blue"
+                    className="ax-label flex items-center justify-between border-b-2 border-[var(--border-soft)] py-4 text-sm transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
                   >
                     {l.label}
                     <span className="ax-figure text-xs text-[var(--text-muted)]">

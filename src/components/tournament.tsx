@@ -86,7 +86,7 @@ export function StandingsTable({
               <Td className="hidden text-center tabular-nums md:table-cell">{row.goalsAgainst}</Td>
               <Td
                 className={cn("text-center tabular-nums",
-                  row.goalDifference > 0 && "text-emerald-600",
+                  row.goalDifference > 0 && "text-emerald-700 dark:text-emerald-400",
                   row.goalDifference < 0 && "text-rose-500",
                 )}
               >

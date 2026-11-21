@@ -17,6 +17,7 @@ export function EventRegister({
   registration,
   full,
   checkInOpensMinutesBefore = 30,
+  tracksAttendance = true,
 }: {
   eventId: string;
   startsAt: string;
@@ -24,6 +25,7 @@ export function EventRegister({
   registration: { status: string } | null;
   full: boolean;
   checkInOpensMinutesBefore?: number;
+  tracksAttendance?: boolean;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -102,20 +104,22 @@ export function EventRegister({
             {isOn ? (
               <>
                 <div className="flex items-center gap-2 border border-emerald-400/40 bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">
-                  <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                   <span>
                     {status === "waitlisted"
                       ? "You're on the waitlist. We'll promote you if a spot opens."
                       : "You're registered."}
                   </span>
                 </div>
-                <div className="flex items-start gap-2 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
-                  <QrCode className="mt-0.5 size-4 shrink-0" />
-                  <span>
-                    Check-in opens {formatDate(checkInOpensAt)} at {formatTime(checkInOpensAt)}.
-                    Show your QR from the dashboard, or scan the event code at the door.
-                  </span>
-                </div>
+                {tracksAttendance && (
+                  <div className="flex items-start gap-2 bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-muted)]">
+                    <QrCode className="mt-0.5 size-4 shrink-0" />
+                    <span>
+                      Check-in opens {formatDate(checkInOpensAt)} at {formatTime(checkInOpensAt)}.
+                      Show your QR from the dashboard, or enter the event code at the door.
+                    </span>
+                  </div>
+                )}
                 <Button
                   variant="ghost" className="w-full" loading={pending}
                   icon={<XCircle className="size-4" />}

@@ -243,7 +243,15 @@ export function SectionHeading({
     <div className={cn("mb-10", className)}>
       <div className="flex items-center gap-3">
         {index && (
-          <span className={cn("ax-label text-[11px] text-ax-yellow")}>{index}</span>
+          <span
+            className={cn(
+              "ax-label text-[11px]",
+              // yellow only reads on a dark ground
+              tone === "paper" ? "text-ax-yellow" : "text-ax-blue dark:text-ax-yellow",
+            )}
+          >
+            {index}
+          </span>
         )}
         {kicker && <span className={cn("ax-label text-[11px]", muted)}>{kicker}</span>}
         <span className={cn("h-0.5 flex-1", rule)} />

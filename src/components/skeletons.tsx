@@ -8,13 +8,22 @@ import { cn } from "@/lib/utils";
    coming and stops the page jumping when it lands.
    ────────────────────────────────────────────────────────────── */
 
+/**
+ * `data-skel` is how the route cover knows a page is still a fallback: it
+ * holds the shutters closed while any of these are on screen, so a
+ * navigation shows one loading state instead of two in a row.
+ */
 export function Skel({
   className,
   striped,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { striped?: boolean }) {
   return (
-    <div className={cn(striped ? "ax-skeleton-striped" : "ax-skeleton", className)} {...props} />
+    <div
+      data-skel
+      className={cn(striped ? "ax-skeleton-striped" : "ax-skeleton", className)}
+      {...props}
+    />
   );
 }
 

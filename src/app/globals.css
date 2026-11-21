@@ -191,6 +191,44 @@ h4, h5, h6 {
   letter-spacing: 0.01em;
 }
 
+/*
+ * Anything you can act on says so under the pointer. Browsers give <button>
+ * an arrow by default, and most of this interface is built out of buttons
+ * rather than links, so without this half the controls read as dead text.
+ */
+button,
+summary,
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]),
+[role="button"],
+[role="tab"],
+[role="option"],
+[role="switch"],
+select,
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"],
+input[type="range"],
+input[type="color"],
+input[type="submit"],
+input[type="reset"] {
+  cursor: pointer;
+}
+
+/* Nothing is clickable once it is switched off. */
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"],
+[data-disabled] {
+  cursor: not-allowed;
+}
+
+/* A file input's own text box is not the control; its button is. */
+input[type="file"]::file-selector-button {
+  cursor: pointer;
+}
+
 ::selection {
   background: var(--color-ax-yellow);
   color: var(--color-ax-ink);

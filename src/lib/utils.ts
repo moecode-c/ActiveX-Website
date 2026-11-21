@@ -162,3 +162,22 @@ export function ageTurningToday(
   const age = today.getFullYear() - parts.year;
   return age > 0 && age < 120 ? age : null;
 }
+
+/* ── Brand colours as text ────────────────────────────────────
+   The department, event-type, rarity and level colours are mid-tones: bright
+   enough to fill a bar, too light to read as small text on paper and too
+   dark on navy. These pull them toward whatever the theme's text colour is,
+   just far enough to clear WCAG AA (4.5:1) for every colour in the palette,
+   in both themes. Checked numerically against all of them; the worst case is
+   the yellow at 5.1:1. Only for text on the page surface: on a dark hero
+   panel, `var(--text)` is the wrong direction. */
+
+/** A brand colour, as readable text on the page background. */
+export function readableColor(color: string) {
+  return `color-mix(in oklab, ${color} 45%, var(--text))`;
+}
+
+/** A brand colour, deep enough to put white text on (≥ 4.8:1). */
+export function deepColor(color: string) {
+  return `color-mix(in oklab, ${color} 75%, #0b1033)`;
+}

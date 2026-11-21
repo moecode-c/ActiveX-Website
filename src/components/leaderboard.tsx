@@ -78,7 +78,7 @@ function RankChange({ change }: { change?: number }) {
   return (
     <span
       className={cn("inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums",
-        up ? "text-emerald-600" : "text-rose-500",
+        up ? "text-emerald-700 dark:text-emerald-400" : "text-rose-500",
       )}
     >
       {up ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
@@ -159,7 +159,7 @@ export function LeaderboardTable({
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold group-hover:text-ax-blue dark:group-hover:text-ax-yellow">
                         {row.name}
-                        {isMe && <span className="ml-1.5 text-xs text-ax-blue">(you)</span>}
+                        {isMe && <span className="ml-1.5 text-xs text-ax-blue dark:text-ax-blue-300">(you)</span>}
                       </span>
                       <span className="text-[11px] text-[var(--text-muted)]">{level.name}</span>
                     </span>

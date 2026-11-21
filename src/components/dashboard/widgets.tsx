@@ -31,7 +31,7 @@ import {
   isDelegateTrack,
   type Rarity,
 } from "@/lib/constants";
-import { cn, compactNumber, formatDate, formatTime, relativeTime } from "@/lib/utils";
+import { cn, compactNumber, formatDate, formatTime, relativeTime, deepColor } from "@/lib/utils";
 import type { DashboardVM } from "@/lib/member-queries";
 import { LucideIcon } from "@/components/lucide-icon";
 
@@ -277,12 +277,14 @@ export function NextUp({ data }: { data: DashboardVM }) {
   const meta = EVENT_TYPES.find((t) => t.key === event.type) ?? EVENT_TYPES[0];
   const date = new Date(event.startsAt);
   const start = date.getTime();
-  const checkInOpen = Date.now() >= start - 30 * 60000 && Date.now() <= start + 3 * 3600000;
+  const tracked = event.tracksAttendance !== false;
+  const checkInOpen =
+    tracked && Date.now() >= start - 30 * 60000 && Date.now() <= start + 3 * 3600000;
 
   return (
     <Card className="flex h-full flex-col">
       {/* discipline bar, as on a fixture card */}
-      <div className="flex items-center justify-between px-4 py-2" style={{ background: meta.color }}>
+      <div className="flex items-center justify-between px-4 py-2" style={{ background: deepColor(meta.color) }}>
         <span className="ax-label text-[10px] text-white">Next up</span>
         <span className="ax-label bg-ax-ink px-1.5 py-0.5 text-[10px] text-ax-yellow">
           {meta.label}
@@ -357,7 +359,9 @@ export function NextUp({ data }: { data: DashboardVM }) {
             </form>
           ) : (
             <p className="border-2 border-dashed border-[var(--border-soft)] p-3 text-xs text-[var(--text-muted)]">
-              Check-in opens 30 minutes before. Show your QR code, or enter the event code here.
+              {tracked
+                ? "Check-in opens 30 minutes before. Show your QR code, or enter the event code here."
+                : "No check-in for this one — nothing to scan, just turn up."}
             </p>
           )}
         </div>
@@ -615,7 +619,7 @@ export function Recommended({ data }: { data: DashboardVM }) {
               <div className="flex h-full flex-col border-2 border-[var(--border)] transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--edge)]">
                 <div
                   className="flex items-center justify-between px-3 py-1.5"
-                  style={{ background: meta.color }}
+                  style={{ background: deepColor(meta.color) }}
                 >
                   <span className="ax-label text-[9px] text-white">{meta.label}</span>
                   <span className="ax-label bg-ax-ink px-1.5 py-0.5 text-[9px] text-ax-yellow">
@@ -754,17 +758,20 @@ function TriviaPanel({
   tone,
   status,
   title,
+  ink,
   children,
 }: {
   tone: string;
+  /** For a light tone: ink text on the tone itself, rather than white on a deepened one. */
+  ink?: boolean;
   status: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex h-full flex-col border-2 border-[var(--border)]">
-      <div className="px-3.5 py-1.5" style={{ background: tone }}>
-        <span className="ax-label text-[9px] text-white">{status}</span>
+      <div className="px-3.5 py-1.5" style={{ background: ink ? tone : deepColor(tone) }}>
+        <span className={cn("ax-label text-[9px]", ink ? "text-ax-ink" : "text-white")}>{status}</span>
       </div>
       <div className="flex flex-1 flex-col p-4">
         <p className="font-display text-lg leading-[0.98]">{title}</p>
@@ -809,7 +816,7 @@ export function OpenTrivia({ data }: { data: DashboardVM }) {
         ))}
 
         {upcoming.map((q) => (
-          <TriviaPanel key={q._id} tone="#D4B000" status="Opens soon" title={q.title}>
+          <TriviaPanel key={q._id} tone="#FED501" ink status="Opens soon" title={q.title}>
             <p className="ax-label mt-2.5 text-[10px] text-[var(--text-muted)]">
               {formatDate(q.opensAt)} · {formatTime(q.opensAt)}
             </p>

@@ -216,7 +216,7 @@ export function ApplicationForm({
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       >
         <Card className="p-10 text-center sm:p-14">
-          <span className="mx-auto flex size-16 items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-950">
+          <span className="mx-auto flex size-16 items-center justify-center bg-emerald-50 text-emerald-700 dark:text-emerald-400 dark:bg-emerald-950">
             <PartyPopper className="size-7" />
           </span>
           <h2 className="mt-6 font-display text-3xl font-extrabold">Application received</h2>
@@ -232,7 +232,7 @@ export function ApplicationForm({
                 navigator.clipboard?.writeText(reference);
                 toast("Reference copied.", "success");
               }}
-              aria-label="Copy reference" className="text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+              aria-label="Copy reference" className="text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
             >
               <Copy className="size-4" />
             </button>
@@ -291,7 +291,7 @@ export function ApplicationForm({
                 disabled={i > step}
                 className={cn("flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all",
                   i === step && "bg-ax-blue text-white",
-                  i < step && "text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40",
+                  i < step && "text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40",
                   i > step && "text-[var(--text-muted)]",
                 )}
               >
@@ -322,7 +322,7 @@ export function ApplicationForm({
 
       {restored && step === 0 && (
         <div className="mb-5 flex items-center gap-2.5 border border-ax-blue-300/50 bg-ax-blue-50 p-3.5 text-sm dark:bg-ax-ink-700">
-          <CheckCircle2 className="size-4 shrink-0 text-ax-blue" />
+          <CheckCircle2 className="size-4 shrink-0 text-ax-blue dark:text-ax-blue-300" />
           We restored your saved answers. Re-enter your password to continue.
         </div>
       )}

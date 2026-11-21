@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn, initials } from "@/lib/utils";
+import { cn, initials, readableColor } from "@/lib/utils";
 
 /* ──────────────────────────────────────────────────────────────
    The shape language comes from the logo: hard edges, a corner cut
@@ -145,7 +145,11 @@ export function Chip({
       )}
       style={
         color
-          ? { borderColor: color, color, backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)` }
+          ? {
+              borderColor: color,
+              color: readableColor(color),
+              backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
+            }
           : undefined
       }
       {...props}
@@ -164,9 +168,37 @@ const fieldBase =
   "focus:outline-none focus:shadow-[3px_3px_0_0_var(--color-ax-yellow)] " +
   "disabled:opacity-50 disabled:cursor-not-allowed";
 
+/*
+ * A <Field> names the control inside it. The label is linked by
+ * aria-labelledby rather than htmlFor, because some fields hold more than one
+ * control (a date and a time, say) and an id can only belong to one of them.
+ */
+interface FieldIds {
+  labelId?: string;
+  describedById?: string;
+  required?: boolean;
+  invalid?: boolean;
+}
+
+const FieldContext = React.createContext<FieldIds | null>(null);
+
+function useFieldProps<T extends React.AriaAttributes>(props: T): T {
+  const field = React.useContext(FieldContext);
+  if (!field) return props;
+  const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
+  return {
+    ...props,
+    "aria-labelledby": named ? props["aria-labelledby"] : field.labelId,
+    "aria-describedby": props["aria-describedby"] ?? field.describedById,
+    "aria-required": props["aria-required"] ?? (field.required || undefined),
+    "aria-invalid": props["aria-invalid"] ?? (field.invalid || undefined),
+  };
+}
+
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
-    return <input ref={ref} className={cn(fieldBase, className)} {...props} />;
+    const aria = useFieldProps(props);
+    return <input ref={ref} className={cn(fieldBase, className)} {...aria} />;
   },
 );
 
@@ -174,19 +206,22 @@ export const Textarea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
 >(function Textarea({ className, ...props }, ref) {
-  return <textarea ref={ref} className={cn(fieldBase, "min-h-24 resize-y", className)} {...props} />;
+  const aria = useFieldProps(props);
+  return <textarea ref={ref} className={cn(fieldBase, "min-h-24 resize-y", className)} {...aria} />;
 });
 
 export const Select = React.forwardRef<
   HTMLSelectElement,
   React.SelectHTMLAttributes<HTMLSelectElement>
 >(function Select({ className, children, ...props }, ref) {
+  const aria = useFieldProps(props);
   return (
-    <select ref={ref} className={cn(fieldBase, "cursor-pointer pr-9", className)} {...props}>
+    <select ref={ref} className={cn(fieldBase, "cursor-pointer pr-9", className)} {...aria}>
       {children}
     </select>
   );
 });
+
 
 export function Label({
   className,
@@ -237,16 +272,33 @@ export function Field({
   children: React.ReactNode;
   className?: string;
 }) {
+  const id = React.useId();
+  const labelId = label ? `${id}-label` : undefined;
+  const note = error ?? hint;
+  const describedById = note ? `${id}-note` : undefined;
+  const ids = React.useMemo(
+    () => ({ labelId, describedById, required, invalid: Boolean(error) }),
+    [labelId, describedById, required, error],
+  );
+
   return (
     <div className={cn("mb-5", className)}>
       {label && (
-        <Label required={required} optional={optional ?? !required}>
+        <Label id={labelId} required={required} optional={optional ?? !required}>
           {label}
         </Label>
       )}
-      {children}
-      {hint && !error && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{hint}</p>}
-      {error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}
+      <FieldContext.Provider value={ids}>{children}</FieldContext.Provider>
+      {hint && !error && (
+        <p id={describedById} className="mt-1.5 text-xs text-[var(--text-muted)]">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={describedById} className="mt-1.5 text-xs font-semibold text-rose-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -398,12 +450,15 @@ export function EmptyState({
 
 export function Progress({
   value,
+  label,
   className,
   barClassName,
   height = 10,
   segments = 0,
 }: {
   value: number;
+  /** What the bar measures, for screen readers: "Spots taken", "Your XP". */
+  label: string;
   className?: string;
   barClassName?: string;
   height?: number;
@@ -414,7 +469,12 @@ export function Progress({
   if (segments > 0) {
     const filled = Math.round((pct / 100) * segments);
     return (
-      <div className={cn("flex gap-1", className)} role="progressbar" aria-valuenow={Math.round(pct)}>
+      <div className={cn("flex gap-1", className)} role="progressbar"
+        aria-label={label}
+        aria-valuenow={Math.round(pct)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
         {Array.from({ length: segments }, (_, i) => (
           <span
             key={i}
@@ -434,6 +494,7 @@ export function Progress({
       className={cn("w-full border-2 border-[var(--border)] bg-[var(--bg-subtle)]", className)}
       style={{ height }}
       role="progressbar"
+      aria-label={label}
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}

@@ -26,8 +26,23 @@ const MIN_HOLD_MS = 120;
  * deciding it has stayed put.
  */
 const SETTLE_MS = 350;
-/** If a navigation never lands, never trap the viewer behind the overlay. */
-const SAFETY_MS = 4000;
+/**
+ * The route commits before its data arrives — every page here has a
+ * `loading.tsx`, so the pathname changes while a skeleton is what is actually
+ * on screen. Opening the shutters then reads as the transition finishing onto
+ * a page that isn't there, so wait this long for the real content before
+ * giving up and handing over to the skeleton.
+ */
+const CONTENT_WAIT_MS = 2200;
+/**
+ * Only for a navigation that never lands at all. It has to outlast a slow
+ * one — a cold dev compile, a dynamic page behind a slow query — because
+ * dropping the cover early puts the viewer back on the page they just left,
+ * which reads as the transition finishing and going nowhere. The bolt and
+ * the bar keep moving the whole time, so a long cover still reads as work
+ * in progress rather than a freeze.
+ */
+const SAFETY_MS = 12000;
 
 type Phase = "idle" | "covering" | "revealing";
 
@@ -133,15 +148,42 @@ export function RouteTransition() {
     return () => document.removeEventListener("click", onClick, { capture: true });
   }, [reduced, reveal]);
 
-  /* The new route committed — uncover, once the cover has finished drawing. */
+  /* The new route committed — uncover once it has something to show. */
   React.useEffect(() => {
     if (phase !== "covering") return;
     // Still standing where we started, so the navigation has not landed yet.
     if (leftFrom.current !== null && pathname === leftFrom.current) return;
 
-    const wait = Math.max(0, coveredAt.current + MIN_HOLD_MS - Date.now());
-    const id = setTimeout(reveal, wait);
-    return () => clearTimeout(id);
+    let observer: MutationObserver | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let handedOver = false;
+
+    const skeletonUp = () => Boolean(document.querySelector("[data-skel]"));
+
+    /** Open, but never before the shutters have finished closing. */
+    const open = () => {
+      if (handedOver) return;
+      handedOver = true;
+      observer?.disconnect();
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(reveal, Math.max(0, coveredAt.current + MIN_HOLD_MS - Date.now()));
+    };
+
+    if (skeletonUp()) {
+      // Watch for the fallback being swapped out for the real thing.
+      observer = new MutationObserver(() => {
+        if (!skeletonUp()) open();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      timer = setTimeout(open, CONTENT_WAIT_MS);
+    } else {
+      open();
+    }
+
+    return () => {
+      observer?.disconnect();
+      if (timer) clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, phase]);
 
