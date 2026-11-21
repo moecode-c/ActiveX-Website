@@ -51,7 +51,7 @@ export default async function LoginPage({
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
         >
           <ArrowLeft className="size-4" /> Back to site
         </Link>

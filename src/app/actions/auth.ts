@@ -62,9 +62,21 @@ export async function login(formData: FormData): Promise<AuthResult> {
     avatar: user.avatar || undefined,
   });
 
-  const target =
-    next && next.startsWith("/") ? next : user.role === "member" ? "/dashboard" : "/admin";
+  const target = isSameSitePath(next)
+    ? next
+    : user.role === "member"
+      ? "/dashboard"
+      : "/admin";
   return { ok: true, redirectTo: target };
+}
+
+/**
+ * `next` comes from the URL, so anyone can write it. "//evil.example" and
+ * "/\evil.example" both start with a slash but browsers read them as another
+ * host, which would turn the login page into a redirect off the site.
+ */
+function isSameSitePath(next: string) {
+  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\");
 }
 
 export async function logout() {

@@ -228,6 +228,14 @@ export async function decideApplication(
   const previous = app.decision;
   const asDelegate = isDelegateTrack(track);
 
+  // Settle where they are going before writing anything. Checked after the
+  // save, a missing department left the application marked accepted while
+  // the account stayed an applicant who could not log in.
+  const dept = asDelegate ? null : (departmentId ?? app.assignedDepartment ?? app.choice1);
+  if (decision === "accepted" && app.user && !asDelegate && !dept) {
+    return { ok: false, error: "Pick a department, or accept them as a delegate." };
+  }
+
   app.decision = decision;
   app.decisionReason = reason;
   app.decidedBy = session.sub as never;
@@ -240,10 +248,6 @@ export async function decideApplication(
   await app.save();
 
   if (decision === "accepted" && app.user) {
-    const dept = asDelegate ? null : (departmentId ?? app.assignedDepartment ?? app.choice1);
-    if (!asDelegate && !dept) {
-      return { ok: false, error: "Pick a department, or accept them as a delegate." };
-    }
     await User.findByIdAndUpdate(app.user, {
       status: "active",
       role: "member",

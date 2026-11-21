@@ -161,6 +161,11 @@ async function performCheckIn(
 ): Promise<ActionResult> {
   const event = await ClubEvent.findById(eventId);
   if (!event) return { ok: false, error: "Event not found." };
+  // Including manual check-in: if nobody is taking attendance, there is no
+  // record to make here by any route.
+  if (event.tracksAttendance === false) {
+    return { ok: false, error: "This event doesn't take attendance." };
+  }
 
   const now = new Date();
   const opens = new Date(
@@ -234,6 +239,7 @@ export interface EventInput {
   membersOnly?: boolean;
   volunteerEvent?: boolean;
   countsForStreak?: boolean;
+  tracksAttendance?: boolean;
   registrationOpensAt?: string;
   registrationClosesAt?: string;
   /** Repeat weekly for N additional weeks. */
@@ -262,6 +268,7 @@ export async function saveEvent(input: EventInput): Promise<ActionResult & { slu
     membersOnly: input.membersOnly ?? true,
     volunteerEvent: input.volunteerEvent ?? false,
     countsForStreak: input.countsForStreak ?? true,
+    tracksAttendance: input.tracksAttendance ?? true,
     registrationOpensAt: input.registrationOpensAt ? new Date(input.registrationOpensAt) : null,
     registrationClosesAt: input.registrationClosesAt ? new Date(input.registrationClosesAt) : null,
   };

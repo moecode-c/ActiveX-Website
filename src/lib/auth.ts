@@ -85,6 +85,19 @@ export async function can(permission: Permission) {
   return roleHas(session.role, permission);
 }
 
+/**
+ * `assertPermission` without the throw, for actions whose caller offers a
+ * choice the viewer may not be allowed to make. An unpermitted call gets the
+ * action's own message back rather than a runtime error over the whole page.
+ */
+export async function permittedSession(
+  permission: Permission,
+): Promise<SessionPayload | null> {
+  const session = await getSession();
+  if (!session || session.status !== "active") return null;
+  return roleHas(session.role, permission) ? session : null;
+}
+
 export async function assertPermission(permission: Permission): Promise<SessionPayload> {
   const session = await getSession();
   if (!session || session.status !== "active") throw new Error("Not signed in.");

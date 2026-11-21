@@ -3,13 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { connectDB, hasDB } from "@/lib/db";
 import { Department, User, UserBadge, XpLedger } from "@/models";
-import { assertPermission, audit, generateTempPassword, hashPassword } from "@/lib/auth";
+import {
+  assertPermission,
+  audit,
+  generateTempPassword,
+  hashPassword,
+  permittedSession,
+} from "@/lib/auth";
 import { awardXp, grantBadge, revokeBadge, startNewSeason, touchStreak } from "@/lib/gamification";
 import { randomCode, slugify } from "@/lib/utils";
 import {
   DELEGATE,
   MEMBERSHIP_TRACKS,
   ROLE_LABEL,
+  ROLES,
+  assignPermissionFor,
+  canActOnRole,
+  isClubWide,
   isDelegateTrack,
   type MembershipTrack,
   type Role,
@@ -20,6 +30,19 @@ function noDb(): ActionResult {
   return {
     ok: false,
     error: "The database is not connected yet. Add MONGODB_URI to .env.local to enable this.",
+  };
+}
+
+/**
+ * An Admin Dev account answers to no one in the club, so every action that
+ * reaches into someone else's account checks this first. Anyone short of
+ * another Admin Dev is turned away before a single field is touched.
+ */
+function guardTarget(actorRole: Role, target: { name: string; role?: string | null }) {
+  if (canActOnRole(actorRole, target.role)) return null;
+  return {
+    ok: false as const,
+    error: `${target.name} holds ${ROLE_LABEL.dev}. Only another ${ROLE_LABEL.dev} can change that account.`,
   };
 }
 
@@ -37,15 +60,22 @@ export async function assignRole(
 ): Promise<ActionResult & { demoted?: string }> {
   if (!hasDB()) return noDb();
 
-  const session = await assertPermission(
-    role === "president" || role === "vice_president" ? "roles.assign_vp" : "roles.assign_head",
-  );
+  if (!ROLES.includes(role)) return { ok: false, error: "Unknown role." };
+
+  const session = await permittedSession(assignPermissionFor(role));
+  if (!session) {
+    return { ok: false, error: `You can't assign ${ROLE_LABEL[role]}.` };
+  }
 
   await connectDB();
   const user = await User.findById(userId);
   if (!user) return { ok: false, error: "Member not found." };
 
-  const clubWide = role === "president" || role === "vice_president";
+  // Taking the role off an Admin Dev is as restricted as handing it out.
+  const blocked = guardTarget(session.role, user);
+  if (blocked) return blocked;
+
+  const clubWide = isClubWide(role);
   const onDelegateTrack = isDelegateTrack(user.membership);
 
   // Giving a delegate a role inside the club moves them onto the department
@@ -122,8 +152,13 @@ export async function moveMemberToDepartment(
 
   const user = await User.findById(userId);
   if (!user) return { ok: false, error: "Member not found." };
-  if (user.role === "president" || user.role === "vice_president") {
-    return { ok: false, error: "Presidents and Vice Presidents are club-wide, not in a department." };
+  const blocked = guardTarget(session.role, user);
+  if (blocked) return blocked;
+  if (isClubWide(user.role)) {
+    return {
+      ok: false,
+      error: `${ROLE_LABEL[user.role as Role]}s are club-wide, not in a department.`,
+    };
   }
 
   // Moving a Head out leaves the old department headless, which is fine —
@@ -192,6 +227,8 @@ export async function setMembershipTrack(
 
   const user = await User.findById(userId);
   if (!user) return { ok: false, error: "Member not found." };
+  const blocked = guardTarget(session.role, user);
+  if (blocked) return blocked;
 
   const from: MembershipTrack = isDelegateTrack(user.membership) ? "delegate" : "department";
   if (from === track) {
@@ -204,7 +241,7 @@ export async function setMembershipTrack(
     };
   }
 
-  if (user.role === "president" || user.role === "vice_president") {
+  if (isClubWide(user.role)) {
     return {
       ok: false,
       error: `${ROLE_LABEL[user.role as Role]}s lead the whole club — they cannot be delegates.`,
@@ -265,6 +302,11 @@ export async function setMemberStatus(userId: string, status: string): Promise<A
   const session = await assertPermission("members.suspend");
   await connectDB();
 
+  const target = await User.findById(userId).select("name role");
+  if (!target) return { ok: false, error: "Member not found." };
+  const blocked = guardTarget(session.role, target);
+  if (blocked) return blocked;
+
   const user = await User.findByIdAndUpdate(userId, { status }, { new: true });
   if (!user) return { ok: false, error: "Member not found." };
 
@@ -289,6 +331,8 @@ export async function resetMemberPassword(
 
   const user = await User.findById(userId);
   if (!user) return { ok: false, error: "Member not found." };
+  const blocked = guardTarget(session.role, user);
+  if (blocked) return blocked;
 
   const password = generateTempPassword();
   user.passwordHash = await hashPassword(password);
@@ -321,14 +365,20 @@ export async function createMemberManually(input: {
   membership?: MembershipTrack;
 }): Promise<ActionResult & { password?: string }> {
   if (!hasDB()) return noDb();
-  const session = await assertPermission("members.move");
+  if (!ROLES.includes(input.role)) return { ok: false, error: "Unknown role." };
+  // Creating the account is gated on the seat it arrives in, so nobody can
+  // mint a role they would not be allowed to hand out afterwards.
+  const session = await permittedSession(assignPermissionFor(input.role));
+  if (!session) {
+    return { ok: false, error: `You can't create a ${ROLE_LABEL[input.role]}.` };
+  }
   await connectDB();
 
   const asDelegate = isDelegateTrack(input.membership);
   if (asDelegate && input.role !== "member") {
     return { ok: false, error: "Delegates hold no club post — add them as a Member." };
   }
-  if (!asDelegate && input.role !== "president" && input.role !== "vice_president" && !input.departmentId) {
+  if (!asDelegate && !isClubWide(input.role) && !input.departmentId) {
     return { ok: false, error: "Pick a department, or add them as a delegate." };
   }
 
@@ -348,10 +398,7 @@ export async function createMemberManually(input: {
     passwordHash: await hashPassword(password),
     role: input.role,
     membership: asDelegate ? "delegate" : "department",
-    department:
-      asDelegate || input.role === "president" || input.role === "vice_president"
-        ? null
-        : input.departmentId,
+    department: asDelegate || isClubWide(input.role) ? null : input.departmentId,
     status: "active",
     studentId: input.studentId,
     phone: input.phone,
@@ -366,7 +413,9 @@ export async function createMemberManually(input: {
     action: "member.create",
     entityType: "User",
     entityId: String(user._id),
-    summary: `Created account for ${input.name}${asDelegate ? " (delegate)" : ""}`,
+    summary: `Created account for ${input.name} as ${ROLE_LABEL[input.role]}${
+      asDelegate ? " (delegate)" : ""
+    }`,
   });
 
   revalidatePath("/admin/members");
@@ -376,6 +425,136 @@ export async function createMemberManually(input: {
     password,
     message: `${input.name} added${asDelegate ? " as a delegate" : ""}. Share the temporary password.`,
   };
+}
+
+/* ── Any account, edited outright (Admin Dev) ───────────────────
+   Everything above edits one facet of an account through the club's own
+   rules — a role here, a department there. These two are the maintainer's
+   way in: they rewrite the record itself, on any account, the President's
+   included, which is why both sit behind "accounts.edit_any". */
+
+export interface AccountEdit {
+  name?: string;
+  email?: string;
+  username?: string;
+  studentId?: string;
+  phone?: string;
+  faculty?: string;
+  major?: string;
+  academicYear?: string;
+  bio?: string;
+  status?: string;
+  internalNotes?: string;
+}
+
+const EDITABLE_STATUSES = ["applicant", "active", "suspended", "alumni", "deactivated"];
+
+export async function updateAccount(userId: string, input: AccountEdit): Promise<ActionResult> {
+  if (!hasDB()) return noDb();
+  const session = await assertPermission("accounts.edit_any");
+  await connectDB();
+
+  const user = await User.findById(userId);
+  if (!user) return { ok: false, error: "Account not found." };
+
+  const before = {
+    name: user.name,
+    email: user.email,
+    username: user.username,
+    status: user.status,
+  };
+
+  if (input.name !== undefined) {
+    const name = input.name.trim();
+    if (!name) return { ok: false, error: "A name cannot be blank." };
+    user.name = name;
+  }
+
+  if (input.email !== undefined) {
+    const email = input.email.trim().toLowerCase();
+    if (!email.includes("@")) return { ok: false, error: "That email doesn't look right." };
+    if (email !== user.email && (await User.exists({ email, _id: { $ne: userId } }))) {
+      return { ok: false, error: "Another account already uses that email." };
+    }
+    user.email = email;
+  }
+
+  if (input.username !== undefined) {
+    const username = slugify(input.username).replace(/-/g, ".");
+    if (!username) return { ok: false, error: "A username cannot be blank." };
+    if (username !== user.username && (await User.exists({ username, _id: { $ne: userId } }))) {
+      return { ok: false, error: "Another account already uses that username." };
+    }
+    user.username = username;
+  }
+
+  if (input.status !== undefined) {
+    if (!EDITABLE_STATUSES.includes(input.status)) {
+      return { ok: false, error: "Unknown status." };
+    }
+    user.status = input.status as never;
+  }
+
+  for (const key of ["studentId", "phone", "faculty", "major", "academicYear", "bio", "internalNotes"] as const) {
+    if (input[key] !== undefined) user[key] = input[key].trim() as never;
+  }
+
+  await user.save();
+
+  await audit({
+    actor: session,
+    action: "account.edit",
+    entityType: "User",
+    entityId: userId,
+    summary: `Edited ${user.name}'s account (${ROLE_LABEL[user.role as Role]})`,
+    before,
+    after: {
+      name: user.name,
+      email: user.email,
+      username: user.username,
+      status: user.status,
+    },
+  });
+
+  revalidatePath("/admin/members");
+  revalidatePath("/admin/roles");
+  revalidatePath("/leaderboard");
+  revalidatePath("/about");
+  return { ok: true, message: `${user.name}'s account saved.` };
+}
+
+/**
+ * Set a chosen password on any account, rather than the random one
+ * resetMemberPassword hands out. Leaves `mustChangePassword` alone so the
+ * maintainer can sign in as a test account without being made to change it.
+ */
+export async function setAccountPassword(
+  userId: string,
+  password: string,
+): Promise<ActionResult> {
+  if (!hasDB()) return noDb();
+  const session = await assertPermission("accounts.edit_any");
+  if (password.length < 8) {
+    return { ok: false, error: "Use at least 8 characters." };
+  }
+  await connectDB();
+
+  const user = await User.findById(userId);
+  if (!user) return { ok: false, error: "Account not found." };
+
+  user.passwordHash = await hashPassword(password);
+  user.mustChangePassword = false;
+  await user.save();
+
+  await audit({
+    actor: session,
+    action: "account.set_password",
+    entityType: "User",
+    entityId: userId,
+    summary: `Set a password directly on ${user.name}'s account`,
+  });
+
+  return { ok: true, message: `${user.name}'s password is set.` };
 }
 
 /* ── XP & badges ───────────────────────────────────────────── */
