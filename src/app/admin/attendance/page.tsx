@@ -14,7 +14,9 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminAttendancePage() {
   await requirePermission("attendance.scan");
-  const events = await getAdminEvents();
+  // Events with attendance switched off never reach this page — there is
+  // nothing to scan them into.
+  const events = (await getAdminEvents()).filter((e) => e.tracksAttendance !== false);
 
   const now = Date.now();
   const live = events.filter((e) => {
@@ -134,6 +136,7 @@ function EventTile({
           </div>
           {Boolean(event.capacity) && (
             <Progress
+              label="Spots taken"
               value={((event.registeredCount ?? 0) / (event.capacity || 1)) * 100}
               height={4}
             />

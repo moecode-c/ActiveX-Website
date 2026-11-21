@@ -191,7 +191,7 @@ export function AdminNav({
                         <span
                           className={cn(
                             "ax-label px-1.5 py-0.5 text-[10px] tabular-nums",
-                            active ? "bg-white/25" : "bg-ax-yellow text-ax-ink",
+                            active ? "bg-ax-ink/40" : "bg-ax-yellow text-ax-ink",
                           )}
                         >
                           {count}

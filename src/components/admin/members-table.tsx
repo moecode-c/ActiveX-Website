@@ -56,13 +56,14 @@ import {
   ROLE_LABEL,
   ROLES,
   canActOnRole,
+  canAssignRole,
   isClubWide,
   isDelegateTrack,
   isDev,
   levelFor,
   type Role,
 } from "@/lib/constants";
-import { compactNumber, formatDate } from "@/lib/utils";
+import { compactNumber, formatDate, readableColor } from "@/lib/utils";
 import type { MemberRowVM } from "@/lib/admin-queries";
 import type { DepartmentVM } from "@/lib/types";
 
@@ -72,6 +73,11 @@ const AS_DELEGATE = "__delegate";
 /** The Admin Dev seat is only offered to someone who already holds it. */
 function rolesVisibleTo(viewerRole: Role) {
   return ROLES.filter((r) => !isDev(r) || isDev(viewerRole));
+}
+
+/** Narrower than what they can see: filtering by a role is not handing it out. */
+function rolesAssignableBy(viewerRole: Role) {
+  return ROLES.filter((r) => canAssignRole(viewerRole, r));
 }
 
 const ACCOUNT_STATUSES = ["active", "applicant", "suspended", "alumni", "deactivated"];
@@ -219,14 +225,14 @@ export function MembersTable({
               placeholder="Search name, email, student ID…" className="pl-9"
             />
           </div>
-          <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto">
+          <Select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto">
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
             <option value="alumni">Alumni</option>
             <option value="deactivated">Deactivated</option>
             <option value="all">Any status</option>
           </Select>
-          <Select value={dept} onChange={(e) => setDept(e.target.value)} className="w-auto">
+          <Select aria-label="Filter by department" value={dept} onChange={(e) => setDept(e.target.value)} className="w-auto">
             <option value="all">All departments</option>
             {departments.map((d) => (
               <option key={d._id} value={d._id}>
@@ -234,7 +240,7 @@ export function MembersTable({
               </option>
             ))}
           </Select>
-          <Select value={role} onChange={(e) => setRole(e.target.value)} className="w-auto">
+          <Select aria-label="Filter by role" value={role} onChange={(e) => setRole(e.target.value)} className="w-auto">
             <option value="all">All roles</option>
             {rolesVisibleTo(viewerRole).map((r) => (
               <option key={r} value={r}>
@@ -296,7 +302,7 @@ export function MembersTable({
                       )}
                     </Td>
                     <Td className="hidden lg:table-cell">
-                      <span className="text-sm font-medium" style={{ color: level.color }}>
+                      <span className="text-sm font-medium" style={{ color: readableColor(level.color) }}>
                         {level.name}
                       </span>
                     </Td>
@@ -428,7 +434,7 @@ function MemberDrawer({
                     <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
                       Level
                     </p>
-                    <p className="font-display text-xl" style={{ color: level.color }}>
+                    <p className="font-display text-xl" style={{ color: readableColor(level.color) }}>
                       {level.name}
                     </p>
                   </div>
@@ -631,7 +637,7 @@ function MemberDrawer({
               navigator.clipboard?.writeText(tempPassword ?? "");
               toast("Copied.", "success");
             }}
-            className="text-[var(--text-muted)] hover:text-ax-blue" aria-label="Copy password"
+            className="text-[var(--text-muted)] hover:text-ax-blue dark:hover:text-ax-blue-300" aria-label="Copy password"
           >
             <Copy className="size-4" />
           </button>
@@ -741,7 +747,7 @@ function AccountEditor({ member }: { member: MemberRowVM }) {
   return (
     <div className="border-2 border-ax-ink bg-[var(--bg-subtle)] p-4 dark:border-ax-yellow/40">
       <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-        <Terminal className="size-3.5 text-ax-blue" />
+        <Terminal className="size-3.5 text-ax-blue dark:text-ax-blue-300" />
         Edit account
         <Chip color="#FED501">{ROLE_LABEL.dev}</Chip>
       </h3>
@@ -910,7 +916,7 @@ function AddMemberModal({
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
             >
-              {rolesVisibleTo(viewerRole).map((r) => (
+              {rolesAssignableBy(viewerRole).map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABEL[r]}
                 </option>
@@ -961,7 +967,7 @@ function AddMemberModal({
               navigator.clipboard?.writeText(password ?? "");
               toast("Copied.", "success");
             }}
-            className="text-[var(--text-muted)] hover:text-ax-blue" aria-label="Copy password"
+            className="text-[var(--text-muted)] hover:text-ax-blue dark:hover:text-ax-blue-300" aria-label="Copy password"
           >
             <Copy className="size-4" />
           </button>

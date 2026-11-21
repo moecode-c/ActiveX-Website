@@ -11,6 +11,7 @@ import { Reveal } from "@/components/motion";
 import { requirePermission } from "@/lib/auth";
 import { getAnalytics } from "@/lib/admin-queries";
 import { hasDB } from "@/lib/db";
+import { readableColor } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Analytics" };
 export const dynamic = "force-dynamic";
@@ -131,6 +132,7 @@ export default async function AdminAnalyticsPage() {
                       </span>
                     </div>
                     <Progress
+                      label={step.label}
                       value={pct}
                       height={10}
                       barClassName="bg-none"
@@ -152,7 +154,7 @@ export default async function AdminAnalyticsPage() {
                 { label: "Rejected", value: funnel.rejected, color: "#FF4D6D" },
               ].map((s) => (
                 <div key={s.label}>
-                  <p className="font-display text-2xl" style={{ color: s.color }}>
+                  <p className="font-display text-2xl" style={{ color: readableColor(s.color) }}>
                     {s.value}
                   </p>
                   <p className="text-xs text-[var(--text-muted)]">{s.label}</p>

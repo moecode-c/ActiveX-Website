@@ -160,6 +160,7 @@ export function ApplicationsBoard({
           </div>
           <Select
             value={deptFilter}
+            aria-label="Filter by department"
             onChange={(e) => setDeptFilter(e.target.value)}
             className="w-auto min-w-44"
           >

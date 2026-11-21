@@ -189,7 +189,7 @@ export function Roster({
                       Late
                     </Chip>
                   )}
-                  <Check className="size-4 text-emerald-600" />
+                  <Check className="size-4 text-emerald-700 dark:text-emerald-400" />
                 </li>
               ))}
 

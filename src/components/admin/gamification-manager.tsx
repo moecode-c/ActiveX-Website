@@ -134,6 +134,7 @@ function RulesEditor({
               </span>
               <Input
                 type="number" value={rules[key] ?? 0}
+                aria-label={`XP for ${XP_RULE_LABEL[key as XpRuleKey]}`}
                 disabled={!canEdit}
                 onChange={(e) => setRules({ ...rules, [key]: Number(e.target.value) })}
                 className="w-24 text-center"
@@ -258,6 +259,7 @@ function LevelsEditor({
             </LevelRing>
             <Input
               value={lvl.name}
+              aria-label={`Level ${i + 1} name`}
               disabled={!canEdit}
               onChange={(e) => update(i, { name: e.target.value })}
               className="w-32"
@@ -266,6 +268,7 @@ function LevelsEditor({
               <span className="text-xs text-[var(--text-muted)]">from</span>
               <Input
                 type="number" value={lvl.minXp}
+                aria-label={`XP needed for ${lvl.name}`}
                 disabled={!canEdit}
                 onChange={(e) => update(i, { minXp: Number(e.target.value) })}
                 className="w-28 text-center"

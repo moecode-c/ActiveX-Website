@@ -27,6 +27,8 @@ export default async function AdminMembersPage() {
         members={members}
         departments={departments}
         canModify={roleHas(session.role, "members.move")}
+        viewerRole={session.role}
+        canEditAccounts={roleHas(session.role, "accounts.edit_any")}
       />
     </>
   );

@@ -190,9 +190,13 @@ export function AttendanceDonut({
     { name: "Attended", value: attended, color: AX_GREEN },
     { name: "Missed", value: missed, color: "var(--bg-subtle)" },
   ];
+  // Recharts marks each slice role="img" with no text. The numbers are said
+  // once, in words, and the drawing is hidden from assistive tech.
   return (
+    <div role="img" aria-label={`Attended ${attended}, missed ${missed}`}>
+    <div aria-hidden>
     <ResponsiveContainer width="100%" height={200}>
-      <PieChart>
+      <PieChart tabIndex={-1}>
         <Pie
           data={data}
           dataKey="value"
@@ -203,6 +207,7 @@ export function AttendanceDonut({
           endAngle={-270}
           stroke="var(--border)"
           strokeWidth={2}
+          rootTabIndex={-1}
         >
           {data.map((d) => (
             <Cell key={d.name} fill={d.color} />
@@ -222,6 +227,8 @@ export function AttendanceDonut({
         />
       </PieChart>
     </ResponsiveContainer>
+    </div>
+    </div>
   );
 }
 

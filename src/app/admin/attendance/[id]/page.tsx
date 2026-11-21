@@ -29,6 +29,7 @@ export default async function AttendanceDetailPage({
       venue?: string;
       xpValue?: number;
       checkInCode?: string;
+      tracksAttendance?: boolean;
     } | null;
     registrations: never[];
     attendance: never[];
@@ -38,11 +39,41 @@ export default async function AttendanceDetailPage({
   const { event, registrations, attendance } = data;
   const meta = EVENT_TYPES.find((t) => t.key === event.type) ?? EVENT_TYPES[0];
 
+  if (event.tracksAttendance === false) {
+    return (
+      <>
+        <Link
+          href="/admin/attendance"
+          className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
+        >
+          <ArrowLeft className="size-4" /> All events
+        </Link>
+
+        <AdminHeader
+          kicker="Attendance"
+          title={event.title}
+          description="Attendance is switched off for this event."
+        />
+
+        <Card className="p-6">
+          <p className="text-sm text-[var(--text-muted)]">
+            There is no scanner and no event code here, and nobody can be checked in —
+            by scan or by hand. Switch attendance back on from{" "}
+            <Link href="/admin/events" className="font-medium text-ax-blue dark:text-ax-blue-300 hover:underline">
+              Events
+            </Link>{" "}
+            if that was a mistake.
+          </p>
+        </Card>
+      </>
+    );
+  }
+
   return (
     <>
       <Link
         href="/admin/attendance"
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue"
+        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-ax-blue dark:hover:text-ax-blue-300"
       >
         <ArrowLeft className="size-4" /> All events
       </Link>

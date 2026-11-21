@@ -54,7 +54,7 @@ export function AuditTable({ rows }: { rows: AuditRowVM[] }) {
             className="pl-9"
           />
         </div>
-        <Select value={group} onChange={(e) => setGroup(e.target.value)} className="w-auto min-w-40">
+        <Select aria-label="Filter by action" value={group} onChange={(e) => setGroup(e.target.value)} className="w-auto min-w-40">
           <option value="all">All actions</option>
           {groups.map((g) => (
             <option key={g} value={g}>

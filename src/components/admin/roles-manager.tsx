@@ -23,8 +23,16 @@ import {
   assignRole,
   saveDepartment,
 } from "@/app/actions/members";
-import { ROLE_LABEL, ROLES, isClubWide, isDev, roleHas, type Role } from "@/lib/constants";
-import { cn } from "@/lib/utils";
+import {
+  ROLE_LABEL,
+  ROLES,
+  canAssignRole,
+  isClubWide,
+  isDev,
+  roleHas,
+  type Role,
+} from "@/lib/constants";
+import { cn, readableColor } from "@/lib/utils";
 import type { MemberRowVM } from "@/lib/admin-queries";
 import type { DepartmentVM } from "@/lib/types";
 
@@ -209,7 +217,7 @@ function OrgChart({
                   <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
                     <span
                       className="ax-figure w-11 shrink-0 text-3xl sm:text-4xl"
-                      style={{ color: d.color }}
+                      style={{ color: readableColor(d.color) }}
                     >
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -510,7 +518,10 @@ function AssignPanel({
   // An Admin Dev account is not assignable by anyone else, so it is left out
   // of the picker entirely rather than offered and then refused.
   const active = members.filter((m) => m.status === "active" && (canSeeDev || !isDev(m.role)));
-  const roleOptions = ROLES.filter((r) => !isDev(r) || canSeeDev);
+  // Only the seats this viewer can actually hand out. A Vice President is
+  // never shown President and then refused by the server — their own account
+  // included, which is the way that gets tried.
+  const roleOptions = ROLES.filter((r) => canAssignRole(viewerRole, r));
   const member = active.find((m) => m._id === userId);
   const clubWide = isClubWide(role);
   const sittingHead = active.find((m) => m.role === "head" && m.department === deptId);
@@ -552,7 +563,15 @@ function AssignPanel({
             </Select>
           </Field>
 
-          <Field label="New role" required>
+          <Field
+            label="New role"
+            required
+            hint={
+              canAssignRole(viewerRole, "president")
+                ? undefined
+                : "Naming a President or Vice President is the President's call."
+            }
+          >
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {roleOptions.map((r) => (
                 <button

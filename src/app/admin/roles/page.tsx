@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Roles & departments" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminRolesPage() {
-  await requirePermission("roles.assign_head");
+  const session = await requirePermission("roles.assign_head");
   const [members, departments] = await Promise.all([getMembers(), getDepartments()]);
 
   return (
@@ -22,7 +22,7 @@ export default async function AdminRolesPage() {
         description="One person holds exactly one role. Each department has exactly one Head and any number of Co-Heads."
       />
       <DemoBanner hasDb={hasDB()} />
-      <RolesManager members={members} departments={departments} />
+      <RolesManager members={members} departments={departments} viewerRole={session.role} />
     </>
   );
 }

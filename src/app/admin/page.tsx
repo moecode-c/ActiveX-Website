@@ -16,7 +16,7 @@ import { Score } from "@/components/kinetic";
 import { getAdminOverview, getAnnouncements, getUpcomingEvents } from "@/lib/queries";
 import { requireBoard } from "@/lib/auth";
 import { hasDB } from "@/lib/db";
-import { formatDate, formatTime, relativeTime } from "@/lib/utils";
+import { formatDate, formatTime, relativeTime, readableColor } from "@/lib/utils";
 import { ROLE_LABEL } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Board overview" };
@@ -99,7 +99,7 @@ export default async function AdminOverviewPage() {
             <span
               aria-hidden
               className="ax-stripes absolute inset-x-0 bottom-0 h-0 opacity-70 transition-[height] duration-300 group-hover:h-full"
-              style={{ color: s.color }}
+              style={{ color: readableColor(s.color) }}
             />
             <p className="ax-figure relative text-4xl sm:text-5xl">
               <Score to={s.value} suffix={s.suffix ?? ""} />
@@ -173,7 +173,7 @@ export default async function AdminOverviewPage() {
               )}
               {!overview.pendingApplications && !quiet.length && Boolean(overview.upcomingEvents) && (
                 <li className="flex items-start gap-3 border-b-2 border-[var(--border)] py-4">
-                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
                   <span className="font-condensed text-base font-semibold">
                     Everything is handled. Nice.
                   </span>
@@ -210,7 +210,7 @@ export default async function AdminOverviewPage() {
                   />
                   <span
                     className="ax-figure relative w-12 shrink-0 text-3xl sm:text-4xl"
-                    style={{ color: d.color }}
+                    style={{ color: readableColor(d.color) }}
                   >
                     {String(i + 1).padStart(2, "0")}
                   </span>

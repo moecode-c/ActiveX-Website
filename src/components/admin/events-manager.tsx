@@ -59,6 +59,7 @@ const EMPTY_FORM = {
   membersOnly: true,
   volunteerEvent: false,
   countsForStreak: true,
+  tracksAttendance: true,
   registrationOpensAt: "",
   registrationClosesAt: "",
   repeatWeeks: 0,
@@ -115,6 +116,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
       coverImage: e.coverImage ?? "",
       gallery: e.gallery ?? [],
       volunteerEvent: e.volunteerEvent ?? false,
+      tracksAttendance: e.tracksAttendance ?? true,
     });
     setEditor({ open: true, id: e._id });
   }
@@ -147,6 +149,7 @@ export function EventsManager({ events }: { events: EventVM[] }) {
       membersOnly: form.membersOnly,
       volunteerEvent: form.volunteerEvent,
       countsForStreak: form.countsForStreak,
+      tracksAttendance: form.tracksAttendance,
       registrationOpensAt: form.registrationOpensAt || undefined,
       registrationClosesAt: form.registrationClosesAt || undefined,
       repeatWeeks: Number(form.repeatWeeks) || 0,
@@ -270,10 +273,11 @@ export function EventsManager({ events }: { events: EventVM[] }) {
                     </Td>
                     <Td>
                       <div className="flex justify-end gap-1">
-                        <Link href={`/admin/attendance/${e._id}`} title="Check-in">
-                          <button className="p-1.5 text-[var(--text-muted)] hover:bg-ax-blue-50 hover:text-ax-blue dark:hover:bg-ax-ink-700">
-                            <QrCode className="size-3.5" />
-                          </button>
+                        <Link
+                          href={`/admin/attendance/${e._id}`} title="Check-in" aria-label={`Check-in for ${e.title}`}
+                          className="p-1.5 text-[var(--text-muted)] hover:bg-ax-blue-50 hover:text-ax-blue dark:hover:text-ax-blue-300 dark:hover:bg-ax-ink-700"
+                        >
+                          <QrCode className="size-3.5" />
                         </Link>
                         <button
                           onClick={() =>
@@ -496,6 +500,17 @@ export function EventsManager({ events }: { events: EventVM[] }) {
               onChange={(e) => setForm({ ...form, volunteerEvent: e.target.checked })}
               label="Volunteering event — logs volunteer hours on check-in"
             />
+            <Checkbox
+              checked={form.tracksAttendance}
+              onChange={(e) => setForm({ ...form, tracksAttendance: e.target.checked })}
+              label="Take attendance — scan members in at the door"
+            />
+            {!form.tracksAttendance && (
+              <p className="pl-7 text-xs text-[var(--text-muted)]">
+                No scanner, no event code, and no XP for turning up. People can still
+                register, and it still shows on the calendar.
+              </p>
+            )}
           </div>
         </div>
       </Modal>
