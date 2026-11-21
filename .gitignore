@@ -12,3 +12,10 @@ npm-debug.log*
 .vercel
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# test output
+coverage
+playwright-report
+test-results
+blob-report
+playwright/.auth

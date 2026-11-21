@@ -11,7 +11,18 @@ const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta
  * that catch real bugs rather than style.
  */
 const config = [
-  { ignores: [".next/**", "node_modules/**", "next-env.d.ts"] },
+  {
+    ignores: [
+      // every build folder, including the per-port ones in next.config.mjs
+      ".next/**",
+      ".next-*/**",
+      "node_modules/**",
+      "next-env.d.ts",
+      "coverage/**",
+      "playwright-report/**",
+      "test-results/**",
+    ],
+  },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 

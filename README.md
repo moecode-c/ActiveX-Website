@@ -33,8 +33,10 @@ npm run seed
 ```
 
 That creates the departments, the badge set, default XP rules and levels, an
-opening season, and a President account. **The President's password is printed
-once — copy it.**
+opening season, a President account, and an Admin Dev account for whoever
+maintains the site. **Both passwords are printed once — copy them.** Set
+`DEV_EMAIL` / `DEV_PASSWORD` in `.env.local` first if you want to choose the
+Admin Dev's credentials yourself.
 
 To also create sample members, events and announcements:
 
@@ -62,12 +64,28 @@ node --env-file=.env.local scripts/seed.mjs --demo
 
 One person holds **exactly one** role — they are mutually exclusive.
 
-`president` › `vice_president` › `head` › `co_head` › `member`
+`dev` › `president` › `vice_president` › `head` › `co_head` › `member`
 
 Operational work (applications, events, attendance, announcements, XP,
 tournaments, trivia, sponsors, analytics) goes down to **Co-Head**. Role
 assignment, departments, member management and the audit log are **Vice
 President and above**. XP rules, seasons and settings are **President only**.
+
+**Admin Dev** (`dev`) is the maintainer's seat, not a club post. It holds every
+permission the President does — `roleHas` returns true for it unconditionally,
+so permissions added later are covered — plus two that are its alone:
+
+- `accounts.edit_any` — rewrite any account's name, email, username, student
+  ID, phone or status, and set a password on it directly. The President's
+  account included. Every save is written to the audit log.
+- `roles.assign_dev` — hand out or take away this role.
+
+It cuts the other way too: an Admin Dev account cannot be moved, suspended,
+reset or re-roled by anyone short of another Admin Dev, so the seat genuinely
+sits above the President rather than only looking like it. The role is hidden
+from the role pickers and the org chart for everyone else, and it never
+appears on the public leaderboard or the board page — it is maintenance, not
+membership.
 
 Each department has **exactly one Head**, enforced in `assignRole` — promoting a
 new one demotes the sitting Head to Co-Head and logs it.
@@ -84,6 +102,8 @@ There is no email service anywhere in this project, by design.
 - Accepting them flips it to `active`; they log in immediately.
 - Password resets are done by the President or a VP from the admin, which shows
   a temporary password on screen to pass on directly.
+- An Admin Dev can instead set a chosen password on any account, which skips
+  the forced change on next login.
 
 Sessions are a signed JWT (`jose`) in an httpOnly cookie, checked in
 `middleware.ts` and again server-side on every privileged action.
@@ -115,11 +135,58 @@ node scripts/crop-brand.mjs
 Re-run that if you replace either file. It is idempotent — cropping an already
 cropped image changes nothing.
 
+## Image uploads
+
+Anywhere the admin asks for an image — event covers and galleries, announcements,
+sponsor logos, trivia questions, the brand marks — you drag a file in or click to
+browse. Pasting a URL is still there behind "Or paste a link", for a photo that
+already lives somewhere else.
+
+The files go into GridFS in the same MongoDB database as everything else, and are
+served back from `/api/media/<id>` with an immutable cache header. That means
+uploads work in development and in production with no extra account to open, and
+on a read-only filesystem like Vercel's. Images only, up to 8 MB each, and you
+have to be logged in.
+
+To move the bytes to object storage later, change `storeMedia` and `mediaUrl` in
+`src/lib/media.ts`. Nothing else knows where they live.
+
 ## Still to swap in
 
 - **Photos** for events and the club story.
-- **Cloudflare R2** credentials if you want uploads rather than pasted image URLs.
 - **Turnstile** keys to turn on bot protection for the application form.
+
+## Testing
+
+| Command | What it checks | Needs |
+| --- | --- | --- |
+| `npm run lint` / `npm run typecheck` | ESLint (react-hooks, a11y rules) and TypeScript | nothing |
+| `npm run test:unit` | Pure logic: permissions, levels, dates, JWTs, middleware redirects, the join-form schema | nothing |
+| `npm run test:integration` | Server actions, gamification and the API routes against a real MongoDB | nothing: starts an in-memory `mongod` |
+| `npm test` | Both of the above. Add `--coverage` (or `npm run test:coverage`) for a report in `coverage/` | |
+| `npm run test:e2e` | Playwright in Chromium, on desktop and a phone viewport: public pages, login and redirects, every admin page, registering for an event, the join form, and axe accessibility checks in light and dark mode | `npm run build` first |
+| `npm run test:smoke -- <url>` | Every route returns the right status and renders something | a running site |
+
+The e2e suite starts `scripts/e2e-server.mjs`, which runs `next start`
+against a throwaway database seeded with `seed.mjs --demo`. Your `.env.local`
+database is never touched. To point the tests at a server you already have
+running instead, set `E2E_BASE_URL`.
+
+The accessibility spec runs axe (WCAG 2.1 AA) over every public, member and
+admin page in light and dark mode, and fails on any critical or serious
+finding. Brand colours used as text go through `readableColor()` /
+`deepColor()` in `src/lib/utils.ts`, which keep them at 4.5:1 or better in
+both themes. Form controls inside `<Field>` are named by its label
+automatically; anything outside one needs its own `aria-label`.
+
+### CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+lint and typecheck first, then unit tests, integration tests and the
+production build in parallel, then the smoke test and Playwright against that
+build. MongoDB comes from a service container. A dependency audit runs
+alongside as report-only, and `codeql.yml` runs GitHub's security analysis.
+Test reports and coverage are uploaded as artifacts on each run.
 
 ## Deploying
 

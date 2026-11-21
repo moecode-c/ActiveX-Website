@@ -4,8 +4,41 @@
     {
       "name": "activex-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000,
+      "autoPort": false
+    },
+    {
+      "name": "activex-dev-3100",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-p",
+        "3100"
+      ],
+      "env": {
+        "NEXT_DIST_DIR": ".next-3100"
+      },
+      "port": 3100,
+      "autoPort": false
+    },
+    {
+      "name": "activex-dev-3200",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-p",
+        "3200"
+      ],
+      "env": {
+        "NEXT_DIST_DIR": ".next-3200"
+      },
+      "port": 3200,
       "autoPort": false
     }
   ]
