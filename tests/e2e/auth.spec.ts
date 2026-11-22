@@ -50,6 +50,17 @@ test.describe("signing in", () => {
     await expect(page).toHaveURL(/\/admin$/);
   });
 
+  test("a member can log out from the site header @mobile", async ({ page }) => {
+    await logIn(page, MEMBER);
+    // On a phone the header's account buttons live behind the menu.
+    const menu = page.getByRole("button", { name: "Menu" });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("button", { name: "Log out" }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
   test("logging out ends the session", async ({ page }) => {
     await logIn(page, DEV);
     await page.getByRole("button", { name: "Log out" }).first().click();

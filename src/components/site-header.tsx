@@ -4,7 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutDashboard, LogIn, Menu, Shield, X } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut, Menu, Shield, X } from "lucide-react";
+import { logout } from "@/app/actions/auth";
 import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ScrollProgress } from "@/components/kinetic";
@@ -103,6 +104,16 @@ export function SiteHeader({
                   <Avatar name={session.name} src={session.avatar} size={30} />
                   <span className="ax-label text-[11px]">{session.name.split(" ")[0]}</span>
                 </Link>
+                <form action={logout}>
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    size="sm"
+                    icon={<LogOut className="size-3.5" />}
+                  >
+                    Log out
+                  </Button>
+                </form>
               </div>
             ) : (
               <div className="hidden items-center gap-2.5 sm:flex">
@@ -176,6 +187,14 @@ export function SiteHeader({
                         </Button>
                       </Link>
                     )}
+                    <form action={logout}>
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        aria-label="Log out"
+                        icon={<LogOut className="size-4" />}
+                      />
+                    </form>
                   </>
                 ) : (
                   <>
