@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Award,
   BarChart3,
+  BookOpen,
   CalendarDays,
   ExternalLink,
   FileText,
@@ -76,6 +77,7 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
         icon: Megaphone,
         permission: "announcements.manage",
       },
+      { href: "/admin/magazine", label: "Magazine", icon: BookOpen, permission: "magazine.manage" },
     ],
   },
   {
