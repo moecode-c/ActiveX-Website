@@ -435,6 +435,36 @@ export const AnnouncementRead = model<AnnouncementReadDoc>(
 );
 
 /* ═══════════════════════════════════════════════════════════════
+   Magazine
+   Pages are stored as one validated JSON array (see lib/magazine.ts):
+   they are always read and written whole, and the shape is checked
+   by zod before it gets here.
+   ═══════════════════════════════════════════════════════════════ */
+
+const magazineIssueSchema = new Schema(
+  {
+    title: { type: String, required: true },
+    slug: { type: String, required: true, unique: true },
+    issueNumber: { type: Number, default: 1 },
+    description: { type: String, default: "" },
+    masthead: { type: String, default: "ActiveX Magazine" },
+    accent: { type: String, default: "#FED501" },
+    coverImage: { type: String, default: "" },
+    pages: { type: [Schema.Types.Mixed], default: [] },
+    status: { type: String, enum: ["draft", "published"], default: "draft", index: true },
+    publishedAt: { type: Date, default: null, index: true },
+    author: { type: objectId, ref: "User", default: null },
+    lastEditedBy: { type: objectId, ref: "User", default: null },
+  },
+  { timestamps: true, minimize: false },
+);
+
+export type MagazineIssueDoc = InferSchemaType<typeof magazineIssueSchema> & {
+  _id: mongoose.Types.ObjectId;
+};
+export const MagazineIssue = model<MagazineIssueDoc>("MagazineIssue", magazineIssueSchema);
+
+/* ═══════════════════════════════════════════════════════════════
    Tournaments
    ═══════════════════════════════════════════════════════════════ */
 

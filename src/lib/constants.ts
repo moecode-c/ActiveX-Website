@@ -136,6 +136,7 @@ export const PERMISSIONS = [
   "tournaments.manage",
   "trivia.manage",
   "sponsors.manage",
+  "magazine.manage",
   "analytics.view",
   "members.view",
   // Restricted — leadership only
@@ -168,6 +169,8 @@ const OPERATIONAL: Permission[] = [
   "tournaments.manage",
   "trivia.manage",
   "sponsors.manage",
+  // Write, design and publish issues. Every board member, Co-Head up.
+  "magazine.manage",
   "analytics.view",
   "members.view",
 ];
