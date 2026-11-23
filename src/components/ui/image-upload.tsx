@@ -4,6 +4,7 @@ import * as React from "react";
 import { ImagePlus, Link2, Loader2, Trash2, Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button, Input } from "@/components/ui";
+import { compressImage } from "@/lib/compress-image";
 
 /* ──────────────────────────────────────────────────────────────
    Pick a file the way every other site does: click the box, or
@@ -13,7 +14,10 @@ import { Button, Input } from "@/components/ui";
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml";
 
-async function upload(file: File): Promise<string> {
+async function upload(original: File): Promise<string> {
+  /* Shrink it here first: the server, the database and every visitor's
+     data plan only ever see the compressed copy. */
+  const file = await compressImage(original);
   const body = new FormData();
   body.append("file", file);
 
@@ -192,7 +196,7 @@ export function ImageUpload({
           {busy ? "Uploading…" : label}
         </p>
         <p className="text-xs text-[var(--text-muted)]">
-          {hint ?? "Drag one in, or click to browse. PNG, JPG, WebP, GIF or SVG, up to 8 MB."}
+          {hint ?? "Drag one in, or click to browse. PNG, JPG, WebP, GIF or SVG. Big photos are compressed automatically."}
         </p>
       </div>
 
