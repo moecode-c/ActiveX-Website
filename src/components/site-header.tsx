@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/events", label: "Events" },
   { href: "/league", label: "League" },
   { href: "/leaderboard", label: "Board" },
+  { href: "/magazine", label: "Magazine" },
   { href: "/sponsors", label: "Partners" },
   { href: "/about", label: "About" },
 ];

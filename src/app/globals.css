@@ -69,6 +69,11 @@
   --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-expo) infinite;
 }
 
+/* Magazine page turn: a short slide in from the side being turned to. */
+@keyframes mag-turn {
+  from { opacity: 0; transform: translateX(var(--mag-from, 24px)); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes marquee {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
