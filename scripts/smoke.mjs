@@ -43,6 +43,7 @@ const ROUTES = [
   ["/league", 200],
   ...(leagueSlug ? [[`/league/${leagueSlug}`, 200]] : []),
   ["/sponsors", 200],
+  ["/magazine", 200],
   ...(profileName ? [[`/profile/${profileName}`, 200]] : []),
   ["/login", 200],
   ["/manifest.webmanifest", 200],

@@ -39,7 +39,7 @@ async function audit(page: import("@playwright/test").Page, name: string) {
   expect(blocking, summary).toEqual([]);
 }
 
-for (const path of ["/", "/about", "/events", "/leaderboard", "/league", "/sponsors", "/join", "/login"]) {
+for (const path of ["/", "/about", "/events", "/leaderboard", "/league", "/sponsors", "/magazine", "/join", "/login"]) {
   for (const scheme of ["light", "dark"] as const) {
     test(`${path} (${scheme}) has no serious accessibility violations`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
@@ -58,6 +58,7 @@ const ADMIN_PAGES = [
   "/admin/events",
   "/admin/attendance",
   "/admin/gamification",
+  "/admin/magazine",
   "/admin/settings",
 ];
 

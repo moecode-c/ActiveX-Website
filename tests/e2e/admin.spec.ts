@@ -15,6 +15,7 @@ const SECTIONS = [
   "trivia",
   "gamification",
   "sponsors",
+  "magazine",
   "analytics",
   "audit",
   "settings",
