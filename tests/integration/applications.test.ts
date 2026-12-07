@@ -49,6 +49,16 @@ describe("submitApplication", () => {
     expect(await Application.countDocuments()).toBe(1);
   });
 
+  it.each(["suspended", "alumni", "deactivated"])(
+    "answers a %s account's email with a message, not a crash",
+    async (status) => {
+      await makeUser({ email: "test.applicant@miuegypt.edu.eg", status });
+      const r = await apply();
+      expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/already has an ActiveX account/) });
+      expect(await Application.countDocuments()).toBe(0);
+    },
+  );
+
   it("respects applications being closed", async () => {
     await Settings.create({ key: "global", applicationsOpen: false });
     const r = await apply();

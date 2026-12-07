@@ -92,6 +92,15 @@ const EMPTY: Draft = {
   agreedToConduct: false,
 };
 
+/** What goes in localStorage: everything but the password. */
+function draftJson(draft: Draft) {
+  const { password, ...rest } = draft;
+  void password;
+  return JSON.stringify(rest);
+}
+
+const EMPTY_DRAFT_JSON = draftJson(EMPTY);
+
 export function ApplicationForm({
   departments,
   open,
@@ -108,14 +117,20 @@ export function ApplicationForm({
   const [pending, startTransition] = React.useTransition();
   const [restored, setRestored] = React.useState(false);
 
-  /* Draft persistence — nobody loses five steps of answers. */
+  /* Draft persistence — nobody loses five steps of answers. An untouched form
+     is never saved, so a second visit doesn't "restore" a blank draft over
+     whatever the visitor has started typing. */
   React.useEffect(() => {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Draft>;
-        setData((d) => ({ ...d, ...parsed, password: "" }));
-        setRestored(true);
+        if (draftJson({ ...EMPTY, ...parsed }) === EMPTY_DRAFT_JSON) {
+          localStorage.removeItem(DRAFT_KEY);
+        } else {
+          setData((d) => ({ ...d, ...parsed, password: "" }));
+          setRestored(true);
+        }
       }
     } catch {
       /* private mode */
@@ -124,9 +139,9 @@ export function ApplicationForm({
 
   React.useEffect(() => {
     try {
-      const { password, ...rest } = data;
-      void password;
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(rest));
+      const json = draftJson(data);
+      if (json === EMPTY_DRAFT_JSON) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, json);
     } catch {
       /* private mode */
     }

@@ -53,8 +53,17 @@ export async function submitApplication(
     };
   }
 
-  if (await User.exists({ email, status: "active" })) {
+  const existingAccount = await User.findOne({ email }).select("status").lean();
+  if (existingAccount?.status === "active") {
     return { ok: false, error: "That email already has an active ActiveX account. Try logging in." };
+  }
+  // Only an applicant's shell can be reused below; any other account owns
+  // the email, and a second one would trip the unique index mid-submit.
+  if (existingAccount && existingAccount.status !== "applicant") {
+    return {
+      ok: false,
+      error: "That email already has an ActiveX account. Speak to a board member to rejoin.",
+    };
   }
 
   // Create the inactive shell account that activates on acceptance.
