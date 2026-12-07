@@ -48,11 +48,3 @@ export function ThemeToggle({ className }: { className?: string }) {
   );
 }
 
-/** Inline script that applies the stored theme before paint, avoiding a flash. */
-export const themeScript = `
-(function(){try{
-  var s = localStorage.getItem('ax-theme');
-  var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.setAttribute('data-theme', s === 'dark' || s === 'light' ? s : (d ? 'dark' : 'light'));
-}catch(e){}})();
-`;

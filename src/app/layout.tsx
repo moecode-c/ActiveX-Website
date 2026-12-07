@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Barlow_Condensed, Inter } from "next/font/google";
 import { ToastProvider } from "@/components/ui/overlays";
 import { RouteTransition } from "@/components/route-transition";
-import { themeScript } from "@/components/theme-toggle";
+import { themeScript } from "@/lib/theme-script";
 import { extensionGuardScript } from "@/lib/extension-guard";
 import { CLUB } from "@/lib/constants";
 import "./globals.css";
