@@ -8,6 +8,9 @@ import { awardXp, grantBadge } from "@/lib/gamification";
 import { randomCode, shuffle, slugify } from "@/lib/utils";
 import type { ActionResult } from "@/app/actions/events";
 
+/** How late an attempt may still land once its time is up. */
+const SUBMIT_GRACE_SECONDS = 30;
+
 function noDb(): ActionResult {
   return {
     ok: false,
@@ -298,7 +301,9 @@ export async function startAttempt(quizSlug: string) {
 
   await connectDB();
   const quiz = await Quiz.findOne({ slug: quizSlug });
-  if (!quiz) return { ok: false as const, error: "Quiz not found." };
+  // A draft is still being written: its questions aren't for members yet,
+  // whatever its dates say.
+  if (!quiz || quiz.status === "draft") return { ok: false as const, error: "Quiz not found." };
 
   const now = new Date();
   if (now < quiz.opensAt) return { ok: false as const, error: "This quiz hasn't opened yet." };
@@ -367,6 +372,14 @@ export async function submitAttempt(
 
   const now = new Date();
   const elapsed = Math.floor((now.getTime() - attempt.startedAt.getTime()) / 1000);
+
+  // The timer lives in the browser, so the server holds the line: answers
+  // after the time limit or the window would otherwise count in full. The
+  // grace covers the auto-submit's trip over a slow connection.
+  const late =
+    elapsed > quiz.timeLimitSeconds + SUBMIT_GRACE_SECONDS ||
+    now.getTime() > quiz.closesAt.getTime() + SUBMIT_GRACE_SECONDS * 1000;
+  if (late) return { ok: false, error: "Time's up — this attempt can no longer be submitted." };
 
   attempt.answers = answers;
   attempt.submittedAt = now;
