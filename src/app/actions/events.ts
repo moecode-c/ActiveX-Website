@@ -42,19 +42,42 @@ export async function registerForEvent(eventId: string): Promise<ActionResult> {
     event: eventId,
     status: { $in: ["registered", "attended"] },
   });
-  const full = Boolean(event.capacity) && taken >= event.capacity;
+  let full = Boolean(event.capacity) && taken >= event.capacity;
 
+  let reg;
   if (existing) {
     existing.status = full ? "waitlisted" : "registered";
     existing.registeredAt = now;
-    await existing.save();
+    reg = await existing.save();
   } else {
-    await Registration.create({
+    reg = await Registration.create({
       event: eventId,
       user: session.sub,
       status: full ? "waitlisted" : "registered",
+      registeredAt: now,
       waitlistPosition: full ? taken - event.capacity + 1 : 0,
     });
+  }
+
+  // The count above can be stale: when sign-ups open, many people read "one
+  // spot left" at once and all take it. Now that this one is written, look
+  // at who really holds the first `capacity` places, earliest first, and
+  // step back to the waitlist if it isn't us.
+  if (!full && event.capacity) {
+    const seated = await Registration.find({
+      event: eventId,
+      status: { $in: ["registered", "attended"] },
+    })
+      .sort({ registeredAt: 1, _id: 1 })
+      .limit(event.capacity)
+      .select("_id")
+      .lean();
+    if (!seated.some((r) => String(r._id) === String(reg._id))) {
+      reg.status = "waitlisted";
+      reg.waitlistPosition = 1;
+      await reg.save();
+      full = true;
+    }
   }
 
   revalidatePath(`/events/${event.slug}`);

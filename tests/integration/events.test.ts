@@ -75,6 +75,24 @@ describe("registerForEvent", () => {
   });
 });
 
+describe("registerForEvent under a rush", () => {
+  it("never seats more people than the event holds", async () => {
+    const e = await makeEvent({ capacity: 3 });
+    const users = await Promise.all(Array.from({ length: 10 }, () => makeUser()));
+
+    // All ten in flight at once, each under its own session.
+    const calls: Promise<unknown>[] = [];
+    for (const u of users) {
+      await signInAs(u);
+      calls.push(registerForEvent(String(e._id)));
+    }
+    await Promise.all(calls);
+
+    expect(await Registration.countDocuments({ event: e._id, status: "registered" })).toBe(3);
+    expect(await Registration.countDocuments({ event: e._id, status: "waitlisted" })).toBe(7);
+  });
+});
+
 describe("checkInWithEventCode", () => {
   it("rejects an unknown code", async () => {
     const u = await makeUser();
