@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
@@ -9,7 +10,7 @@ import {
   type SessionPayload,
 } from "@/lib/jwt";
 import { isBoard, roleHas, type Permission, type Role } from "@/lib/constants";
-import { connectDB } from "@/lib/db";
+import { connectDB, hasDB } from "@/lib/db";
 import { AuditLog, User } from "@/models";
 
 export type { SessionPayload };
@@ -50,19 +51,63 @@ export async function destroySession() {
   store.delete(SESSION_COOKIE);
 }
 
-export async function getSession(): Promise<SessionPayload | null> {
+/**
+ * The signed-in member, as the database has them *now*.
+ *
+ * The cookie is a 30-day token, and the role and status inside it are a
+ * snapshot from login. Trusting them would let a suspended member keep using
+ * the site, and a demoted board member keep the admin, until it expired. So
+ * the token only says who you are; what you may do is read from your account
+ * on every request (once per request: React's `cache` shares the lookup).
+ * A removed or no-longer-active account gets no session at all.
+ */
+export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  return verifySession(token);
-}
+  const claims = await verifySession(token);
+  if (!claims) return null;
+  // Without a database there are no accounts to check against.
+  if (!hasDB()) return claims;
+
+  let user;
+  try {
+    await connectDB();
+    user = await User.findById(claims.sub)
+      .select("name username role status department avatar")
+      .lean();
+  } catch {
+    // The database is down: public pages still render with the token's view
+    // of the visitor, and nothing privileged can happen without the database
+    // anyway, so no one gains anything from it.
+    return claims;
+  }
+  if (!user || user.status !== "active") return null;
+
+  return {
+    ...claims,
+    name: user.name,
+    username: user.username,
+    role: user.role as Role,
+    status: user.status,
+    department: user.department ? String(user.department) : null,
+    avatar: user.avatar || undefined,
+  };
+});
+
+/** Where a page sends a cookie that no longer opens a session. */
+export const SESSION_ENDED_PATH = "/api/session/ended";
 
 /* ── Guards ────────────────────────────────────────────────── */
 
 export async function requireAuth() {
   const session = await getSession();
-  if (!session) redirect("/login");
-  if (session.status !== "active") redirect("/login?error=inactive");
+  if (!session) {
+    // Middleware lets a validly *signed* cookie through and would bounce it
+    // off /login straight back here, so a stale one has to be cleared first.
+    const store = await cookies();
+    redirect(store.get(SESSION_COOKIE) ? SESSION_ENDED_PATH : "/login");
+  }
   return session;
 }
 
