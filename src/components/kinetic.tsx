@@ -4,12 +4,12 @@ import * as React from "react";
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /* ──────────────────────────────────────────────────────────────
    Motion pieces that carry the brand rather than decorate it:

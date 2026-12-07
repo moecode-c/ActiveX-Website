@@ -7,10 +7,10 @@ import {
   useMotionValue,
   useSpring,
   useTransform,
-  useReducedMotion,
   type Variants,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /* ── Reveal on scroll ──────────────────────────────────────── */
 
