@@ -63,7 +63,14 @@ describe("login", () => {
     expect(r).toEqual({ ok: true, redirectTo: "/dashboard/progress" });
   });
 
-  it.each(["//evil.example", "/\\evil.example", "https://evil.example"])(
+  it.each([
+    "//evil.example",
+    "/\\evil.example",
+    "https://evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r\n/evil.example",
+  ])(
     "does not redirect off-site via next=%s",
     async (next) => {
       await makeUser({ email: "o@miuegypt.edu.eg" });

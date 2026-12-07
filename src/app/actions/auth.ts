@@ -73,10 +73,17 @@ export async function login(formData: FormData): Promise<AuthResult> {
 /**
  * `next` comes from the URL, so anyone can write it. "//evil.example" and
  * "/\evil.example" both start with a slash but browsers read them as another
- * host, which would turn the login page into a redirect off the site.
+ * host, which would turn the login page into a redirect off the site. So do
+ * "/\t/evil.example" and friends: browsers drop tabs and newlines from a URL
+ * before reading it. Anything with a backslash, whitespace or a control
+ * character is refused outright rather than second-guessing the parser.
  */
 function isSameSitePath(next: string) {
-  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\");
+  return (
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    !/[\\\s\x00-\x1f\x7f]/.test(next)
+  );
 }
 
 export async function logout() {
